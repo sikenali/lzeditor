@@ -131,6 +131,7 @@ function EditableEditor({ md, onChange, onReady, shellRef }: MilkdownEditorProps
 export const MilkdownEditor: React.FC<MilkdownEditorProps> = (props) => {
   const shellRef = useRef<HTMLDivElement | null>(null)
   const defaultFontSize = useSettingsStore((s) => s.defaultFontSize)
+  const contentTheme = useSettingsStore((s) => s.contentTheme || 'paper')
   const lineHeight = useSettingsStore((s) => s.lineHeight)
   const editorFont = useSettingsStore((s) => s.editorFont)
   const contentWidth = useSettingsStore((s) => s.contentWidth)
@@ -262,7 +263,7 @@ export const MilkdownEditor: React.FC<MilkdownEditorProps> = (props) => {
     [],
   )
   return (
-    <div className="textus-editor-shell" data-content-theme="paper" ref={shellRef}>
+    <div className="textus-editor-shell" data-content-theme={contentTheme} ref={shellRef}>
       <MilkdownProvider>
         <EditableEditor {...props} shellRef={shellRef} />
       </MilkdownProvider>
