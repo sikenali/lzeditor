@@ -292,7 +292,7 @@ export const ReadMode: React.FC = () => {
           <div
             className="read-article-body"
             data-content-theme={contentTheme}
-            data-theme={resolveTheme(appTheme)}
+            data-theme={resolveTheme(appTheme) === 'dark' ? 'dark' : 'light'}
             dangerouslySetInnerHTML={{ __html: left }}
           />
         </div>
@@ -301,7 +301,7 @@ export const ReadMode: React.FC = () => {
           <div
             className="read-article-body"
             data-content-theme={contentTheme}
-            data-theme={resolveTheme(appTheme)}
+            data-theme={resolveTheme(appTheme) === 'dark' ? 'dark' : 'light'}
             dangerouslySetInnerHTML={{ __html: right }}
           />
         </div>

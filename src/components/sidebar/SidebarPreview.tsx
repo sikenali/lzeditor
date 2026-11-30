@@ -150,7 +150,7 @@ export const SidebarPreview: React.FC = () => {
               className="preview-doc"
               ref={previewElRef}
               data-content-theme={contentTheme}
-              data-theme={resolveTheme(appTheme)}
+              data-theme={resolveTheme(appTheme) === 'dark' ? 'dark' : 'light'}
             />
           </div>
         </div>

@@ -133,3 +133,46 @@
   --border-input: var(--doc-border);
   --border-subtle: var(--doc-border);
 }
+
+/* ── 元素级覆盖 ──
+   预览/阅读内容还被注入的 ACKS 排版主题 CSS 以「字面色值」样式化（h1/h2/h3、
+   pre、blockquote、code 等），变量重映射压不过后代自身的字面 color/background，
+   必须用元素级规则覆盖。选择器带 [data-content-theme] 提升优先级，且非
+   !important（ACKS 亦非 !important），字体/间距语义不受影响。 */
+.preview-doc[data-content-theme] h1,
+.preview-doc[data-content-theme] h2,
+.preview-doc[data-content-theme] h3,
+.preview-doc[data-content-theme] h4,
+.preview-doc[data-content-theme] h5,
+.preview-doc[data-content-theme] h6,
+.preview-doc[data-content-theme] strong,
+.read-article-body[data-content-theme] h1,
+.read-article-body[data-content-theme] h2,
+.read-article-body[data-content-theme] h3,
+.read-article-body[data-content-theme] h4,
+.read-article-body[data-content-theme] h5,
+.read-article-body[data-content-theme] h6,
+.read-article-body[data-content-theme] strong {
+  color: var(--doc-text);
+}
+.preview-doc[data-content-theme] a,
+.read-article-body[data-content-theme] a {
+  color: var(--doc-accent);
+}
+.preview-doc[data-content-theme] pre,
+.preview-doc[data-content-theme] pre code,
+.read-article-body[data-content-theme] pre,
+.read-article-body[data-content-theme] pre code {
+  background: var(--doc-code-bg);
+  color: var(--doc-text);
+}
+.preview-doc[data-content-theme] code,
+.read-article-body[data-content-theme] code {
+  color: var(--doc-text);
+}
+.preview-doc[data-content-theme] blockquote,
+.read-article-body[data-content-theme] blockquote {
+  border-color: var(--doc-quote-border);
+  background: var(--doc-code-bg);
+  color: var(--doc-text);
+}
