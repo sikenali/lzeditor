@@ -229,10 +229,12 @@ export const MilkdownEditor: React.FC<MilkdownEditorProps> = (props) => {
     shell.style.setProperty("--document-width", `${contentWidth}px`)
   }, [contentWidth])
   // G13 纸面必须跟随 app 亮/暗，不能跟 OS prefers-color-scheme。vendored
-  // content-themes.css 的 [data-content-theme="paper"] 只按 shell 上的 data-theme
-  // 或 OS 媒体查询选纸面 token，所以壳必须镜像 app data-theme（同 TextusPreview）。
-  // 同时把 --doc-bg 钉死在壳 inline 上，覆盖 vendored 的暗纸 #1f1b16，命中 plan 的
-  // 字面 #1C1C1F（:root 上 applyTheme 已按当前主题写好 inline --doc-bg）。
+  // content-themes.css 的 [data-content-theme=…] 只按 shell 上的 data-theme
+  // 或 OS 媒体查询选 token，所以壳必须镜像 app data-theme（同 TextusPreview）。
+  // 注意：这里只镜像 data-theme，不再内联钉死 --doc-bg。曾把 --doc-bg 钉在壳
+  // inline 上（命中旧 plan 的字面 #1C1C1F），内联优先级压过了 content-themes.css
+  // 的 [data-content-theme=…] 块，导致内容主题切换时背景不随主题变。内容主题
+  // 应完全由 content-themes.css 控制（亮/暗 token 随 data-theme 镜像切换）。
   useEffect(() => {
     const shell = shellRef.current
     if (!shell) return
@@ -241,8 +243,6 @@ export const MilkdownEditor: React.FC<MilkdownEditorProps> = (props) => {
       const theme = root.getAttribute('data-theme')
       if (theme === 'dark' || theme === 'light') shell.setAttribute("data-theme", theme)
       else shell.removeAttribute('data-theme')
-      const bg = root.style.getPropertyValue('--doc-bg')
-      if (bg) shell.style.setProperty("--doc-bg", bg)
     }
     apply()
     const observer = new MutationObserver(apply)
