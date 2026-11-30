@@ -39,6 +39,7 @@ export const SidebarPreview: React.FC = () => {
   const activeDocId = useEditorStore((s) => s.activeDocId)
   const activeTocId = useEditorStore((s) => s.activeTocId)
   const typographyTheme = useSettingsStore((s) => s.typographyTheme)
+  const contentTheme = useSettingsStore((s) => s.contentTheme || 'paper')
   const appTheme = useSettingsStore((s) => s.theme)
   const setShowPreview = useEditorStore((s) => s.setShowPreview)
   const previewWidth = useEditorStore((s) => s.previewWidth || DEFAULT_WIDTH)
@@ -145,7 +146,12 @@ export const SidebarPreview: React.FC = () => {
         </div>
         <div className="sidebar-scroll" ref={scrollContainerRef}>
           <div className="preview-article-card">
-            <div className="preview-doc" ref={previewElRef} />
+            <div
+              className="preview-doc"
+              ref={previewElRef}
+              data-content-theme={contentTheme}
+              data-theme={resolveTheme(appTheme)}
+            />
           </div>
         </div>
         <ScrollRail

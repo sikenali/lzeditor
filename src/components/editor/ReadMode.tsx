@@ -45,6 +45,7 @@ export const ReadMode: React.FC = () => {
   const setReadFontSize = useEditorStore((s) => s.setReadFontSize)
   const readLayout = useEditorStore((s) => s.readLayout)
   const appTheme = useSettingsStore((s) => s.theme)
+  const contentTheme = useSettingsStore((s) => s.contentTheme || 'paper')
   const setReadLayout = useEditorStore((s) => s.setReadLayout)
   const showOutline = useEditorStore((s) => s.showOutline)
   const setShowOutline = useEditorStore((s) => s.setShowOutline)
@@ -288,11 +289,21 @@ export const ReadMode: React.FC = () => {
     return (
       <div key={i} className={`read-spread ${cls}`}>
         <div className="read-page read-page--left">
-          <div className="read-article-body" dangerouslySetInnerHTML={{ __html: left }} />
+          <div
+            className="read-article-body"
+            data-content-theme={contentTheme}
+            data-theme={resolveTheme(appTheme)}
+            dangerouslySetInnerHTML={{ __html: left }}
+          />
         </div>
         <div className="read-spine" aria-hidden="true" />
         <div className="read-page read-page--right">
-          <div className="read-article-body" dangerouslySetInnerHTML={{ __html: right }} />
+          <div
+            className="read-article-body"
+            data-content-theme={contentTheme}
+            data-theme={resolveTheme(appTheme)}
+            dangerouslySetInnerHTML={{ __html: right }}
+          />
         </div>
       </div>
     )

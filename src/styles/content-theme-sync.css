@@ -1,0 +1,135 @@
+/* 内容主题同步：预览（.preview-doc）与阅读模式（.read-article-body）共用
+   编辑区的 --doc-* 调色板，让三处内容显示一致。
+   vendored theme/content-themes.css 被强制 scoped 在 .textus-editor-shell 下
+   （tests/textus-css-scoped.test.mjs），不能直接覆盖这两个容器，故在此复制
+   调色板值。源：src/additional/milkdown/textus/theme/content-themes.css，
+   两处改动须同步。 */
+
+/* ── paper ── */
+.preview-doc[data-content-theme="paper"],
+.read-article-body[data-content-theme="paper"] {
+  --doc-bg: #faf6ee;
+  --doc-text: #2b2620;
+  --doc-muted: #706758;
+  --doc-border: #e4dcc8;
+  --doc-quote-border: #b5652f;
+  --doc-accent: #9a5628;
+  --doc-code-bg: #f1e9d8;
+}
+@media (prefers-color-scheme: dark) {
+  .preview-doc:not([data-theme="light"])[data-content-theme="paper"],
+  .read-article-body:not([data-theme="light"])[data-content-theme="paper"] {
+    --doc-bg: #1f1b16;
+    --doc-text: #e8ddc9;
+    --doc-muted: #9c8f77;
+    --doc-border: #3a3226;
+    --doc-quote-border: #d98b52;
+    --doc-accent: #d98b52;
+    --doc-code-bg: #2b241c;
+  }
+}
+.preview-doc[data-theme="dark"][data-content-theme="paper"],
+.read-article-body[data-theme="dark"][data-content-theme="paper"] {
+  --doc-bg: #1f1b16;
+  --doc-text: #e8ddc9;
+  --doc-muted: #9c8f77;
+  --doc-border: #3a3226;
+  --doc-quote-border: #d98b52;
+  --doc-accent: #d98b52;
+  --doc-code-bg: #2b241c;
+}
+
+/* ── slate ── */
+.preview-doc[data-content-theme="slate"],
+.read-article-body[data-content-theme="slate"] {
+  --doc-bg: #f7f8fa;
+  --doc-text: #1c2128;
+  --doc-muted: #656d77;
+  --doc-border: #d8dee4;
+  --doc-quote-border: #3568d4;
+  --doc-accent: #3467d2;
+  --doc-code-bg: #eef1f5;
+}
+@media (prefers-color-scheme: dark) {
+  .preview-doc:not([data-theme="light"])[data-content-theme="slate"],
+  .read-article-body:not([data-theme="light"])[data-content-theme="slate"] {
+    --doc-bg: #0d1117;
+    --doc-text: #e6edf3;
+    --doc-muted: #8b949e;
+    --doc-border: #30363d;
+    --doc-quote-border: #6ea8fe;
+    --doc-accent: #6ea8fe;
+    --doc-code-bg: #161b22;
+  }
+}
+.preview-doc[data-theme="dark"][data-content-theme="slate"],
+.read-article-body[data-theme="dark"][data-content-theme="slate"] {
+  --doc-bg: #0d1117;
+  --doc-text: #e6edf3;
+  --doc-muted: #8b949e;
+  --doc-border: #30363d;
+  --doc-quote-border: #6ea8fe;
+  --doc-accent: #6ea8fe;
+  --doc-code-bg: #161b22;
+}
+
+/* ── forest ── */
+.preview-doc[data-content-theme="forest"],
+.read-article-body[data-content-theme="forest"] {
+  --doc-bg: #f5f7f2;
+  --doc-text: #22301f;
+  --doc-muted: #616d5a;
+  --doc-border: #dbe3d3;
+  --doc-quote-border: #4c7a4c;
+  --doc-accent: #487448;
+  --doc-code-bg: #e9efe3;
+}
+@media (prefers-color-scheme: dark) {
+  .preview-doc:not([data-theme="light"])[data-content-theme="forest"],
+  .read-article-body:not([data-theme="light"])[data-content-theme="forest"] {
+    --doc-bg: #141a12;
+    --doc-text: #dce8d6;
+    --doc-muted: #8ea184;
+    --doc-border: #2a3526;
+    --doc-quote-border: #79b579;
+    --doc-accent: #79b579;
+    --doc-code-bg: #1c2419;
+  }
+}
+.preview-doc[data-theme="dark"][data-content-theme="forest"],
+.read-article-body[data-theme="dark"][data-content-theme="forest"] {
+  --doc-bg: #141a12;
+  --doc-text: #dce8d6;
+  --doc-muted: #8ea184;
+  --doc-border: #2a3526;
+  --doc-quote-border: #79b579;
+  --doc-accent: #79b579;
+  --doc-code-bg: #1c2419;
+}
+
+/* ── 表面色重定向 ──
+   .preview-doc / .read-article-body 的内容原本用 app 排版变量。这里只把
+   「表面色」映射到内容主题的 --doc-* token，让预览/阅读与编辑区共用同一
+   调色板；字体/间距（typographyTheme）语义不受影响。仅当容器带
+   data-content-theme（内容主题已激活）时生效。 */
+.preview-doc[data-content-theme],
+.read-article-body[data-content-theme] {
+  background: var(--doc-bg);
+  color: var(--doc-text);
+  --background: var(--doc-bg);
+  --bg-primary: var(--doc-bg);
+  --background-elevated: var(--doc-bg);
+  --text-heading: var(--doc-text);
+  --text-primary: var(--doc-text);
+  --text-secondary: var(--doc-text);
+  --text-muted: var(--doc-muted);
+  --accent: var(--doc-accent);
+  --accent-primary: var(--doc-accent);
+  --background-code: var(--doc-code-bg);
+  --bg-code: var(--doc-code-bg);
+  --background-quote: var(--doc-code-bg);
+  --border: var(--doc-border);
+  --border-default: var(--doc-border);
+  --border-input: var(--doc-border);
+  --border-subtle: var(--doc-border);
+}
