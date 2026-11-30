@@ -159,10 +159,19 @@ const LAYOUT_OPTIONS = [
   { id: 'left', name: '侧边栏模式 · 左侧导航', desc: '工具栏固定在左侧竖列居中，编辑器居中排布' },
 ] as const
 
+/** 内容主题：编辑区/预览/阅读模式共用的文档调色板，颜色取自
+ *  additional/milkdown/textus/theme/content-themes.css 的 --doc-bg。 */
+const CONTENT_THEME_OPTIONS = [
+  { id: 'paper', name: '纸张 · 暖米色', desc: 'Textus 暖纸张，正文无衬线 Inter', bg: '#faf6ee' },
+  { id: 'slate', name: '石板 · 冷灰蓝', desc: '冷色调，蓝色强调，低干扰', bg: '#f7f8fa' },
+  { id: 'forest', name: '森林 · 低饱和绿', desc: '低饱和绿色，长时间阅读护眼', bg: '#f5f7f2' },
+] as const
+
 function ThemeSettingsView({ s, u }: { s: any; u: any }) {
   const theme = s.theme
   const accent = s.accentColor
   const navMode = s.navMode || 'top'
+  const contentTheme = s.contentTheme || 'paper'
   // accentColor 存的是预设 id 或原始 16 进制色值，后者视为「自定义」
   const isCustomAccent = /^#[0-9a-fA-F]{6}$/.test(String(accent))
   const [confirmReset, setConfirmReset] = useState(false)
@@ -234,6 +243,29 @@ function ThemeSettingsView({ s, u }: { s: any; u: any }) {
                 <div className="theme-thumb-topbar" style={{ backgroundColor: t.topbar }}></div>
                 <div className="theme-thumb-content" style={{ backgroundColor: t.content }}></div>
               </div>
+              <div className="theme-preview-info">
+                <div className="theme-preview-name">{t.name}</div>
+                <div className="theme-preview-desc">{t.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 内容主题：编辑区/预览/阅读模式共用的文档调色板 */}
+      <div className="settings-section">
+        <div className="settings-section-title">
+          <span>内容主题</span>
+        </div>
+        <div className="theme-group">
+          {CONTENT_THEME_OPTIONS.map(t => (
+            <div
+              key={t.id}
+              className={`theme-preview-card${contentTheme === t.id ? ' active' : ''}`}
+              onClick={() => u('contentTheme', t.id)}
+            >
+              {contentTheme === t.id && <span className="remix theme-card-check ri-check-line"></span>}
+              <div className="theme-preview-thumb" style={{ backgroundColor: t.bg }} />
               <div className="theme-preview-info">
                 <div className="theme-preview-name">{t.name}</div>
                 <div className="theme-preview-desc">{t.desc}</div>
