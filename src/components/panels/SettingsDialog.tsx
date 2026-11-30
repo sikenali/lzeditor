@@ -162,9 +162,9 @@ const LAYOUT_OPTIONS = [
 /** 内容主题：编辑区/预览/阅读模式共用的文档调色板，颜色取自
  *  additional/milkdown/textus/theme/content-themes.css 的 --doc-bg。 */
 const CONTENT_THEME_OPTIONS = [
-  { id: 'paper', name: '纸张 · 暖米色', desc: 'Textus 暖纸张，正文无衬线 Inter', bg: '#faf6ee' },
-  { id: 'slate', name: '石板 · 冷灰蓝', desc: '冷色调，蓝色强调，低干扰', bg: '#f7f8fa' },
-  { id: 'forest', name: '森林 · 低饱和绿', desc: '低饱和绿色，长时间阅读护眼', bg: '#f5f7f2' },
+  { id: 'paper', name: '纸张 · 暖米色', bg: '#faf6ee' },
+  { id: 'slate', name: '石板 · 冷灰蓝', bg: '#f7f8fa' },
+  { id: 'forest', name: '森林 · 低饱和绿', bg: '#f5f7f2' },
 ] as const
 
 function ThemeSettingsView({ s, u }: { s: any; u: any }) {
@@ -245,7 +245,7 @@ function ThemeSettingsView({ s, u }: { s: any; u: any }) {
               </div>
               <div className="theme-preview-info">
                 <div className="theme-preview-name">{t.name}</div>
-                <div className="theme-preview-desc">{t.desc}</div>
+                {t.desc && <div className="theme-preview-desc">{t.desc}</div>}
               </div>
             </div>
           ))}
@@ -268,7 +268,6 @@ function ThemeSettingsView({ s, u }: { s: any; u: any }) {
               <div className="theme-preview-thumb" style={{ backgroundColor: t.bg }} />
               <div className="theme-preview-info">
                 <div className="theme-preview-name">{t.name}</div>
-                <div className="theme-preview-desc">{t.desc}</div>
               </div>
             </div>
           ))}
