@@ -160,6 +160,7 @@ export interface SettingsState {
   editorFont?: string
   defaultFontSize?: number
   lineHeight?: '1.0' | '1.5' | '1.7' | '2.0'
+  contentTheme?: 'paper' | 'slate' | 'forest'
   contentWidth?: '760' | '960' | '1024' | '1200' | '1280'
   typewriterMode?: boolean
   focusMode?: boolean

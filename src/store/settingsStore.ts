@@ -57,6 +57,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   editorFont: 'sans-serif',
   defaultFontSize: 16,
   lineHeight: '1.7',
+  contentTheme: 'paper',
   contentWidth: '1024',
   typewriterMode: false,
   focusMode: false,
