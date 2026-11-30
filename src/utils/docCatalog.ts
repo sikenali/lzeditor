@@ -19,6 +19,8 @@ export interface CatalogEntry {
   system?: boolean
   /** 持久化语义：是否出厂文档。persistCatalog 用这个过滤，落盘时丢掉。 */
   builtin?: boolean
+  /** 是否在标签栏打开。关闭标签=置 false 而非删除，文档仍在库、可重开。 */
+  open?: boolean
 }
 
 export interface Catalog {

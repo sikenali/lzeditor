@@ -99,6 +99,7 @@ function saveCatalog(): void {
       diskPath: d.diskPath,
       system: d.system,
       builtin: d.builtin,
+      open: d.open,
     })),
     docLibraries: s.docLibraries as Array<{ id: string; name: string }>,
     nextUntitledIdx: s.nextUntitledIdx,
@@ -144,7 +145,7 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
   showWelcome: !welcomeSeen,
 
   // ── Multi-tab ──
-  docs: restored.docs as Array<{ id: string; title: string; path: string; libraryId?: string; diskPath?: string; system?: boolean; builtin?: boolean }>,
+  docs: restored.docs as Array<{ id: string; title: string; path: string; libraryId?: string; diskPath?: string; system?: boolean; builtin?: boolean; open?: boolean }>,
   activeDocId: restored.activeDocId as string | null,
   docsMd: {} as Record<string, string>,
   nextUntitledIdx: restored.nextUntitledIdx,
@@ -284,7 +285,7 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     const library = docLibraries.find((lib: any) => lib.id === targetLibraryId) || docLibraries[0]
     const name = title || `Untitled-${idx}.md`
     const id = String(Date.now())
-    const newDoc = { id, title: name, path: path || library?.name || 'Default', libraryId: targetLibraryId, diskPath }
+    const newDoc = { id, title: name, path: path || library?.name || 'Default', libraryId: targetLibraryId, diskPath, open: true }
     set({
       docs: [...docs, newDoc],
       activeDocId: id,
@@ -339,6 +340,8 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
       docPath: doc.path || '',
       activeLibraryId: doc.libraryId || s.activeLibraryId,
       lastEditTime: Date.now(),
+      // 重开标签：切到该文档即视为打开
+      docs: s.docs.map((d: any) => d.id === id ? { ...d, open: true } : d),
       // 切换后立即清掉上一文档的编辑缓冲，避免预览 / Ctrl+S 在编辑器首次
       // emit 前读到旧内容；目标文档有已存 md 时用它播种。
       mdContent: s.docsMd?.[id] ?? '',
@@ -347,22 +350,28 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     try { localStorage.setItem('lzeditor-last-doc', id) } catch {}
   },
    closeDoc: (id: string) => {
-    const { docs, activeDocId } = get()
-    const idx = docs.findIndex((d: any) => d.id === id)
-    if (idx === -1) return
-    const nextDocs = docs.filter((d: any) => d.id !== id)
+    const s = get()
+    const { docs, activeDocId } = s
+    if (!docs.some((d: any) => d.id === id)) return
+    // 关闭 = 收起标签，不删除文档/正文。文档仍留在库，可经库重新打开（switchDoc）。
+    const openDocs = docs.filter((d: any) => d.open !== false)
     let nextActiveId = activeDocId
     if (activeDocId === id) {
-      nextActiveId = nextDocs[Math.min(idx, nextDocs.length - 1)]?.id ?? null
+      // 关的是当前标签：切到另一个打开的标签（原位置附近优先，否则回退第一个打开的）
+      const idx = docs.findIndex((d: any) => d.id === id)
+      const restOpen = openDocs.filter((d: any) => d.id !== id)
+      nextActiveId = restOpen[Math.min(idx, restOpen.length - 1)]?.id ?? null
     }
-    const nextDoc = nextDocs.find((d: any) => d.id === nextActiveId)
+    const nextDoc = docs.find((d: any) => d.id === nextActiveId)
     set({
-      docs: nextDocs,
+      docs: docs.map((d: any) => d.id === id ? { ...d, open: false } : d),
       activeDocId: nextActiveId,
-      ...(nextDoc ? { docTitle: nextDoc.title, docPath: nextDoc.path || '', activeLibraryId: nextDoc.libraryId || get().activeLibraryId } : {}),
+      ...(nextDoc ? { docTitle: nextDoc.title, docPath: nextDoc.path || '', activeLibraryId: nextDoc.libraryId || s.activeLibraryId } : {}),
     })
-    // 关文档时一并清掉正文存档，避免留下孤儿 lzeditor-doc-{id}。
-    try { localStorage.removeItem('lzeditor-doc-' + id) } catch {}
+    // 更新「最后打开的文档」，避免刷新后把已关闭的标签又拉回来。
+    // 关的是非当前标签时 nextActiveId 仍是当前标签，这里只重写一次，无害。
+    if (nextActiveId) { try { localStorage.setItem('lzeditor-last-doc', nextActiveId) } catch {} }
+    else { try { localStorage.removeItem('lzeditor-last-doc') } catch {} }
     saveCatalog()
   },
   resetDocContent: (id: string) => {

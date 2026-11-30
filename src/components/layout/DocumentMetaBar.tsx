@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { useEditorStore } from '../../store/editorStore'
 import { useSettingsStore } from '../../store/settingsStore'
-import { UiModal, UiButton } from '../ui'
 
 export const DocumentMetaBar: React.FC = () => {
   const docs = useEditorStore((s: any) => s.docs)
@@ -14,10 +13,8 @@ export const DocumentMetaBar: React.FC = () => {
   const [hoveredTab, setHoveredTab] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draftTitle, setDraftTitle] = useState('')
-  /** 待删除确认的文档：关闭标签不再直接删除，避免误点丢文档。 */
-  const [pendingClose, setPendingClose] = useState<string | null>(null)
 
-  const userDocs = docs.filter((doc: any) => !doc.system)
+  const userDocs = docs.filter((doc: any) => !doc.system && doc.open !== false)
   const hasDoc = !!activeDocId && userDocs.length > 0
 
   if (!enableTabs || showWelcome || !hasDoc) return null
@@ -32,8 +29,6 @@ export const DocumentMetaBar: React.FC = () => {
     renameDoc(editingId, draftTitle)
     setEditingId(null)
   }
-
-  const pendingDoc = userDocs.find((d: any) => d.id === pendingClose)
 
   return (
     <div className="document-meta-bar">
@@ -76,9 +71,9 @@ export const DocumentMetaBar: React.FC = () => {
               )}
               <button
                 className="meta-tab-close"
-                onClick={(e) => { e.stopPropagation(); setPendingClose(doc.id) }}
-                title="关闭并删除文档"
-                aria-label="关闭并删除文档"
+                onClick={(e) => { e.stopPropagation(); closeDoc(doc.id) }}
+                title="关闭文档"
+                aria-label="关闭文档"
               >
                 <span className="remix ri-close-line"></span>
               </button>
@@ -86,25 +81,6 @@ export const DocumentMetaBar: React.FC = () => {
           )
         })}
       </div>
-
-      <UiModal
-        open={!!pendingClose}
-        onClose={() => setPendingClose(null)}
-        icon="ri-delete-bin-line"
-        title="关闭文档"
-        subtitle="关闭后会从文档库中移除"
-        width={440}
-        footer={
-          <>
-            <UiButton variant="ghost" onClick={() => setPendingClose(null)}>取消</UiButton>
-            <UiButton onClick={() => { if (pendingClose) closeDoc(pendingClose); setPendingClose(null) }}>删除文档</UiButton>
-          </>
-        }
-      >
-        <p style={{ padding: '4px 0 12px', fontSize: 13, color: 'var(--color-text-body)' }}>
-          确定关闭并删除「{pendingDoc?.title || '该文档'}」？文档正文会一并从本机移除。
-        </p>
-      </UiModal>
     </div>
   )
 }
