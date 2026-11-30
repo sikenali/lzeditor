@@ -6,6 +6,11 @@
   --doc-gap-box: 1.1em;
   --doc-radius: var(--shape-s);
   --doc-radius-sm: var(--shape-xs);
+  /* Textus ds-base tokens 未被 vendored（lzeditor 只 vendored milkdown-theme 等，
+     没带 ds-base.css）。--doc-radius 依赖 --shape-s，缺失则 var(--shape-s) 无值、
+     --doc-radius 无效、表格/代码块 border-radius 计算为 0。补回 Textus 字面值。 */
+  --shape-s: 8px;
+  --shape-xs: 4px;
 }
 
 /* The reader's own text size and line spacing (Settings) win over any
