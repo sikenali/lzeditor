@@ -45,15 +45,23 @@ const Chip: React.FC<{
   </button>
 )
 
-/** 控件行：左侧标签 + 右侧选项组 */
-const ControlRow: React.FC<{ label: string; children: React.ReactNode; hint?: string }> = ({ label, children, hint }) => (
+/** 控件行：头部（左侧标签 + 右侧说明）+ 下方选项组（网格/色板） */
+const ControlRow: React.FC<{ label: string; children: React.ReactNode; hint?: string; swatchGrid?: boolean }> = ({
+  label,
+  children,
+  hint,
+  swatchGrid,
+}) => (
   <div className="wechat-theme-ctl-row">
-    <div className="wechat-theme-ctl-label">{label}{hint && <span className="wechat-theme-ctl-hint">{hint}</span>}</div>
-    <div className="wechat-theme-ctl-opts">{children}</div>
+    <div className="wechat-theme-ctl-head">
+      <span className="wechat-theme-ctl-label">{label}</span>
+      {hint && <span className="wechat-theme-ctl-hint">{hint}</span>}
+    </div>
+    <div className={`wechat-theme-ctl-opts${swatchGrid ? ' wechat-theme-opts--swatch' : ''}`}>{children}</div>
   </div>
 )
 
-/** 手风琴分区：点击头部展开/收起 */
+/** 手风琴分区（参考图 2：分区标题 + 发丝线，可点标题折叠） */
 const AccordionSection: React.FC<{
   title: string
   open: boolean
@@ -62,8 +70,8 @@ const AccordionSection: React.FC<{
 }> = ({ title, open, onToggle, children }) => (
   <div className={`wechat-theme-accordion-item${open ? ' open' : ''}`}>
     <button type="button" className="wechat-theme-accordion-head" onClick={onToggle}>
-      <span>{title}</span>
-      <span className="remix ri-arrow-down-s-line wechat-theme-accordion-icon" />
+      <span className="wechat-theme-accordion-title">{title}</span>
+      <span className="wechat-theme-accordion-rule" />
     </button>
     {open && <div className="wechat-theme-accordion-body">{children}</div>}
   </div>
@@ -79,6 +87,8 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
   const [tab, setTab] = useState<TabKey>('preset')
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({ color: true, text: true, element: true })
   const [favoriteToast, setFavoriteToast] = useState(false)
+  // 图片样式：参考图 2 的「常规图注/拍立得」为可选项；引擎暂无 imageStyle token，故仅本地视觉态（不接实时渲染）
+  const [imageStyle, setImageStyle] = useState<'normal' | 'polaroid'>('normal')
 
   if (!wechatThemeOpen) return null
 
@@ -175,15 +185,26 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
           <div className="wechat-theme-accordion">
             {/* ── 配色 ── */}
             <AccordionSection title="配色" open={openSections.color} onToggle={() => toggleSection('color')}>
-              <ControlRow label="主题色">
+              <ControlRow label="主题色" hint="标题与强调" swatchGrid>
                 {THEME_COLOR_PALETTE.map((color) => (
-                  <Chip key={color} swatch={color} active={themeOverrides.accent === color} onClick={() => patchOverride({ accent: color })} />
+                  <button
+                    key={color}
+                    type="button"
+                    className={`wechat-theme-swatch${themeOverrides.accent === color ? ' active' : ''}`}
+                    style={{ background: color }}
+                    title={color}
+                    aria-label={color}
+                    onClick={() => patchOverride({ accent: color })}
+                  />
                 ))}
+                <button type="button" className="wechat-theme-swatch wechat-theme-swatch--add" title="自定义颜色（暂未开放）" onClick={() => { /* 占位 */ }}>
+                  <span className="remix ri-add-line" />
+                </button>
               </ControlRow>
-              <ControlRow label="底色">
+              <ControlRow label="底色" hint="整体明暗">
                 {BG_MODE_OPTIONS.map((opt) => (
                   <Chip key={opt.id} swatch={opt.bg} active={themeOverrides.bg === opt.bg} onClick={() => patchOverride({ bg: opt.bg })}>
-                    {opt.id === 'light' ? '白' : opt.id === 'paper' ? '纸' : '深'}
+                    {opt.id === 'light' ? '浅色' : opt.id === 'paper' ? '纸感' : '深色'}
                   </Chip>
                 ))}
               </ControlRow>
@@ -191,7 +212,7 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
 
             {/* ── 文字 ── */}
             <AccordionSection title="文字" open={openSections.text} onToggle={() => toggleSection('text')}>
-              <ControlRow label="标题样式">
+              <ControlRow label="标题样式" hint="二级标题">
                 {HEADING_STYLE_OPTIONS.map((opt) => (
                   <Chip
                     key={opt.id}
@@ -202,14 +223,14 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
                   </Chip>
                 ))}
               </ControlRow>
-              <ControlRow label="加粗颜色">
+              <ControlRow label="加粗颜色" hint="正文强调">
                 {EMPHASIS_OPTIONS.map((opt) => (
                   <Chip key={opt.id} active={themeOverrides.emphasis === opt.id} onClick={() => patchOverride({ emphasis: opt.id })}>
                     {opt.label}
                   </Chip>
                 ))}
               </ControlRow>
-              <ControlRow label="荧光笔">
+              <ControlRow label="荧光笔" hint="加粗词底色">
                 {HIGHLIGHT_OPTIONS.map((opt) => (
                   <Chip key={opt.id} swatch={opt.markBg} active={themeOverrides.markBg === opt.markBg} onClick={() => patchOverride({ markBg: opt.markBg })}>
                     {opt.label}
@@ -227,8 +248,9 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
                   </Chip>
                 ))}
               </ControlRow>
-              <ControlRow label="图片" hint="（不接实时渲染）">
-                <span className="wechat-theme-ctl-placeholder">图片样式敬请期待</span>
+              <ControlRow label="图片">
+                <Chip active={imageStyle === 'normal'} onClick={() => setImageStyle('normal')}>常规图注</Chip>
+                <Chip active={imageStyle === 'polaroid'} onClick={() => setImageStyle('polaroid')}>拍立得</Chip>
               </ControlRow>
               <ControlRow label="分割线">
                 {DIVIDER_STYLE_OPTIONS.map((opt) => (
@@ -249,10 +271,10 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
                   </Chip>
                 ))}
               </ControlRow>
-              <ControlRow label="圆角">
+              <ControlRow label="圆角" hint="图片 / 卡片">
                 {RADIUS_OPTIONS.map((r) => (
                   <Chip key={r} active={themeOverrides.radius === r} onClick={() => patchOverride({ radius: r })}>
-                    {r === 0 ? '无' : `${r}px`}
+                    {r}px
                   </Chip>
                 ))}
               </ControlRow>

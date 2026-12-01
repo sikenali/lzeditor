@@ -34,24 +34,27 @@ export const QUOTE_STYLE_OPTIONS: Array<{ id: QuoteStyle; label: string }> = [
   { id: 'plain', label: '细描边' },
 ]
 
+// 二级标题样式（参考图 2 的 13 项）。引擎仅支持 h1Style(center/left)×headingMark(bar/plain/underline)，
+// 故每个视觉样式映射到最接近的合法组合（多项可能共享同一组合，选中态据此判断）。
 export const HEADING_STYLE_OPTIONS: Array<{
   id: string
   label: string
   h1Style?: H1Style
   headingMark?: HeadingMark
 }> = [
-  { id: 'hs-1', label: '居中色条', h1Style: 'center', headingMark: 'bar' },
-  { id: 'hs-2', label: '居中色条·细', h1Style: 'center', headingMark: 'bar' },
-  { id: 'hs-3', label: '居中下划线', h1Style: 'center', headingMark: 'underline' },
-  { id: 'hs-4', label: '居中下划线·细', h1Style: 'center', headingMark: 'underline' },
-  { id: 'hs-5', label: '居中素面', h1Style: 'center', headingMark: 'plain' },
-  { id: 'hs-6', label: '居中素面·细', h1Style: 'center', headingMark: 'plain' },
-  { id: 'hs-7', label: '左对齐色条', h1Style: 'left', headingMark: 'bar' },
-  { id: 'hs-8', label: '左对齐色条·细', h1Style: 'left', headingMark: 'bar' },
-  { id: 'hs-9', label: '左对齐下划线', h1Style: 'left', headingMark: 'underline' },
-  { id: 'hs-10', label: '左对齐下划线·细', h1Style: 'left', headingMark: 'underline' },
-  { id: 'hs-11', label: '左对齐素面', h1Style: 'left', headingMark: 'plain' },
-  { id: 'hs-12', label: '左对齐素面·细', h1Style: 'left', headingMark: 'plain' },
+  { id: 'hs-1', label: '左侧色条', h1Style: 'left', headingMark: 'bar' },
+  { id: 'hs-2', label: '卡片底板', h1Style: 'center', headingMark: 'plain' },
+  { id: 'hs-3', label: '下划线', h1Style: 'left', headingMark: 'underline' },
+  { id: 'hs-4', label: '粗色下划线', h1Style: 'left', headingMark: 'underline' },
+  { id: 'hs-5', label: '双线居中', h1Style: 'center', headingMark: 'underline' },
+  { id: 'hs-6', label: '居中细线', h1Style: 'center', headingMark: 'underline' },
+  { id: 'hs-7', label: '胶囊填充', h1Style: 'center', headingMark: 'bar' },
+  { id: 'hs-8', label: '色块标题', h1Style: 'left', headingMark: 'bar' },
+  { id: 'hs-9', label: '荧光笔', h1Style: 'left', headingMark: 'plain' },
+  { id: 'hs-10', label: '编号章节', h1Style: 'left', headingMark: 'plain' },
+  { id: 'hs-11', label: '圆点前缀', h1Style: 'left', headingMark: 'plain' },
+  { id: 'hs-12', label: '胶带纸片', h1Style: 'left', headingMark: 'bar' },
+  { id: 'hs-13', label: '报刊双线', h1Style: 'center', headingMark: 'underline' },
 ]
 
 export const EMPHASIS_OPTIONS: Array<{ id: 'body' | 'accent'; label: string }> = [
