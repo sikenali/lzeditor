@@ -16,6 +16,47 @@ import { DevicePreviewBar } from './DevicePreviewBar'
 import { DeviceFrame } from './DeviceFrame'
 import { WechatThemePanel } from './WechatThemePanel'
 
+// 样式模式预览用的示例文章：含标题/段落/加粗/行内代码/引用/图片/有序无序列表/代码块/表格/荧光笔/分割线，
+// 让「自由组合」里每个 token 控件都有可作用的对象，点击即在预览中生效（不改用户正文；复制/导出仍用正文）。
+const PREVIEW_SAMPLE_MD = `# 公众号排版演示
+
+这是一段正文，用于预览主题的配色、字体与排版效果。**加粗强调**与 \`行内代码\` 会随主题变化。
+
+## 二级标题示例
+
+> 引用块：排版是最后一步，不是第一步。先把话写清楚，再让它看起来舒服。
+
+![配图示例](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjAiIGhlaWdodD0iMjAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM4YWI0ZjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNmE1YzAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMzYwIiBoZWlnaHQ9IjIwMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjE4MCIgeT0iMTA4IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMiIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+6YWN5Zu+56S65L6LPC90ZXh0Pjwvc3ZnPg==)
+
+### 三级标题
+
+有序步骤：
+
+1. 第一步：先把想法写下来
+2. 第二步：把流程拆成三步
+3. 第三步：给格式定几条规矩
+
+- 要点一
+- 要点二
+
+代码块示例：
+
+\`\`\`js
+function hello() {
+  return 'world'
+}
+\`\`\`
+
+| 项目 | 说明 |
+| --- | --- |
+| 标题 | 二级标题样式 |
+| 正文 | 正文配色 |
+
+这里有<mark>荧光笔高亮</mark>文字，用于预览荧光笔底色。
+
+---
+`
+
 export const StyleMainPanel: React.FC = () => {
   const mdContent = useEditorStore((s: any) => s.mdContent || '')
   const docsMd = useEditorStore((s: any) => s.docsMd || {})
@@ -97,14 +138,20 @@ export const StyleMainPanel: React.FC = () => {
     return getDocMd(activeDocId || 'readme')
   }, [activeDocId, mdContent, docsMd])
 
+  // 用户正文（仅用于复制/导出，保持基础预设主题）
   const renderedHtml = useMemo(() => {
     if (!effectiveMd) return ''
     try { return mdToHtml(effectiveMd) } catch { return effectiveMd }
   }, [effectiveMd])
 
-  // ── Extract chapters from markdown outline ──
-  // parseMdOutline 的 id 与 mdToHtml 渲染锚点一致（同一 headingId），滚动同步直接可用。
-  const outlineItems = useMemo(() => parseMdOutline(effectiveMd), [effectiveMd])
+  // 预览示例文章（用于样式模式预览；含全部元素类型，使每个 token 控件点击都能在预览中即时生效）
+  const previewHtml = useMemo(() => {
+    try { return mdToHtml(PREVIEW_SAMPLE_MD, 'gfm') } catch { return PREVIEW_SAMPLE_MD }
+  }, [])
+
+  // ── Extract chapters from the PREVIEW sample outline ──
+  // 预览渲染的是示例文章，章节导航/滚动同步按示例文章的标题定位（与预览 DOM 一致）。
+  const outlineItems = useMemo(() => parseMdOutline(PREVIEW_SAMPLE_MD), [])
   useEffect(() => {
     setChapters(outlineItems.map(item => ({ id: item.id, text: item.text, level: item.level })))
   }, [outlineItems])
@@ -125,13 +172,13 @@ export const StyleMainPanel: React.FC = () => {
   useEffect(() => {
     const el = articleBodyRef.current
     if (!el) return
-    // 内容为空时渲染占位空态（旧实现以“暂无内容”占位），不再调用 ACKS 渲染器。
-    if (!renderedHtml || !renderedHtml.trim()) {
+    if (!previewHtml || !previewHtml.trim()) {
       el.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:60px 16px;">暂无内容，请先编辑文档</p>'
       return
     }
-    renderAcksArticle(el, renderedHtml, activeStyle, themeOverrides)
-  }, [activeStyle, renderedHtml, themeOverrides])
+    // 预览渲染示例文章（含所有元素类型）；themeOverrides 变化即时重渲染，使「自由组合」每个控件都在预览中生效。
+    renderAcksArticle(el, previewHtml, activeStyle, themeOverrides)
+  }, [activeStyle, previewHtml, themeOverrides])
 
   const activeStyleData = TYPOGRAPHY_THEMES.find(t => t.id === activeStyle) ?? TYPOGRAPHY_THEMES[0]
   // 标签必须来自 ACKS 主题目录（activeStyle 是 ACKS id）。旧代码用
