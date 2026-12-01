@@ -229,6 +229,38 @@
 }
 .device-frame-home-bar  { width: 130px; height: 5px; border-radius: 3px; background: #111; opacity: 0.35; }
 
+/* ═══ 图片样式（参考图 2 常规图注/拍立得）：引擎无 imageStyle token，门面 data-image-style + 本 CSS 呈现 ═══ */
+.md-doc[data-image-style='polaroid'] .md-img  {
+  display: block;
+  box-sizing: border-box;
+  max-width: 92%;
+  margin: 14px auto;
+  padding: 10px 10px 34px;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 10px 24px rgba(18, 20, 26, 0.24);
+  transform: rotate(-1.4deg);
+}
+.md-doc[data-image-style='normal'] .md-img  {
+  display: block;
+  max-width: 100%;
+  margin: 12px auto;
+  border-radius: var(--radius, 4px);
+}
+
+/* ═══ 13 种二级标题样式：引擎标记无法表达的同族细分（粗/细/双线/荧光/编号/胶带/报刊双线等）
+   由门面 data-heading-style + 本 CSS 区分（!important 覆盖引擎注入样式）═══ */
+.md-doc[data-heading-style='hs-1'] h2  { border-left: 4px solid var(--accent) !important; border-bottom: none !important; padding-left: 12px !important; color: var(--heading) !important; }
+.md-doc[data-heading-style='hs-4'] h2  { border-bottom: 5px solid var(--accent) !important; padding-bottom: 8px !important; }
+.md-doc[data-heading-style='hs-5'] h2  { text-align: center !important; border-bottom: 3px double var(--accent) !important; padding-bottom: 8px !important; }
+.md-doc[data-heading-style='hs-6'] h2  { text-align: center !important; border-bottom: 1px solid var(--accent) !important; padding-bottom: 6px !important; }
+.md-doc[data-heading-style='hs-9'] h2  { background: color-mix(in srgb, var(--accent) 26%, #fff) !important; color: var(--heading) !important; padding: 1px 8px !important; border-radius: 3px !important; width: fit-content !important; }
+.md-doc[data-heading-style='hs-10']  { counter-reset: hsnum; }
+.md-doc[data-heading-style='hs-10'] h2  { counter-increment: hsnum; }
+.md-doc[data-heading-style='hs-10'] h2::before  { content: counter(hsnum) '. '; color: var(--accent); font-weight: 700; }
+.md-doc[data-heading-style='hs-12'] h2  { transform: rotate(-1.2deg) !important; border-radius: 2px !important; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15) !important; width: fit-content !important; }
+.md-doc[data-heading-style='hs-13'] h2  { text-align: center !important; border-top: 1px solid var(--accent) !important; border-bottom: 1px solid var(--accent) !important; padding: 6px 0 !important; }
+
 /* 关闭预览（.device-frame--plain）：去机身/状态栏/导航头/手势条，全宽普通阅读 */
 .device-frame--plain  { width: 100%; }
 .device-frame--plain .device-frame-bezel  { background: none; border-radius: 0; padding: 0; box-shadow: none; }

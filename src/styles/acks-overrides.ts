@@ -2,12 +2,12 @@
 
 export type QuoteStyle = 'leftbar' | 'card' | 'box' | 'plain'
 export type H1Style = 'center' | 'left'
-export type HeadingMark = 'bar' | 'plain' | 'underline'
+export type HeadingMark = 'bar' | 'plain' | 'underline' | 'dot' | 'band' | 'pill'
 export type DividerStyle = 'dashed' | 'solid' | 'ornament' | 'dots' | 'wave'
 // 同名运行时导出：tests/*.mjs 以 ESM 具名导入这些类型名，需实际导出存在
 export const QuoteStyle: readonly QuoteStyle[] = ['leftbar', 'card', 'box', 'plain']
 export const H1Style: readonly H1Style[] = ['center', 'left']
-export const HeadingMark: readonly HeadingMark[] = ['bar', 'plain', 'underline']
+export const HeadingMark: readonly HeadingMark[] = ['bar', 'plain', 'underline', 'dot', 'band', 'pill']
 export const DividerStyle: readonly DividerStyle[] = ['dashed', 'solid', 'ornament', 'dots', 'wave']
 
 /** 引擎实际读取的主题覆盖字段（不在 AcksTheme 接口内，故单独显式定义） */
@@ -23,6 +23,10 @@ export interface AcksThemeOverrides {
   codeBlockBg?: string
   codeBlockText?: string
   radius?: number
+  // 图片样式（引擎无 imageStyle token；门面层以 data-image-style 属性 + 预览 CSS 实现常规图注/拍立得）
+  imageStyle?: 'normal' | 'polaroid'
+  // 具体标题样式 id（hs-1..hs-13）：用于门面层 data-heading-style，区分引擎标记无法表达的同族变体（粗/细/双线/荧光/编号/胶带等）
+  headingStyle?: string
 }
 // 同名运行时导出（占位）：tests/*.mjs 以 ESM 具名导入该类型名，需实际导出存在
 export const AcksThemeOverrides: AcksThemeOverrides = {}
@@ -34,8 +38,8 @@ export const QUOTE_STYLE_OPTIONS: Array<{ id: QuoteStyle; label: string }> = [
   { id: 'plain', label: '细描边' },
 ]
 
-// 二级标题样式（参考图 2 的 13 项）。引擎仅支持 h1Style(center/left)×headingMark(bar/plain/underline)，
-// 故每个视觉样式映射到最接近的合法组合（多项可能共享同一组合，选中态据此判断）。
+// 二级标题样式（参考图 2 的 13 项）。引擎支持 h1Style(center/left)×headingMark(bar/plain/underline/dot/band/pill)，
+// 此处映射到引擎可区分的组合；同族细分（粗/细/双线/荧光/编号/胶带/报刊双线）由门面层 data-heading-style + 预览 CSS 区分。
 export const HEADING_STYLE_OPTIONS: Array<{
   id: string
   label: string
@@ -43,17 +47,17 @@ export const HEADING_STYLE_OPTIONS: Array<{
   headingMark?: HeadingMark
 }> = [
   { id: 'hs-1', label: '左侧色条', h1Style: 'left', headingMark: 'bar' },
-  { id: 'hs-2', label: '卡片底板', h1Style: 'center', headingMark: 'plain' },
+  { id: 'hs-2', label: '卡片底板', h1Style: 'center', headingMark: 'band' },
   { id: 'hs-3', label: '下划线', h1Style: 'left', headingMark: 'underline' },
   { id: 'hs-4', label: '粗色下划线', h1Style: 'left', headingMark: 'underline' },
   { id: 'hs-5', label: '双线居中', h1Style: 'center', headingMark: 'underline' },
   { id: 'hs-6', label: '居中细线', h1Style: 'center', headingMark: 'underline' },
-  { id: 'hs-7', label: '胶囊填充', h1Style: 'center', headingMark: 'bar' },
-  { id: 'hs-8', label: '色块标题', h1Style: 'left', headingMark: 'bar' },
+  { id: 'hs-7', label: '胶囊填充', h1Style: 'center', headingMark: 'pill' },
+  { id: 'hs-8', label: '色块标题', h1Style: 'left', headingMark: 'band' },
   { id: 'hs-9', label: '荧光笔', h1Style: 'left', headingMark: 'plain' },
   { id: 'hs-10', label: '编号章节', h1Style: 'left', headingMark: 'plain' },
-  { id: 'hs-11', label: '圆点前缀', h1Style: 'left', headingMark: 'plain' },
-  { id: 'hs-12', label: '胶带纸片', h1Style: 'left', headingMark: 'bar' },
+  { id: 'hs-11', label: '圆点前缀', h1Style: 'left', headingMark: 'dot' },
+  { id: 'hs-12', label: '胶带纸片', h1Style: 'center', headingMark: 'band' },
   { id: 'hs-13', label: '报刊双线', h1Style: 'center', headingMark: 'underline' },
 ]
 

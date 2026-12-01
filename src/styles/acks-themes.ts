@@ -84,6 +84,10 @@ export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: st
   if (final.milestoneKey) doc.dataset.milestone = `${final.milestoneKey}-${final.milestoneVariant || 'light'}`
   doc.dataset.revision = String(final.themeVersion || 1)
   doc.dataset.profile = final.editorialProfile || 'legacy'
+  // 图片样式/具体标题样式：引擎无对应 token，改由门面属性 + 预览 CSS（device-preview.css）呈现，
+  // 使「常规图注/拍立得」「13 种标题样式」在预览中真正可区分（引擎源码零改动）。
+  doc.dataset.imageStyle = overrides?.imageStyle ?? 'normal'
+  if (overrides?.headingStyle) doc.dataset.headingStyle = overrides.headingStyle
   doc.innerHTML = mdHtml
   doc.querySelectorAll('p').forEach((n) => n.classList.add('md-p'))
   doc.querySelectorAll('blockquote').forEach((n) => n.classList.add('md-bq'))

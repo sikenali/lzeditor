@@ -87,8 +87,6 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
   const [tab, setTab] = useState<TabKey>('preset')
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({ color: true, text: true, element: true })
   const [favoriteToast, setFavoriteToast] = useState(false)
-  // 图片样式：参考图 2 的「常规图注/拍立得」为可选项；引擎暂无 imageStyle token，故仅本地视觉态（不接实时渲染）
-  const [imageStyle, setImageStyle] = useState<'normal' | 'polaroid'>('normal')
 
   if (!wechatThemeOpen) return null
 
@@ -100,7 +98,7 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
   }
 
   const applyHeadingOption = (opt: (typeof HEADING_STYLE_OPTIONS)[number]) => {
-    const patch: Partial<typeof themeOverrides> = {}
+    const patch: Partial<typeof themeOverrides> = { headingStyle: opt.id }
     if (opt.h1Style) patch.h1Style = opt.h1Style
     if (opt.headingMark) patch.headingMark = opt.headingMark
     patchOverride(patch)
@@ -216,7 +214,7 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
                 {HEADING_STYLE_OPTIONS.map((opt) => (
                   <Chip
                     key={opt.id}
-                    active={themeOverrides.h1Style === opt.h1Style && themeOverrides.headingMark === opt.headingMark}
+                    active={themeOverrides.headingStyle === opt.id}
                     onClick={() => applyHeadingOption(opt)}
                   >
                     {opt.label}
@@ -249,8 +247,8 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
                 ))}
               </ControlRow>
               <ControlRow label="图片">
-                <Chip active={imageStyle === 'normal'} onClick={() => setImageStyle('normal')}>常规图注</Chip>
-                <Chip active={imageStyle === 'polaroid'} onClick={() => setImageStyle('polaroid')}>拍立得</Chip>
+                <Chip active={themeOverrides.imageStyle === 'normal'} onClick={() => patchOverride({ imageStyle: 'normal' })}>常规图注</Chip>
+                <Chip active={themeOverrides.imageStyle === 'polaroid'} onClick={() => patchOverride({ imageStyle: 'polaroid' })}>拍立得</Chip>
               </ControlRow>
               <ControlRow label="分割线">
                 {DIVIDER_STYLE_OPTIONS.map((opt) => (
