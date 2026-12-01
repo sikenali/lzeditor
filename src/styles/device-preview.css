@@ -1,0 +1,153 @@
+/* ── 真机预览：常驻头部（DevicePreviewBar）+ 设备外框（DeviceFrame）──
+   样式模式 3 段式重构 Task 4。宽度重排（不用 transform 缩放）；
+   颜色/圆角/阴影全部复用 tokens.css 的 --color-* / --radius-* / --shadow-* 体系。 */
+
+/* ═══ 常驻头部：标题/副标题（左）+ 平台标签与适配控件（右）═══ */
+.device-preview-bar  {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: 10px 16px;
+  background: var(--color-bg-card);
+  border-bottom: 0.6px solid var(--color-border-soft);
+}
+
+.device-preview-bar-head  { min-width: 0; }
+
+.device-preview-bar-title  {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+.device-preview-bar-title .remix  { font-size: var(--text-md); color: var(--color-primary); }
+
+.device-preview-bar-sub  {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.device-preview-bar-controls  {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  flex-shrink: 0;
+}
+
+/* 平台标签组（激活态高亮） */
+.device-platform-tabs  {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-sm);
+}
+.device-platform-tab  {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--font-family);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.device-platform-tab .remix  { font-size: var(--text-xs); }
+.device-platform-tab:hover  { color: var(--color-text-primary); }
+.device-platform-tab.active  {
+  background: var(--color-bg-card);
+  color: var(--color-primary-deep);
+  box-shadow: var(--shadow-xs);
+}
+
+/* 适配比例控件（range + 百分比读数） */
+.device-fit-scale  {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+.device-fit-scale input[type='range']  {
+  width: 80px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+.device-fit-scale-value  {
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+/* ═══ 设备外框：圆角/描边/阴影，宽度由组件内联给出（deviceWidthFor）═══ */
+.device-frame  {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  max-width: 100%;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* 状态栏装饰（时间 + 信号/Wi-Fi/电池） */
+.device-frame-statusbar  {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 6px 14px;
+  background: var(--color-bg-secondary);
+  border-bottom: 0.6px solid var(--color-border-soft);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+.device-frame-sys  {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.device-frame-sys .remix  { font-size: var(--text-xs); }
+
+/* 框内滚动容器：复用既有 .style-read-scroll（flex 布局与 overflow-y），
+   按机型阅读场景收紧留白，底色随主题 */
+.device-frame .style-read-scroll  {
+  padding: 16px 18px 40px;
+  background: var(--color-bg-card);
+}
+
+/* 底部 Home 横条装饰 */
+.device-frame-home  {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 10px;
+  background: var(--color-bg-card);
+  border-top: 0.6px solid var(--color-border-soft);
+}
+.device-frame-home::after  {
+  content: '';
+  width: 90px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-faint);
+  opacity: 0.5;
+}
