@@ -1,0 +1,140 @@
+// ACKS 主题覆盖域：引擎受控字段的类型 + 控件选项 + 随机组合（纯逻辑，无 React/CSS）
+
+export type QuoteStyle = 'leftbar' | 'card' | 'box' | 'plain'
+export type H1Style = 'center' | 'left'
+export type HeadingMark = 'bar' | 'plain' | 'underline'
+export type DividerStyle = 'dashed' | 'solid' | 'ornament' | 'dots' | 'wave'
+// 同名运行时导出：tests/*.mjs 以 ESM 具名导入这些类型名，需实际导出存在
+export const QuoteStyle: readonly QuoteStyle[] = ['leftbar', 'card', 'box', 'plain']
+export const H1Style: readonly H1Style[] = ['center', 'left']
+export const HeadingMark: readonly HeadingMark[] = ['bar', 'plain', 'underline']
+export const DividerStyle: readonly DividerStyle[] = ['dashed', 'solid', 'ornament', 'dots', 'wave']
+
+/** 引擎实际读取的主题覆盖字段（不在 AcksTheme 接口内，故单独显式定义） */
+export interface AcksThemeOverrides {
+  accent?: string
+  bg?: string
+  emphasis?: 'body' | 'accent'
+  markBg?: string
+  quoteStyle?: QuoteStyle
+  h1Style?: H1Style
+  headingMark?: HeadingMark
+  dividerStyle?: DividerStyle
+  codeBlockBg?: string
+  codeBlockText?: string
+  radius?: number
+}
+// 同名运行时导出（占位）：tests/*.mjs 以 ESM 具名导入该类型名，需实际导出存在
+export const AcksThemeOverrides: AcksThemeOverrides = {}
+
+export const QUOTE_STYLE_OPTIONS: Array<{ id: QuoteStyle; label: string }> = [
+  { id: 'leftbar', label: '色条引用' },
+  { id: 'card', label: '淡底引言' },
+  { id: 'box', label: '便签虚线' },
+  { id: 'plain', label: '细描边' },
+]
+
+export const HEADING_STYLE_OPTIONS: Array<{
+  id: string
+  label: string
+  h1Style?: H1Style
+  headingMark?: HeadingMark
+}> = [
+  { id: 'hs-1', label: '居中色条', h1Style: 'center', headingMark: 'bar' },
+  { id: 'hs-2', label: '居中色条·细', h1Style: 'center', headingMark: 'bar' },
+  { id: 'hs-3', label: '居中下划线', h1Style: 'center', headingMark: 'underline' },
+  { id: 'hs-4', label: '居中下划线·细', h1Style: 'center', headingMark: 'underline' },
+  { id: 'hs-5', label: '居中素面', h1Style: 'center', headingMark: 'plain' },
+  { id: 'hs-6', label: '居中素面·细', h1Style: 'center', headingMark: 'plain' },
+  { id: 'hs-7', label: '左对齐色条', h1Style: 'left', headingMark: 'bar' },
+  { id: 'hs-8', label: '左对齐色条·细', h1Style: 'left', headingMark: 'bar' },
+  { id: 'hs-9', label: '左对齐下划线', h1Style: 'left', headingMark: 'underline' },
+  { id: 'hs-10', label: '左对齐下划线·细', h1Style: 'left', headingMark: 'underline' },
+  { id: 'hs-11', label: '左对齐素面', h1Style: 'left', headingMark: 'plain' },
+  { id: 'hs-12', label: '左对齐素面·细', h1Style: 'left', headingMark: 'plain' },
+]
+
+export const EMPHASIS_OPTIONS: Array<{ id: 'body' | 'accent'; label: string }> = [
+  { id: 'body', label: '正文色' },
+  { id: 'accent', label: '强调色' },
+]
+
+export const HIGHLIGHT_OPTIONS: Array<{ id: string; label: string; markBg: string }> = [
+  { id: 'hl-off', label: '不启用', markBg: 'transparent' },
+  { id: 'hl-lemon', label: '柠檬黄', markBg: '#fff3a3' },
+  { id: 'hl-mint', label: '薄荷绿', markBg: '#b8f0d2' },
+  { id: 'hl-peach', label: '蜜桃粉', markBg: '#ffd2d2' },
+  { id: 'hl-sky', label: '天空蓝', markBg: '#bfe3ff' },
+]
+
+export const DIVIDER_STYLE_OPTIONS: Array<{ id: DividerStyle; label: string }> = [
+  { id: 'solid', label: '细实线' },
+  { id: 'dashed', label: '虚线' },
+  { id: 'ornament', label: '花纹' },
+]
+
+export const CODE_BLOCK_OPTIONS: Array<{
+  id: 'light' | 'dark'
+  codeBlockBg: string
+  codeBlockText: string
+}> = [
+  { id: 'light', codeBlockBg: '#f3f4f6', codeBlockText: '#1f2328' },
+  { id: 'dark', codeBlockBg: '#21262d', codeBlockText: '#e6edf3' },
+]
+
+export const RADIUS_OPTIONS: number[] = [0, 2, 4, 6, 8, 12, 16]
+
+/** 主题色色板（14 色） */
+export const THEME_COLOR_PALETTE: string[] = [
+  '#e5443d',
+  '#f4733a',
+  '#f7b500',
+  '#2f9e44',
+  '#12a89d',
+  '#2273b7',
+  '#1c7ed6',
+  '#4c6ef5',
+  '#7048e8',
+  '#9c36b5',
+  '#d6336c',
+  '#ad3a3a',
+  '#495057',
+  '#1f2937',
+]
+
+export const BG_MODE_OPTIONS: Array<{ id: 'light' | 'paper' | 'dark'; bg: string }> = [
+  { id: 'light', bg: '#ffffff' },
+  { id: 'paper', bg: '#f6f1e7' },
+  { id: 'dark', bg: '#1d2129' },
+]
+
+function pick<T>(arr: readonly T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)]
+}
+
+function chance(p: number): boolean {
+  return Math.random() < p
+}
+
+/** 随机主题覆盖：所有字段只产出合法域内的值 */
+export function randomOverrides(): AcksThemeOverrides {
+  const o: AcksThemeOverrides = {
+    accent: pick(THEME_COLOR_PALETTE),
+    bg: pick(BG_MODE_OPTIONS).bg,
+  }
+  if (chance(0.6)) o.emphasis = pick(EMPHASIS_OPTIONS).id
+  if (chance(0.6)) o.markBg = pick(HIGHLIGHT_OPTIONS.filter((h) => /^#[0-9a-fA-F]{6}$/.test(h.markBg))).markBg
+  if (chance(0.8)) {
+    o.quoteStyle = pick(QUOTE_STYLE_OPTIONS).id
+    o.h1Style = pick(HEADING_STYLE_OPTIONS.filter((h) => h.h1Style)).h1Style
+    o.headingMark = pick(HEADING_STYLE_OPTIONS.filter((h) => h.headingMark)).headingMark
+    o.dividerStyle = pick(DIVIDER_STYLE_OPTIONS).id
+  }
+  if (chance(0.6)) o.radius = pick(RADIUS_OPTIONS)
+  if (chance(0.5)) {
+    const cb = pick(CODE_BLOCK_OPTIONS)
+    o.codeBlockBg = cb.codeBlockBg
+    o.codeBlockText = cb.codeBlockText
+  }
+  return o
+}
