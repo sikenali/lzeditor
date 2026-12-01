@@ -24,6 +24,8 @@ const CONFIG = {
     'data-line',
     'data-end-line',
   ],
+  // 显式放行 <img> 的 data: URI（图表导出/示例文章的 base64 图），避免不同 DOM 实现下被误删。
+  ADD_DATA_URI_TAGS: ['img'],
 }
 
 export function sanitizeHtml(html: string | null | undefined): string {
