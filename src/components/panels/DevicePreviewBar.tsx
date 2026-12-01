@@ -3,12 +3,13 @@ import { useStyleModeStore } from '../../store/styleModeStore'
 import type { DevicePlatform } from '../../utils/devicePreview'
 import '../../styles/device-preview.css'
 
-/* 常驻头部：3 平台标签 + 适配比例控件（无关闭控件，随「样式模式」段落常驻显示）。
-   平台展示标签映射到 store 的 DevicePlatform 值；适配控件写回 setFitScale。 */
-const PLATFORM_TABS: { value: DevicePlatform; label: string; icon: string }[] = [
-  { value: 'iphone', label: 'iPhone', icon: 'ri-smartphone-line' },
-  { value: 'android', label: 'android', icon: 'ri-android-line' },
-  { value: 'ipad', label: 'iPad', icon: 'ri-tablet-line' },
+/* 常驻头部（参考图 1）：左「真机预览」+ 副标题；右 3 平台标签（纯文字分段控件）
+   + 适配比例 + 关闭预览 X。平台标签映射到 store 的 DevicePlatform 值；
+   适配写回 setFitScale；X 关闭设备外框（setDevicePreviewOpen(false)，内容回落为普通阅读）。 */
+const PLATFORM_TABS: { value: DevicePlatform; label: string }[] = [
+  { value: 'iphone', label: 'iPhone' },
+  { value: 'android', label: 'android' },
+  { value: 'ipad', label: 'iPad' },
 ]
 
 export const DevicePreviewBar: React.FC = () => {
@@ -16,14 +17,12 @@ export const DevicePreviewBar: React.FC = () => {
   const fitScale = useStyleModeStore((s) => s.fitScale)
   const setPlatform = useStyleModeStore((s) => s.setPlatform)
   const setFitScale = useStyleModeStore((s) => s.setFitScale)
+  const setDevicePreviewOpen = useStyleModeStore((s) => s.setDevicePreviewOpen)
 
   return (
     <div className="device-preview-bar">
       <div className="device-preview-bar-head">
-        <div className="device-preview-bar-title">
-          <span className="remix ri-survey-line"></span>
-          <span>真机预览</span>
-        </div>
+        <div className="device-preview-bar-title">真机预览</div>
         <div className="device-preview-bar-sub">尺寸按机型逻辑宽度重排，滚动查看全文</div>
       </div>
       <div className="device-preview-bar-controls">
@@ -35,8 +34,7 @@ export const DevicePreviewBar: React.FC = () => {
               className={`device-platform-tab${platform === tab.value ? ' active' : ''}`}
               onClick={() => setPlatform(tab.value)}
             >
-              <span className={`remix ${tab.icon}`}></span>
-              <span>{tab.label}</span>
+              {tab.label}
             </button>
           ))}
         </div>
@@ -52,6 +50,14 @@ export const DevicePreviewBar: React.FC = () => {
           />
           <span className="device-fit-scale-value">{Math.round(fitScale * 100)}%</span>
         </label>
+        <button
+          type="button"
+          className="device-preview-bar-x"
+          title="关闭预览"
+          onClick={() => setDevicePreviewOpen(false)}
+        >
+          <span className="remix ri-close-line" />
+        </button>
       </div>
     </div>
   )

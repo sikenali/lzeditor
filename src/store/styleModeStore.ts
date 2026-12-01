@@ -8,6 +8,7 @@ export interface StyleModeState {
   wechatThemeOpen: boolean
   themeOverrides: AcksThemeOverrides
   cardVisible: boolean
+  devicePreviewOpen: boolean
 
   setPlatform: (platform: DevicePlatform) => void
   setFitScale: (fitScale: number) => void
@@ -16,6 +17,7 @@ export interface StyleModeState {
   setThemeOverrides: (overrides: AcksThemeOverrides) => void
   resetOverrides: () => void
   setCardVisible: (visible: boolean) => void
+  setDevicePreviewOpen: (open: boolean) => void
 }
 
 export const useStyleModeStore = create<StyleModeState>((set) => ({
@@ -24,6 +26,7 @@ export const useStyleModeStore = create<StyleModeState>((set) => ({
   wechatThemeOpen: false,
   themeOverrides: {},
   cardVisible: true,
+  devicePreviewOpen: true,
 
   setPlatform: (platform) => set({ platform }),
   setFitScale: (fitScale) => set({ fitScale }),
@@ -32,4 +35,5 @@ export const useStyleModeStore = create<StyleModeState>((set) => ({
   setThemeOverrides: (themeOverrides) => set({ themeOverrides }),
   resetOverrides: () => set({ themeOverrides: {} }),
   setCardVisible: (cardVisible) => set({ cardVisible }),
+  setDevicePreviewOpen: (devicePreviewOpen) => set({ devicePreviewOpen }),
 }))
