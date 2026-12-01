@@ -16,7 +16,7 @@ import themeRevisionCss from '../vendor/acks/engine/theme-revision.css?raw'
 import themeCatalogCss from '../vendor/acks/engine/theme-catalog.css?raw'
 import { type AcksTheme, DEFAULT_TYPOGRAPHY_THEME } from './acks-mapping'
 import type { AcksThemeOverrides } from './acks-overrides'
-import { reStabilizeContrast } from './acks-stabilize'
+import { normalizeForRender, reStabilizeContrast } from './acks-stabilize'
 
 const MD: any = (globalThis as any).MD
 const RENDER: any = (globalThis as any).ACKS_RENDER
@@ -72,10 +72,12 @@ export function injectAcksCss(): void {
 export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: string, overrides?: AcksThemeOverrides): void {
   const base = getAcksTheme(themeId) ?? getAcksTheme(DEFAULT_TYPOGRAPHY_THEME)
   if (!base) return
-  // 在副本上合并覆盖（不原地改共享基主题），再调引擎全局 MD.stabilizeTheme 再稳定对比度，
+  // 在副本上合并覆盖（不原地改共享基主题），normalizeForRender 解析 emphasis 语义模式/
+  // 深底 bg 覆盖重算 zebra，再调引擎全局 MD.stabilizeTheme 稳定对比度，
   // 最后经 reStabilizeContrast 就最终 bg 再校正深底正文可读性（引擎零改动）。
   const t: any = { ...base, ...overrides }
-  const stabilized = (globalThis as any).MD?.stabilizeTheme ? (globalThis as any).MD.stabilizeTheme(t) : t
+  const prepared = normalizeForRender(t, overrides)
+  const stabilized = (globalThis as any).MD?.stabilizeTheme ? (globalThis as any).MD.stabilizeTheme(prepared) : prepared
   const final = reStabilizeContrast(stabilized)
   const doc = document.createElement('section')
   doc.className = final.milestoneKey ? 'ms-doc' : 'md-doc'
