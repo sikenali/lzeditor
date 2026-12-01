@@ -15,6 +15,8 @@ import milestoneGeneratedCss from '../vendor/acks/engine/milestone-generated.css
 import themeRevisionCss from '../vendor/acks/engine/theme-revision.css?raw'
 import themeCatalogCss from '../vendor/acks/engine/theme-catalog.css?raw'
 import { type AcksTheme, DEFAULT_TYPOGRAPHY_THEME } from './acks-mapping'
+import type { AcksThemeOverrides } from './acks-overrides'
+import { reStabilizeContrast } from './acks-stabilize'
 
 const MD: any = (globalThis as any).MD
 const RENDER: any = (globalThis as any).ACKS_RENDER
@@ -67,14 +69,19 @@ export function injectAcksCss(): void {
   lastInjectedCss = ACKS_THEME_CSS
 }
 
-export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: string): void {
-  const t = getAcksTheme(themeId) ?? getAcksTheme(DEFAULT_TYPOGRAPHY_THEME)
-  if (!t) return
+export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: string, overrides?: AcksThemeOverrides): void {
+  const base = getAcksTheme(themeId) ?? getAcksTheme(DEFAULT_TYPOGRAPHY_THEME)
+  if (!base) return
+  // 在副本上合并覆盖（不原地改共享基主题），再调引擎全局 MD.stabilizeTheme 再稳定对比度，
+  // 最后经 reStabilizeContrast 就最终 bg 再校正深底正文可读性（引擎零改动）。
+  const t: any = { ...base, ...overrides }
+  const stabilized = (globalThis as any).MD?.stabilizeTheme ? (globalThis as any).MD.stabilizeTheme(t) : t
+  const final = reStabilizeContrast(stabilized)
   const doc = document.createElement('section')
-  doc.className = t.milestoneKey ? 'ms-doc' : 'md-doc'
-  if (t.milestoneKey) doc.dataset.milestone = `${t.milestoneKey}-${t.milestoneVariant || 'light'}`
-  doc.dataset.revision = String(t.themeVersion || 1)
-  doc.dataset.profile = t.editorialProfile || 'legacy'
+  doc.className = final.milestoneKey ? 'ms-doc' : 'md-doc'
+  if (final.milestoneKey) doc.dataset.milestone = `${final.milestoneKey}-${final.milestoneVariant || 'light'}`
+  doc.dataset.revision = String(final.themeVersion || 1)
+  doc.dataset.profile = final.editorialProfile || 'legacy'
   doc.innerHTML = mdHtml
   doc.querySelectorAll('p').forEach((n) => n.classList.add('md-p'))
   doc.querySelectorAll('blockquote').forEach((n) => n.classList.add('md-bq'))
@@ -83,11 +90,11 @@ export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: st
   doc.querySelectorAll('img').forEach((n) => n.classList.add('md-img'))
   doc.querySelectorAll('code').forEach((n) => n.classList.add('md-ci'))
   doc.querySelectorAll('pre').forEach((n) => n.classList.add('md-pre'))
-  RENDER.applyDesignAttrs(doc, t)
-  RENDER.applyDecorations(doc, t)
-  RENDER.applyLayout(doc, t)
+  RENDER.applyDesignAttrs(doc, final)
+  RENDER.applyDecorations(doc, final)
+  RENDER.applyLayout(doc, final)
   resolveThemeAssets(doc)
-  RENDER.paintTokens(doc, t)
+  RENDER.paintTokens(doc, final)
   host.replaceChildren(doc)
   injectAcksCss()
 }
