@@ -629,29 +629,36 @@
   font-size: 14px;
 }
 
+/* ── 左侧竖向主题卡栏（3 段式重构 Task 6）── */
 .style-cards-wrapper  {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows var(--t-slow) var(--ease);
+  flex-shrink: 0;
+  width: 120px;
   overflow: hidden;
+  border-right: 0.6px solid var(--border-subtle);
+  background: var(--chrome-surface);
+  display: flex;
+  flex-direction: column;
+  transition: width var(--t-slow) var(--ease);
 }
 .style-cards-wrapper.preview-collapsed  {
-  grid-template-rows: 0fr;
-  transition-timing-function: var(--ease);
+  width: 0;
+  border-right: none;
 }
 .style-cards-inner  {
-  min-height: 0;
+  flex: 1; min-height: 0;
+  min-width: 120px; /* 折叠动画期间卡栏内容不被压扁 */
+  display: flex; flex-direction: column;
+  overflow: hidden;
 }
+/* 竖向卡栏：全量主题卡，纵向滚动 */
 .style-cards  {
+  flex: 1; min-height: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 0.6px solid var(--border-subtle);
-  background: var(--chrome-surface);
-  flex-shrink: 0;
-  overflow-x: auto;
+  overflow-y: auto;
+  gap: 8px;
+  padding: 10px 8px;
 }
 
 .style-card  {
@@ -703,18 +710,23 @@
   color: var(--text-secondary);
 }
 
-/* ── Style cards pager (10/页 + 左右箭头) ── */
-.style-cards-pager  {
+/* ── 卡栏 上一/下一（主题）按钮 ── */
+.style-cards-nav  {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 8px 0;
+  border-top: 0.6px solid var(--border-subtle);
 }
 
-.pager-btn  {
+.theme-nav-btn  {
   width: 28px;
   height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0.6px solid var(--border-subtle);
   background: var(--background-elevated);
   border-radius: 6px;
@@ -723,19 +735,19 @@
   transition: background-color, color, border-color, box-shadow, opacity, transform var(--t-fast);
 }
 
-.pager-btn:disabled  {
+.theme-nav-btn:disabled  {
   opacity: .4;
   cursor: not-allowed;
 }
 
-.pager-btn:not(:disabled):hover  {
+.theme-nav-btn:not(:disabled):hover  {
   border-color: var(--accent-border);
   color: var(--accent-primary);
 }
 
-.pager-info  {
-  font-size: 12px;
-  color: var(--text-secondary);
+.theme-nav-btn .remix  {
+  font-size: 16px;
+  line-height: 1;
 }
 
 .history-meta .remix  {
@@ -743,12 +755,38 @@
   color: var(--accent-primary);
 }
 
-/* ── Style Main Panel (full-width style preview) ── */
+/* ── Style Main Panel (3 段式：竖向卡栏 | 真机阅读区 | 底部样式面板) ── */
 .style-main-panel  {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: row;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 右列：阅读区（真机预览）＋ 底部 style-panel */
+.style-main-col  {
+  flex: 1; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* 阅读区：DevicePreviewBar 常驻顶部；卡框宿主占剩余高度（.read-mode-body 为共享类，
+   此处按 .style-main-col 作用域覆写为 column，避免影响 ReadMode 的同名布局） */
+.style-main-col .read-mode-body  {
   flex: 1; min-height: 0;
   display: flex; flex-direction: column;
   overflow: hidden;
-  position: relative;
+}
+.style-main-col .read-mode-body .device-preview-bar  {
+  flex-shrink: 0;
+}
+
+/* 设备框宿主：确定高度（flex:1），.device-frame{height:100%}（device-preview.css）由此充满；
+   框体宽度由组件内联 deviceWidthFor 给出，margin:0 auto 水平居中 */
+.device-frame-host  {
+  flex: 1; min-height: 0;
+  overflow: hidden;
+  padding: 12px 16px;
 }
 
 .style-read-scroll  {
