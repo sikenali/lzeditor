@@ -37,9 +37,8 @@ export function shouldShowCenterColumn(appMode: string): boolean {
 export function shouldShowRightPanel(opts: {
   appMode: string
   showRightPreview: boolean
-  showLibrary: boolean
 }): boolean {
-  const { appMode, showRightPreview, showLibrary } = opts
+  const { appMode, showRightPreview } = opts
   return (appMode !== 'read' && appMode !== 'history')
-    && (showRightPreview || showLibrary || appMode === 'style')
+    && (showRightPreview || appMode === 'style')
 }

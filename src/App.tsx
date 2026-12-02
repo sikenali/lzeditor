@@ -16,7 +16,6 @@ import { StyleMainPanel } from './components/panels/StyleMainPanel'
 import { CodeEditor } from './components/editor/CodeEditor'
 import { MilkdownEditor } from './components/editor/MilkdownEditor'
 import { getDocMd } from './utils/docSource'
-import { README_CONTENT } from './components/editor/constants'
 import { ReadMode } from './components/editor/ReadMode'
 import { SearchPanel } from './components/panels/SearchPanel'
 import { LibraryPanel } from './components/panels/LibraryPanel'
@@ -426,11 +425,13 @@ function App() {
   }
 
   // ── 新编辑器（yeli 区块画布）的受控数据面 ──
-  // md 输入：优先 docsMd，其次文档源码兜底（builtin/README），避免首开空内容。
+  // md 输入：优先 docsMd，其次文档源码兜底（builtin），避免首开空内容。
+  // 优化 #53：未打开任何文档时不回落到 readme——编辑器内容为空（不显示 readme）。
   const editorMd = useMemo(() => {
-    const docId = activeDocId || 'readme'
+    const docId = activeDocId
+    if (!docId) return ''
     if (docsMd?.[docId]) return docsMd[docId]
-    return getDocMd(docId) || (docId === 'readme' ? README_CONTENT : '')
+    return getDocMd(docId) || ''
   }, [activeDocId, docsMd])
 
   // 打开/切换文档时也要统计：onChange 只在编辑后触发，首开 readme.md 等未编辑
@@ -545,7 +546,8 @@ function App() {
 
   // 右侧预览只在编辑模式下显示：代码/排版/历史/阅读模式都有自己独立的右栏或全宽内容
   // WYSIWYG 模式本身就是整篇渲染视图，再显示预览会同一篇文档渲染两次，故一并排除（见 modeLayout）。
-  const showRightPreview = shouldShowRightPreview({ showPreview, appMode })
+  // 优化 #53：未打开任何文档时也不渲染预览（否则会回落到 readme 内容）。
+  const showRightPreview = shouldShowRightPreview({ showPreview, appMode }) && !!activeDocId
 
   // ── 顶部布局 ──
   const topLayout = (
@@ -574,17 +576,20 @@ function App() {
   const leftLayout = (
     <div className="app-left-layout">
       <div className="app-left-body">
-      {/* 大纲面板 */}
+      {/* 左导航 */}
+      <div className="app-left-nav">
+        <LeftNav />
+      </div>
+
+      {/* 文档库（rail 右侧，与顶栏一致靠左） */}
+      {showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
+
+      {/* 大纲面板（rail 右侧） */}
       {showOutline && (
         <div className="app-outline-panel">
           <SidebarOutline />
         </div>
       )}
-
-      {/* 左导航 */}
-      <div className="app-left-nav">
-        <LeftNav />
-      </div>
 
       {/* 中编辑区：排版模式不渲染（样式面板独占全宽，左侧源码隐藏） */}
       {shouldShowCenterColumn(appMode) && (
@@ -596,17 +601,15 @@ function App() {
         </div>
       )}
 
-      {/* 右面板：单面板互斥，样式 > 预览 > 文档库。阅读/历史模式由中心内容独占，不留右栏。
+      {/* 右面板：样式 > 预览（文档库已移到 rail 左侧栏）。阅读/历史模式由中心内容独占，不留右栏。
           历史模式下 LeftNav 会把 showRightPanel 置 true，若右栏条件不整体排除 history，
           会与中心内容的 history 分支重复渲染同一份 HistoryPanel。
           showRightPanel 是只在 LeftNav 进入样式/历史时置 true 的冗余状态，其它入口退出
           样式后残留 true 会渲染空面板，故不再参与条件（见 modeLayout.shouldShowRightPanel）。 */}
-      {shouldShowRightPanel({ appMode, showRightPreview, showLibrary }) && (
+      {shouldShowRightPanel({ appMode, showRightPreview }) && (
         <div className={`app-right-panel${appMode === 'style' ? ' app-right-panel--style' : ''}${appMode === 'style' && stylePanelAnimating ? ` ${stylePanelAnimating}` : ''}`}>
           {appMode === 'style' ? <div className="style-mode-stack"><StyleMainPanel /></div>
-          : showRightPreview ? <SidebarPreview />
-          : showLibrary ? <LibraryPanel sidebar />
-          : null}
+          : <SidebarPreview />}
         </div>
       )}
       </div>
