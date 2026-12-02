@@ -104,6 +104,12 @@
 }
 /* #67：顶栏/rail 按钮 hover 背景统一为强调色（--color-primary）+ 强调色文字 */
 .toolbar-btn:hover  { background: var(--color-primary); color: var(--color-on-primary); transform: translateY(-1px); }
+/* #67：按钮内图标/标签带显式 color（--toolbar-btn 继承会被覆盖），hover 时须在子元素再覆盖到
+   强调色文字，否则图标/文字仍是灰黑；:disabled 无 hover 反馈，故不置强调色。 */
+.toolbar-btn:hover:not(:disabled) .toolbar-icon,
+.toolbar-btn:hover:not(:disabled) .toolbar-label  {
+  color: var(--color-on-primary);
+}
 /* 无文档时只锁点击，不置灰：禁用态外观与可用态一致（与导出弹框/页脚/rail 统一） */
 .toolbar-btn:disabled  {
   cursor: not-allowed;
@@ -1297,6 +1303,41 @@
 .tree-rename-btn:hover  {
   color: var(--accent-primary);
   background: var(--accent-a10);
+}
+/* 文档条目操作组（删除 + 重命名）：hover 行才出现，删除在左、重命名在右 */
+.tree-actions  {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--t-fast);
+}
+.library-tree-item:hover .tree-actions,
+.library-tree-item.doc-item.active .tree-actions  { opacity: 1; }
+/* 操作组内的按钮不再各自 margin-left/opacity（容器统一控制显隐） */
+.tree-actions .tree-delete-btn,
+.tree-actions .tree-rename-btn  {
+  margin-left: 0;
+  opacity: 1;
+}
+.tree-delete-btn  {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+  transition: color var(--t-fast), background var(--t-fast);
+}
+.tree-delete-btn:hover  {
+  color: var(--color-error);
+  background: var(--danger-bg);
 }
 .tree-children  {
   display: flex;
