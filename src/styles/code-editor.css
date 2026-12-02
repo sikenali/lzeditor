@@ -56,7 +56,7 @@
 }
 
 .code-editor-shell .cm-cursor {
-  border-left-color: var(--accent-text, var(--color-primary));
+  border-left-color: var(--color-primary);
 }
 
 /* 选中底色跟随当前强调色（--accent-a30 由 useTheme 写入，切换强调色随之变化） */

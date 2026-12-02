@@ -119,7 +119,7 @@
 
 .welcome-btn--ghost:hover  {
   background: var(--t-wl-btn-hov);
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
 }
 
 .welcome-btn--ghost .remix  {

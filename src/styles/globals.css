@@ -70,7 +70,7 @@ select:where(:not([size])) {
 }
 select option  { background: var(--background-elevated); color: var(--text-primary); }
 select:focus-visible {
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
   box-shadow: 0 0 0 3px var(--accent-a10);
   outline: none;
 }
@@ -441,7 +441,7 @@ select:focus-visible {
 
 /* ── Global native checkbox accent ── */
 input[type="checkbox"]  {
-  accent-color: var(--accent-text, var(--accent-primary));
+  accent-color: var(--accent-primary);
   cursor: pointer;
 }
 
@@ -3140,7 +3140,7 @@ span.notranslate[data-translate-ignore]  {
   white-space: nowrap; flex-shrink: 0;
 }
 .read-tool-btn.active  {
-  background: var(--accent-a10); border-color: var(--accent-text, var(--accent-primary)); color: var(--accent-text, var(--accent-primary));
+  background: var(--accent-a10); border-color: var(--accent-primary); color: var(--accent-text, var(--accent-primary));
 }
 .read-font-size-value  {
   font-size: 11px; color: var(--text-muted);

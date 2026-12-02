@@ -95,13 +95,13 @@
 }
 
 .ai-chat-quick-tag:hover  {
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
   color: var(--accent-text, var(--accent-primary));
   background: var(--accent-a5);
 }
 
 .ai-chat-quick-tag.active  {
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
   background: var(--accent-primary);
   color: var(--color-on-primary);
   box-shadow: 0 0 0 2px var(--accent-a20);
@@ -148,7 +148,7 @@
 }
 .ai-chat-model:hover  { background: var(--color-bg-secondary); }
 .ai-chat-model.active  {
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
   background: var(--accent-a5);
 }
 .ai-chat-model-name  {
@@ -375,7 +375,7 @@
 }
 
 .ai-chat-action--primary  {
-  border-color: var(--accent-text, var(--color-primary));
+  border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
@@ -419,7 +419,7 @@
 }
 
 .ai-chat-quick-chip.active  {
-  border-color: var(--accent-text, var(--color-primary));
+  border-color: var(--color-primary);
   background: var(--color-primary-soft);
   color: var(--accent-text, var(--color-primary));
 }
@@ -449,7 +449,7 @@
 
 .ai-chat-input:focus  {
   outline: none;
-  border-color: var(--accent-text, var(--color-primary));
+  border-color: var(--color-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
 }
 

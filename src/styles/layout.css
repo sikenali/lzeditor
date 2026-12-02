@@ -459,14 +459,14 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 .sidebar-outline .outline-jump-btn.current  {
   background: var(--accent-a5);
   border-color: transparent;
-  border-left-color: var(--accent-text, var(--accent-primary));
+  border-left-color: var(--accent-primary);
   color: var(--accent-text, var(--accent-primary));
   font-weight: 600;
 }
 .sidebar-outline .outline-jump-btn.current:hover  {
   background: var(--accent-a10);
   border-color: transparent;
-  border-left-color: var(--accent-text, var(--accent-primary));
+  border-left-color: var(--accent-primary);
 }
 .sidebar-outline .outline-jump-btn:focus-visible  {
   outline: none;
@@ -807,7 +807,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 .sidebar-library .library-new-btn:hover  {
   background: var(--bg-elevated);
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
   color: var(--accent-text, var(--accent-primary));
 }
 .sidebar-library .library-empty-state  {
@@ -906,7 +906,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   outline: none; font-family: var(--font-sans);
   transition: background var(--transition-fast), border-color var(--transition-fast);
 }
-.library-folder-rename-input:focus  { border-color: var(--accent-text, var(--color-primary)); background: var(--color-bg-white); }
+.library-folder-rename-input:focus  { border-color: var(--color-primary); background: var(--color-bg-white); }
 .library-docs-section  { flex: 1; min-height: 0; padding: 10px; overflow: auto; }
 .library-section-title  { font-size: 11px; color: var(--text-muted); padding: 4px 2px 8px; }
 /* 库分区标题前 4×16px 青发光条（lzc2vsdx title-bar） */
@@ -927,7 +927,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   padding: 9px 12px; border-radius: 10px; border: 0.7px solid var(--border-default);
   background: var(--bg-code); color: var(--text-primary); cursor: pointer;
 }
-.library-add-folder-btn:hover  { border-color: var(--accent-text, var(--accent-primary)); color: var(--accent-text, var(--accent-primary)); }
+.library-add-folder-btn:hover  { border-color: var(--accent-primary); color: var(--accent-text, var(--accent-primary)); }
 .library-empty-state.compact  { padding: 18px 10px; }
 
 /* ── Left nav mode: toolbar overrides ── */
@@ -969,7 +969,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 .app-left-toolbar .toolbar-btn.active:hover  {
   background: var(--accent-a8);
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
   transition: background var(--t-fast), border-color var(--t-fast);
 }
 .app-left-toolbar .toolbar-icon  { font-size: 18px; line-height: 1; flex-shrink: 0; color: var(--glass-text); }
@@ -1014,7 +1014,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 .app-left-toolbar.collapsed .toolbar-btn.active:hover  {
   background: var(--accent-a8);
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
   transition: background var(--t-fast), border-color var(--t-fast);
 }
 .app-left-toolbar.collapsed .toolbar-btn.active::after  { display: none; }
@@ -1065,7 +1065,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 .app-left-toolbar .toolbar-btn.active:hover  {
   background: var(--accent-a8);
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
   transition: background var(--t-fast), border-color var(--t-fast);
 }
 .app-left-toolbar .toolbar-btn.active::after  { display: none; }
@@ -1107,7 +1107,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 .app-left-toolbar.collapsed .toolbar-btn.active:hover  {
   background: var(--accent-a8);
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
   transition: background var(--t-fast), border-color var(--t-fast);
 }
 .app-left-toolbar.collapsed .toolbar-btn.active::after  { display: none; }
@@ -1174,7 +1174,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 .history-version-item.current  {
   background: var(--accent-a5);
-  border-color: var(--accent-text, var(--accent-primary));
+  border-color: var(--accent-primary);
 }
 .history-version-num  {
   font-size: 11px;
@@ -1400,7 +1400,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 .library-search-input::placeholder  { color: var(--color-text-muted); }
 .library-search-input:focus  {
-  border-color: var(--accent-text, var(--color-primary));
+  border-color: var(--color-primary);
   background: var(--color-bg-white);
 }
 /* 在线导入输入框（library-empty-state 内） */
@@ -1418,7 +1418,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 .library-url-input::placeholder  { color: var(--color-text-muted); }
 .library-url-input:focus  {
-  border-color: var(--accent-text, var(--color-primary));
+  border-color: var(--color-primary);
   background: var(--color-bg-white);
 }
 .library-url-input:disabled  { opacity: 0.6; }
