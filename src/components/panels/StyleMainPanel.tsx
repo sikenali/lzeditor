@@ -5,7 +5,7 @@ import { registerOutlineJumper, clearOutlineJumper } from '../../utils/outlineJu
 import { useEditorStore } from '../../store/editorStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useStyleModeStore } from '../../store/styleModeStore'
-import { getAcksTheme, ACKS_THEME_IDS, renderAcksArticle } from '../../styles/acks-themes'
+import { getAcksTheme, ACKS_THEME_IDS, renderAcksArticle, renderAcksArticleInlineHtml } from '../../styles/acks-themes'
 import { acksThemeCardMeta, DEFAULT_TYPOGRAPHY_THEME } from '../../styles/acks-mapping'
 import { useScrollSpy } from '../../hooks/useScrollSpy'
 import { getDocMd } from '../../utils/docSource'
@@ -115,8 +115,13 @@ export const StyleMainPanel: React.FC = () => {
   }, [fineTuning.paragraphGap, fineTuning.letterSpacing, fineTuning.firstLineIndent])
 
   const handleCopyWechat = async () => {
-    if (!renderedHtml) return
-    const ok = await copyRichText(renderedHtml)
+    // 复制内容与预览同源：无内容时回退示例文章（与预览 useMemo 一致）。
+    const articleHtml = renderedHtml && renderedHtml.trim() ? renderedHtml : previewHtml
+    if (!articleHtml) return
+    // 带自定义覆盖渲染并内联计算样式（公众号后台会剥 <style>，只留内联样式）：
+    // 复制/导出与预览所见一致（所见即所得），自定义主题不再在复制时丢失。
+    const themedHtml = renderAcksArticleInlineHtml(articleHtml, activeStyle, effectiveOverrides)
+    const ok = await copyRichText(themedHtml)
     if (ok) {
       setCopied(true)
       copiedTimerRef.current = setTimeout(() => setCopied(false), 2000)

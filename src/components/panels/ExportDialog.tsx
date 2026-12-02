@@ -4,6 +4,10 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { getTypographyTheme } from '../../styles/typography-themes'
 import { DEFAULT_TYPOGRAPHY_THEME } from '../../styles/acks-mapping'
 import { mdToHtml } from '../../utils/mdToHtml'
+import { useStyleModeStore } from '../../store/styleModeStore'
+import { renderAcksArticleInlineHtml } from '../../styles/acks-themes'
+import { DEFAULT_FINE_TUNING, type FineTuningOverrides } from '../../styles/acks-overrides'
+import type { AcksThemeOverrides } from '../../styles/acks-overrides'
 import { UDSection, UDSettingRow, UiModal, UiSelect, UiSwitch, UiInput } from '../ui'
 import { getDocMd } from '../../utils/docSource'
 import { toast } from '../../utils/toast'
@@ -68,6 +72,9 @@ export const ExportDialog: React.FC<{ onClose: () => void; styleId?: string }> =
   const exportPaperSize = useSettingsStore(s => s.paperSize)
   const exportOrientation = useSettingsStore(s => s.orientation)
   const updateSetting = useSettingsStore(s => s.updateSetting)
+  // 公众号自定义覆盖：导出时带自定义主题（与预览所见一致），不再丢失。
+  const themeOverrides = useStyleModeStore(s => s.themeOverrides)
+  const fineTuning = useStyleModeStore(s => s.fineTuning)
 
   // 记住上次导出的格式/纸张/方向，别每次都回到 pdf + a4 + 纵向
   const [format, setFormat] = useState<any>(exportFormat || 'pdf')
@@ -113,6 +120,23 @@ export const ExportDialog: React.FC<{ onClose: () => void; styleId?: string }> =
     const html = docHTML || previewHtml || '<h1>Empty</h1>'
     const mdSource = effectiveMd || mdContent || ''
     const safeTitle = (fileName.trim() || docTitle || 'document').replace(/\.[^.]+$/, '')
+    // 公众号自定义覆盖：有自定义主题/排版微调时，导出内容 = 带覆盖渲染并内联样式的主题文章
+    // （与预览所见一致），否则保持原基础主题导出。md 格式始终导出源码。
+    const effectiveOverrides = {
+      ...themeOverrides,
+      ...fineTuning,
+      bodySize: fineTuning.bodyFontSize,
+      lineHeight: fineTuning.lineHeightOverride,
+    } as AcksThemeOverrides & FineTuningOverrides
+    const hasCustomOverrides =
+      Object.keys(themeOverrides).length > 0 ||
+      (Object.keys(fineTuning) as (keyof FineTuningOverrides)[]).some((k) => fineTuning[k] !== DEFAULT_FINE_TUNING[k])
+    const themeId = styleId || typographyTheme || DEFAULT_TYPOGRAPHY_THEME
+    const exportContent = format === 'md'
+      ? mdSource
+      : hasCustomOverrides
+        ? renderAcksArticleInlineHtml(html, themeId, effectiveOverrides)
+        : html
     // 失败不关弹窗：保留用户已选的格式和排版项，能直接重试。
     // 之前是无条件 onClose()，失败和成功一个样，用户以为文件已经导出了。
     let failed = false
@@ -120,7 +144,7 @@ export const ExportDialog: React.FC<{ onClose: () => void; styleId?: string }> =
       // 导出链路牵动 jszip / xlsx 等，改动态 import：不点导出就不加载 vendor-export 那个 500+ KB 的块
       const { exportDocument } = await import('../../services/exportService')
       await exportDocument({
-        title: safeTitle, content: format === 'md' ? mdSource : html, format,
+        title: safeTitle, content: exportContent, format,
           options: isPrintFormat ? {
             typographyTheme: styleId || typographyTheme || DEFAULT_TYPOGRAPHY_THEME, codeTheme: codeTheme || 'atom-one-dark',
             macCodeBlock: macCodeBlock || false, includeTOC: includeTOC !== false,

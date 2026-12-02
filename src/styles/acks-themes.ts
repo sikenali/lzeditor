@@ -68,13 +68,11 @@ export function injectAcksCss(): void {
   lastInjectedCss = ACKS_THEME_CSS
 }
 
-export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: string, overrides?: AcksThemeOverrides): void {
-  const base = getAcksTheme(themeId) ?? getAcksTheme(DEFAULT_TYPOGRAPHY_THEME)
-  if (!base) return
+/** 在基础主题副本上合并自定义覆盖 + 派生强调色 + 映射排版微调字段。
+ *  renderAcksArticle（预览）与 renderAcksArticleInlineHtml（复制/导出）共用，
+ *  保证预览所见 = 复制/导出所得。不原地改共享基主题。 */
+export function applyOverridesToTheme(base: any, overrides?: AcksThemeOverrides): any {
   const MD = (globalThis as any).MD
-  // 在副本上合并覆盖（不原地改共享基主题），normalizeForRender 解析 emphasis 语义模式/
-  // 深底 bg 覆盖重算 zebra，再调引擎全局 MD.stabilizeTheme 稳定对比度，
-  // 最后经 reStabilizeContrast 就最终 bg 再校正深底正文可读性（引擎零改动）。
   const t: any = { ...base, ...overrides }
 
   // 排版微调：面板字段名与引擎 token 不同，先映射再交给 stabilize/paintTokens。
@@ -102,6 +100,16 @@ export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: st
     if (overrides.emphasis === 'body') t.emphasis = t.text
     else if (overrides.emphasis === 'accent') t.emphasis = accent
   }
+  return t
+}
+
+export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: string, overrides?: AcksThemeOverrides): void {
+  const base = getAcksTheme(themeId) ?? getAcksTheme(DEFAULT_TYPOGRAPHY_THEME)
+  if (!base) return
+  // 在副本上合并覆盖（不原地改共享基主题），normalizeForRender 解析 emphasis 语义模式/
+  // 深底 bg 覆盖重算 zebra，再调引擎全局 MD.stabilizeTheme 稳定对比度，
+  // 最后经 reStabilizeContrast 就最终 bg 再校正深底正文可读性（引擎零改动）。
+  const t = applyOverridesToTheme(base, overrides)
 
   const prepared = normalizeForRender(t, overrides)
   const stabilized = (globalThis as any).MD?.stabilizeTheme ? (globalThis as any).MD.stabilizeTheme(prepared) : prepared
@@ -138,6 +146,50 @@ export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: st
   // 微信兼容/参考资料需要读计算样式与最终布局，必须在挂载后执行。
   applyFineTuningPostRender(doc, overrides)
   injectAcksCss()
+}
+
+// 公众号粘贴/导出的内联样式属性集（与 exportService 的 inlineEl 一致，另加背景/投影/缩进）。
+// 微信后台会剥掉 <style> 与外部 CSS，只保留元素内联样式；ACKS 主题是 CSS 变量 + head <style>
+// 规则，故必须把计算后的样式内联到每个元素，主题才会跟着粘贴/导出走。
+const INLINE_STYLE_PROPS = [
+  'color', 'backgroundColor', 'background', 'fontSize', 'fontWeight', 'fontStyle',
+  'fontFamily', 'lineHeight', 'letterSpacing', 'textDecoration', 'textAlign',
+  'textIndent', 'whiteSpace', 'display', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight',
+  'marginTop', 'marginBottom', 'marginLeft', 'marginRight',
+  'borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth',
+  'borderTopColor', 'borderBottomColor', 'borderLeftColor', 'borderRightColor',
+  'borderStyle', 'borderRadius', 'boxShadow', 'overflow',
+]
+
+/** 渲染带自定义覆盖的主题文章并内联计算样式，返回自包含 HTML。
+ *  预览（renderAcksArticle）与复制/导出共用 applyOverridesToTheme，保证所见即所得。 */
+export function renderAcksArticleInlineHtml(mdHtml: string, themeId: string, overrides?: AcksThemeOverrides): string {
+  const host = document.createElement('div')
+  host.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px;z-index:-1'
+  document.body.appendChild(host)
+  renderAcksArticle(host, mdHtml, themeId, overrides)
+  const walk = (node: Node): void => {
+    if (node.nodeType !== 1) return
+    const el = node as HTMLElement
+    try {
+      const cs = window.getComputedStyle(el)
+      const parts: string[] = []
+      for (const p of INLINE_STYLE_PROPS) {
+        const val = cs.getPropertyValue(p)
+        if (val && val !== 'normal' && val !== 'none' && val !== '0px' && val !== 'auto' && !val.startsWith('0em')) {
+          parts.push(`${p}:${val}`)
+        }
+      }
+      if (parts.length) el.style.cssText += parts.join(';')
+    } catch (e) {
+      // 内联失败不阻断复制/导出（回退为未内联的主题结构）
+    }
+    for (const child of Array.from(el.childNodes)) walk(child)
+  }
+  walk(host)
+  const html = host.innerHTML
+  document.body.removeChild(host)
+  return html
 }
 
 /** 把计算样式里与排版相关的一批属性复制到目标元素（微信兼容 section 保真外观）。 */
