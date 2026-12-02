@@ -785,12 +785,15 @@
   flex-shrink: 0;
 }
 
-/* 设备框宿主：确定高度（flex:1），.device-frame{height:100%}（device-preview.css）由此充满；
-   框体宽度由组件内联 deviceWidthFor 给出，margin:0 auto 水平居中 */
+/* 设备框宿主：确定高度（flex:1），.device-frame 由真实比例推导高度并 flex 居中；
+   框体宽度由组件内联 deviceWidthFor 给出 */
 .device-frame-host  {
   flex: 1; min-height: 0;
   overflow: hidden;
   padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .style-read-scroll  {

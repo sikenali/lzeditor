@@ -128,14 +128,22 @@
 }
 
 /* ═══ 真机外框（机身包住整块屏幕；宽度由组件内联 deviceWidthFor 给出）═══ */
+/* #64：高度不再拉满宿主（height:100% 会把窄机拉成细高条），改由宽度按真实机型比例推导；
+   max-height:100% 兜底防溢出，宿主 flex 居中收拢 */
 .device-frame  {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: auto;
   min-height: 0;
   margin: 0 auto;
   max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: var(--device-aspect, 375/844);
 }
+/* 真实机型宽高比（逻辑尺寸，非物理像素） */
+.device-frame--iphone  { --device-aspect: 375/844; }
+.device-frame--android  { --device-aspect: 360/800; }
+.device-frame--ipad  { --device-aspect: 768/1024; }
 
 /* 物理机身：深灰金属渐变 + 细圆角 + 投影（更贴近真实手机，边框更窄） */
 .device-frame-bezel  {
