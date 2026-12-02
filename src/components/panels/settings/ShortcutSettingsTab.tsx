@@ -20,8 +20,8 @@ function renderShortcutContent(tab: string) {
       <div className="shortcut-list">
         {row('ri-file-add-line', '新建文档', `${mod}+N`)}
         {row('ri-folder-open-line', '打开文件', `${mod}+O`)}
-        {row('ri-folder-transfer-line', '打开文件夹批量导入', `${mod}+${shift}+O`)}
-        {row('ri-save-line', '自动保存（无需手动）', `${mod}+S`, '仅提示')}
+        {row('ri-folder-transfer-line', '打开文件夹批量导入', `${mod}+${shift}+D`)}
+        {row('ri-save-line', '保存', `${mod}+S`)}
         {row('ri-download-line', '导出文件', `${mod}+E`)}
         {row('ri-logout-box-r-line', '退出应用', `${mod}+Q`, '仅桌面端')}
       </div>
@@ -83,10 +83,10 @@ function renderShortcutContent(tab: string) {
       <div className="settings-section-title"><span className="remix ri-apps-line shortcut-section-icon"></span><span>应用级快捷键</span></div>
       <div className="shortcut-list">
         {row('ri-robot-2-line', 'AI 辅助面板', `${mod}+/`)}
-        {row('ri-eye-line', '预览模式', '仅工具栏按钮')}
-        {row('ri-code-line', '代码预览', '仅工具栏按钮')}
-        {row('ri-list-unordered', '大纲导航', '仅工具栏按钮')}
-        {row('ri-book-open-line', '阅读模式', `${mod}+R`)}
+        {row('ri-eye-line', '预览模式', `${mod}+${shift}+P`)}
+        {row('ri-code-line', '代码预览', `${mod}+${shift}+C`)}
+        {row('ri-list-unordered', '大纲导航', `${mod}+${shift}+O`)}
+        {row('ri-book-open-line', '阅读模式', `${mod}+${shift}+R`)}
       </div>
     </div>
   )
