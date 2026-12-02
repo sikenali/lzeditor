@@ -11,6 +11,9 @@
      --doc-radius 无效、表格/代码块 border-radius 计算为 0。补回 Textus 字面值。 */
   --shape-s: 8px;
   --shape-xs: 4px;
+  /* 代码块右上角 3 个操作（复制/全选/语言）的胶囊圆角：此前 --shape-pill 未定义，
+     var() 解析失败导致按钮呈直角（优化 #19）。 */
+  --shape-pill: 999px;
 }
 
 /* The reader's own text size and line spacing (Settings) win over any

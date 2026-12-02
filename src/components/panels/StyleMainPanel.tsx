@@ -5,7 +5,6 @@ import { registerOutlineJumper, clearOutlineJumper } from '../../utils/outlineJu
 import { useEditorStore } from '../../store/editorStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useStyleModeStore } from '../../store/styleModeStore'
-import { TYPOGRAPHY_THEMES } from '../../styles/typography-themes'
 import { getAcksTheme, ACKS_THEME_IDS, renderAcksArticle } from '../../styles/acks-themes'
 import { acksThemeCardMeta, DEFAULT_TYPOGRAPHY_THEME } from '../../styles/acks-mapping'
 import { useScrollSpy } from '../../hooks/useScrollSpy'
@@ -77,6 +76,15 @@ export const StyleMainPanel: React.FC = () => {
   const themeOverrides = useStyleModeStore((s) => s.themeOverrides)
   const fineTuning = useStyleModeStore((s) => s.fineTuning)
 
+  // 自由组合覆盖 + 排版微调合并后进渲染器；字段名映射（bodyFontSize→bodySize 等）
+  // 在 renderAcksArticle 内完成。
+  const effectiveOverrides = useMemo(() => ({
+    ...themeOverrides,
+    ...fineTuning,
+    bodySize: fineTuning.bodyFontSize,
+    lineHeight: fineTuning.lineHeightOverride,
+  }), [themeOverrides, fineTuning])
+
   const bodyRef = useRef<HTMLElement>(null!)
   const articleBodyRef = useRef<HTMLDivElement>(null)
   // 主题卡片按钮 ref 映射：上一/下一切主题后 scrollIntoView 选中的卡
@@ -90,7 +98,7 @@ export const StyleMainPanel: React.FC = () => {
   const [activeStyle, setActiveStyle] = useState(typographyTheme || DEFAULT_TYPOGRAPHY_THEME)
   const [exportOpen, setExportOpen] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [styleMenuOpen, setStyleMenuOpen] = useState(false)
+  const [copyNotice, setCopyNotice] = useState(false)
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -111,6 +119,7 @@ export const StyleMainPanel: React.FC = () => {
     const ok = await copyRichText(renderedHtml)
     if (ok) {
       setCopied(true)
+      setCopyNotice(true)
       copiedTimerRef.current = setTimeout(() => setCopied(false), 2000)
     }
   }
@@ -180,16 +189,9 @@ export const StyleMainPanel: React.FC = () => {
       el.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:60px 16px;">暂无内容，请先编辑文档</p>'
       return
     }
-    // themeOverrides 变化即时重渲染，使「自由组合」每个控件都在预览中生效。
-    renderAcksArticle(el, html, activeStyle, themeOverrides)
-  }, [activeStyle, renderedHtml, previewHtml, themeOverrides])
-
-  const activeStyleData = TYPOGRAPHY_THEMES.find(t => t.id === activeStyle) ?? TYPOGRAPHY_THEMES[0]
-  // 标签必须来自 ACKS 主题目录（activeStyle 是 ACKS id）。旧代码用
-  // TYPOGRAPHY_THEMES 的兜底项，遇到目录里没有的 id 时会一直显示第一项
-  // （金色 · 经典），看起来「不随选择变化」。
-  const activeAcks = getAcksTheme(activeStyle)
-  const activeStyleName = activeAcks?.name ?? activeStyleData?.name ?? activeStyle
+    // 自由组合/排版微调变化即时重渲染，使每个控件都在预览中生效。
+    renderAcksArticle(el, html, activeStyle, effectiveOverrides)
+  }, [activeStyle, renderedHtml, previewHtml, effectiveOverrides])
 
   const pickStyle = (id: string) => {
     setActiveStyle(id)
@@ -286,14 +288,8 @@ export const StyleMainPanel: React.FC = () => {
         {/* ── 中/右：阅读区（真机预览）＋ 底部样式面板 ── */}
         <div className="style-main-col">
           <div className="read-mode-body">
-            {/* 常驻预览头部：标题 + 公众号/自定义主题 + 居中工具栏（文档样式/显示/导出/关闭）+ 平台/尺寸 */}
+            {/* 常驻预览头部：标题 + 公众号/自定义主题（左）· 平台/尺寸（中）· 显示/导出/关闭（右） */}
             <DevicePreviewBar
-              activeStyleName={activeStyleName}
-              activeStyle={activeStyle}
-              styleMenuOpen={styleMenuOpen}
-              onToggleStyleMenu={() => setStyleMenuOpen(v => !v)}
-              typographyThemes={TYPOGRAPHY_THEMES}
-              onPickStyle={pickStyle}
               cardVisible={cardVisible}
               onToggleCard={() => setCardVisible(!cardVisible)}
               onExport={() => setExportOpen(true)}
@@ -302,6 +298,17 @@ export const StyleMainPanel: React.FC = () => {
               copied={copied}
               onToggleThemePanel={toggleWechatTheme}
             />
+            {copyNotice && (
+              <div className="wechat-copy-notice" role="status">
+                <span className="remix ri-information-line wechat-copy-notice-icon" />
+                <span className="wechat-copy-notice-text">
+                  粘贴到公众号后台后，请检查图片、标题、表格和代码块是否正常显示。
+                </span>
+                <button type="button" className="wechat-copy-notice-close" onClick={() => setCopyNotice(false)}>
+                  <span className="remix ri-close-line" />
+                </button>
+              </div>
+            )}
             {/* 设备外框宿主：确定高度（flex:1），.device-frame{height:100%} 由此充满；
                 框内 .style-read-scroll 即滚动容器（bodyRef 透传给 DeviceFrame） */}
             <div className="device-frame-host" style={{ position: 'relative' }}>

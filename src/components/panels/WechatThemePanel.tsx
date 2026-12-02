@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useStyleModeStore } from '../../store/styleModeStore'
+import { UiSwitch } from '../ui'
 import {
   QUOTE_STYLE_OPTIONS,
   HEADING_STYLE_OPTIONS,
@@ -104,7 +105,7 @@ export const WechatThemePanel: React.FC = () => {
   const handleDone = () => setWechatThemeOpen(false)
 
   return (
-    <aside className="wechat-theme-panel">
+    <aside className="wechat-theme-panel" style={{ '--wt-accent': themeOverrides.accent || 'var(--accent-primary)' } as React.CSSProperties}>
       {/* 头部：标题 + 徽标 + 关闭 */}
       <div className="wechat-theme-header">
         <div className="wechat-theme-title">
@@ -296,11 +297,8 @@ const SliderRow: React.FC<{
 
 const ToggleRow: React.FC<{ label: string; checked: boolean; onChange: (v: boolean) => void }> = ({ label, checked, onChange }) => (
   <div className="ft-toggle-row">
-    <button type="button" className={`wechat-theme-chip ft-toggle-btn${checked ? ' active' : ''}`}
-      onClick={() => onChange(!checked)}>
-      <span className="remix ri-checkbox-blank-circle-line"></span>
-      {label}
-    </button>
+    <UiSwitch size="sm" checked={checked} onChange={onChange} />
+    <span className="ft-toggle-label">{label}</span>
   </div>
 )
 

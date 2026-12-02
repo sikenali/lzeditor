@@ -32,6 +32,10 @@ export interface AcksThemeOverrides {
   bodyFontSize?: number
   /** 行距倍率，范围 1.0–2.5 */
   lineHeightOverride?: number
+  /** 引擎直接读取的正文字号（由 bodyFontSize 映射） */
+  bodySize?: number
+  /** 引擎直接读取的行距（由 lineHeightOverride 映射） */
+  lineHeight?: number
   /** 段落间距（margin-bottom），单位 em，范围 0–3 */
   paragraphGap?: number
   /** 字间距，单位 px，范围 0–6 */

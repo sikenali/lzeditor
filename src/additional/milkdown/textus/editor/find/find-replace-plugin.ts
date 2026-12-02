@@ -17,6 +17,7 @@ export interface FindReplaceState {
   query: string;
   caseSensitive: boolean;
   useRegex: boolean;
+  wholeWord: boolean;
   /** Set when a regex-mode `query` fails to compile; matches is then empty. */
   error: boolean;
   matches: FindReplaceMatch[];
@@ -25,7 +26,7 @@ export interface FindReplaceState {
 }
 
 type FindReplaceMeta =
-  | { type: "search"; query: string; caseSensitive: boolean; useRegex: boolean }
+  | { type: "search"; query: string; caseSensitive: boolean; useRegex: boolean; wholeWord: boolean }
   | { type: "setActive"; index: number }
   | { type: "clear" };
 
@@ -38,12 +39,12 @@ export function compileQuery(
   caseSensitive: boolean,
   useRegex: boolean,
   global = true,
+  wholeWord = false,
 ): RegExp | null {
   try {
-    return new RegExp(
-      useRegex ? query : escapeRegExp(query),
-      `${caseSensitive ? "" : "i"}${global ? "g" : ""}`,
-    );
+    const raw = useRegex ? query : escapeRegExp(query);
+    const body = wholeWord ? `(?<!\\S)${raw}(?!\\S)` : raw;
+    return new RegExp(body, `${caseSensitive ? "" : "i"}${global ? "g" : ""}`);
   } catch {
     return null;
   }
@@ -75,10 +76,11 @@ export function computeMatches(
   query: string,
   caseSensitive: boolean,
   useRegex: boolean,
+  wholeWord = false,
 ): { matches: FindReplaceMatch[]; error: boolean } {
   if (!query) return { matches: [], error: false };
 
-  const regex = compileQuery(query, caseSensitive, useRegex);
+  const regex = compileQuery(query, caseSensitive, useRegex, true, wholeWord);
   if (!regex) return { matches: [], error: true };
 
   const matches: FindReplaceMatch[] = [];
@@ -124,6 +126,7 @@ const EMPTY_STATE: FindReplaceState = {
   query: "",
   caseSensitive: false,
   useRegex: false,
+  wholeWord: false,
   error: false,
   matches: [],
   activeIndex: -1,
@@ -152,6 +155,7 @@ export const findReplacePlugin = $prose(
               meta.query,
               meta.caseSensitive,
               meta.useRegex,
+              meta.wholeWord,
             );
             // The first match from the caret on (wrapping), not the document's first.
             const caret = tr.selection.from;
@@ -161,6 +165,7 @@ export const findReplacePlugin = $prose(
               query: meta.query,
               caseSensitive: meta.caseSensitive,
               useRegex: meta.useRegex,
+              wholeWord: meta.wholeWord,
               error,
               matches,
               activeIndex,
@@ -184,6 +189,7 @@ export const findReplacePlugin = $prose(
             prev.query,
             prev.caseSensitive,
             prev.useRegex,
+            prev.wholeWord,
           );
           const activeIndex = matches.length
             ? prev.activeIndex < 0

@@ -965,6 +965,12 @@
   overflow-y: auto;
   background: var(--background);
   position: relative;
+  /* 优化 #23：内容从上往下滑入 */
+  animation: history-scroll-in var(--t-slow) var(--ease) both;
+}
+@keyframes history-scroll-in  {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 .history-preview-header .remix  { font-size: 14px; }
 
@@ -1005,6 +1011,12 @@
   background: var(--chrome-surface);
   display: flex;
   flex-direction: column;
+  /* 优化 #23：时间线从底部向上滑入 */
+  animation: history-timeline-in var(--t-slow) var(--ease) both;
+}
+@keyframes history-timeline-in  {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* 版本信息头 — 与 style-toolbar 统一风格 */

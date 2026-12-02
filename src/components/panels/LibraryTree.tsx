@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useEditorStore } from '../../store/editorStore'
 
 interface DocNode {
@@ -54,6 +54,8 @@ export const LibraryTree: React.FC<{
   searchActive?: boolean
 }> = ({ nodes, expandedFolders, onToggleFolder, onSelectDoc, renameTargetKey, onRenameFolder, onRenameCommit, renameableTitles, searchActive }) => {
   const activeDocId = useEditorStore((s) => s.activeDocId)
+  const renameDoc = useEditorStore((s) => s.renameDoc)
+  const [renamingDocId, setRenamingDocId] = useState<string | null>(null)
 
   const renderNode = (node: DocNode, depth: number): React.ReactNode => {
     // 不能只靠 id 前缀判断：内置文档（readme）的 id 不是 doc- 开头，
@@ -114,6 +116,7 @@ export const LibraryTree: React.FC<{
         </div>
       )
     }
+    const isRenamingDoc = renamingDocId === node.id
     return (
       <div
         key={node.id}
@@ -123,8 +126,36 @@ export const LibraryTree: React.FC<{
       >
         <span className="tree-dot"></span>
         <span className={`remix ${node.isFromGit ? 'ri-git-repository-line' : 'ri-file-text-line'} tree-icon`}></span>
-        <span className="tree-label">{node.title}</span>
-        {node.isFromGit && <span className="tree-git-badge">git</span>}
+        {isRenamingDoc ? (
+          <input
+            className="library-folder-rename-input"
+            defaultValue={node.title}
+            autoFocus
+            onClick={(e) => e.stopPropagation()}
+            onBlur={(e) => {
+              const name = e.target.value.trim()
+              renameDoc(node.id, name || node.title)
+              setRenamingDocId(null)
+            }}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          />
+        ) : (
+          <>
+            <span className="tree-label">{node.title}</span>
+            {/* 当前打开文档提供重命名图标（侧栏与弹框共用此组件，改名经 store 自动同步） */}
+            {isActive && (
+              <button
+                type="button"
+                className="tree-rename-btn"
+                title="重命名文档"
+                onClick={(e) => { e.stopPropagation(); setRenamingDocId(node.id) }}
+              >
+                <span className="remix ri-edit-line"></span>
+              </button>
+            )}
+            {node.isFromGit && <span className="tree-git-badge">git</span>}
+          </>
+        )}
       </div>
     )
   }

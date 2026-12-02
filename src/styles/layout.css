@@ -1291,7 +1291,8 @@
   opacity: 0;
   transition: opacity var(--t-fast), color var(--t-fast), background var(--t-fast);
 }
-.library-tree-item:hover .tree-rename-btn  { opacity: 1; }
+.library-tree-item:hover .tree-rename-btn,
+.library-tree-item.doc-item.active .tree-rename-btn  { opacity: 1; }
 .tree-rename-btn:hover  {
   color: var(--accent-primary);
   background: var(--accent-a10);

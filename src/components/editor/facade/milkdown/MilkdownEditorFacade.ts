@@ -31,6 +31,7 @@ import type { EditorRunner } from "../../../../additional/milkdown/textus/editor
 import { parseMarkdownSource } from "../../../../additional/milkdown/textus/editor/markdown/parse-markdown-source";
 import { toggleFormat, toggleCodeSpan, STRIKETHROUGH } from "../../../../additional/milkdown/textus/editor/keys/format-shortcut-plugin";
 import { LINK } from "../../../../additional/milkdown/textus/editor/markdown/link-source";
+import { findReplaceKey } from "../../../../additional/milkdown/textus/editor/find/find-replace-plugin";
 import { createSearchSession } from "../cm6/cm6-search";
 import { applySourceCommand } from "../source-commands";
 
@@ -597,6 +598,34 @@ export function createMilkdownEditorFacade(
     setSelection: (from, to) => facade.setSelection(from, to),
   });
 
+  // 高亮同步：把当前查找参数派发给 ProseMirror 的 find-replace 插件，
+  // 让所有命中 + 当前命中都画上装饰（优化 #22：原只有选区，字符高亮不明显）。
+  let lastSearchOptions: SearchQueryOptions | null = null;
+  type FindMeta =
+    | { type: "search"; query: string; caseSensitive: boolean; useRegex: boolean; wholeWord: boolean }
+    | { type: "clear" };
+  function syncFindHighlight(options: SearchQueryOptions): void {
+    runner((ctx) => {
+      const v = ctx.get(editorViewCtx);
+      const meta: FindMeta = options.term.trim()
+        ? {
+            type: "search",
+            query: options.term,
+            caseSensitive: options.caseSensitive,
+            useRegex: options.regex,
+            wholeWord: options.wholeWord,
+          }
+        : { type: "clear" };
+      v.dispatch(v.state.tr.setMeta(findReplaceKey, meta));
+    });
+  }
+  function clearFindHighlight(): void {
+    runner((ctx) => {
+      const v = ctx.get(editorViewCtx);
+      v.dispatch(v.state.tr.setMeta(findReplaceKey, { type: "clear" } as FindMeta));
+    });
+  }
+
   facade = {
     setText(markdown: string): void {
       runner((ctx) => {
@@ -921,24 +950,39 @@ export function createMilkdownEditorFacade(
     },
 
     // ── search：复用 CM6 搜索会话（findNext/findPrev 真实跳转，替换保真） ──
+    // 高亮由 ProseMirror 的 find-replace 插件绘制（所有命中 + 当前命中），
+    // 每次搜索/跳转同步一次 meta，保证「查找关键字」的字符明显可见。
     searchMatches(options: SearchQueryOptions): number {
-      return search.searchMatches(options);
+      lastSearchOptions = options;
+      const count = search.searchMatches(options);
+      syncFindHighlight(options);
+      return count;
     },
 
     findNext(): boolean {
-      return search.findNext();
+      const ok = search.findNext();
+      if (lastSearchOptions) syncFindHighlight(lastSearchOptions);
+      return ok;
     },
 
     findPrev(): boolean {
-      return search.findPrev();
+      const ok = search.findPrev();
+      if (lastSearchOptions) syncFindHighlight(lastSearchOptions);
+      return ok;
     },
 
     replaceCurrent(text: string): number {
-      return search.replaceCurrent(text);
+      const n = search.replaceCurrent(text);
+      if (lastSearchOptions) syncFindHighlight(lastSearchOptions);
+      else clearFindHighlight();
+      return n;
     },
 
     replaceAll(text: string): number {
-      return search.replaceAll(text);
+      const n = search.replaceAll(text);
+      if (lastSearchOptions) syncFindHighlight(lastSearchOptions);
+      else clearFindHighlight();
+      return n;
     },
   };
 

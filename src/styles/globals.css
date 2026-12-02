@@ -425,6 +425,20 @@ select:focus-visible {
   border-radius: 3px;
 }
 
+/* ── 查找/替换命中高亮（优化 #22）：所有命中底色 + 当前命中实心强调色 ── */
+.textus-editor-shell .find-match  {
+  background: color-mix(in srgb, var(--accent-primary) 26%, transparent);
+  border-radius: 2px;
+  box-shadow: inset 0 -1px 0 var(--accent-primary);
+  color: inherit;
+}
+.textus-editor-shell .find-match-active  {
+  background: var(--accent-primary);
+  color: var(--accent-foreground);
+  box-shadow: none;
+  border-radius: 2px;
+}
+
 /* ── Global native checkbox accent ── */
 input[type="checkbox"]  {
   accent-color: var(--accent-primary);
@@ -3387,12 +3401,14 @@ tr:nth-child(even) td  {
   padding-left: 2em;
 }
 
-/* 预览表格：与编辑/阅读一致的边框、表头与斑马纹 */
+/* 预览表格：与编辑/阅读一致的边框、表头与斑马纹；
+   box-shadow 外圈保证外框可见（border-collapse 下外框被单元格边框覆盖时仍有一圈） */
 .preview-doc table {
   border-collapse: collapse;
   width: 100%;
   margin: 16px 0;
-  border: 0.7px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
+  box-shadow: 0 0 0 1px var(--border-default);
   border-radius: 8px;
   overflow: hidden;
 }
