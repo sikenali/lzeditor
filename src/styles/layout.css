@@ -102,7 +102,8 @@
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
 }
-.toolbar-btn:hover  { background: var(--color-bg-secondary); transform: translateY(-1px); }
+/* #67：顶栏/rail 按钮 hover 背景统一为强调色（--color-primary）+ 强调色文字 */
+.toolbar-btn:hover  { background: var(--color-primary); color: var(--color-on-primary); transform: translateY(-1px); }
 /* 无文档时只锁点击，不置灰：禁用态外观与可用态一致（与导出弹框/页脚/rail 统一） */
 .toolbar-btn:disabled  {
   cursor: not-allowed;
@@ -111,7 +112,7 @@
   background: transparent;
   transform: none;
 }
-.toolbar-btn.format-btn:hover  { background: var(--color-bg-secondary); transform: translateY(-1px); }
+.toolbar-btn.format-btn:hover  { background: var(--color-primary); color: var(--color-on-primary); transform: translateY(-1px); }
 .toolbar-btn:active  { transform: scale(0.97); transition: transform var(--t-fast) var(--ease); }
 .toolbar-btn.active  { background: var(--color-primary-soft); }
 .toolbar-btn.active:hover  { background: var(--color-primary-soft); }
@@ -1601,6 +1602,9 @@
   padding: 4px 0 6px;
   overflow: visible;
 }
+/* #65：rail 内子菜单层级高于 hover 气泡（UiTip，--z-tooltip:1070），不被盖住；
+   ActionMenu 已用 JS 强制 position:fixed（editorActions），只需提升层级 */
+.rail-nav .toolbar-submenu  { z-index: 9999; }
 
 /* 15 个图标按钮在矮视口下塞不进 rail，按视口高两档压缩按钮尺寸与组间距。
    刻意不改成纵向滚动：rail-body 一旦出现裁剪盒，向右弹出的 tooltip 就被拦在 rail 内。 */
@@ -1673,10 +1677,11 @@
   font-family: var(--font-sans);
   transition: background var(--transition-fast), color var(--transition-fast);
 }
+/* #67：rail 按钮 hover/active 背景统一为强调色（--color-primary）+ 强调色文字 */
 .rail-btn:hover,
 .rail-btn.active  {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 .rail-btn:disabled  {
   cursor: not-allowed;
