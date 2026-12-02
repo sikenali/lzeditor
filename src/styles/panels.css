@@ -849,7 +849,7 @@
 .search-panel-inner  {
   margin: 0 auto;
   max-width: 720px;
-  background: #fff;
+  background: var(--doc-bg, #fff);
   border: 0.6px solid rgba(216, 216, 216, 1);
   border-bottom: none;
   border-radius: 8px 8px 0 0;

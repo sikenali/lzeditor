@@ -277,7 +277,7 @@
 /* ── Document Meta Bar ── */
 .document-meta-bar  {
   display: flex; align-items: center; gap: 12px;
-  padding: 8px 0; background: var(--chrome-surface);
+  padding: 8px 0; background: var(--doc-bg, var(--chrome-surface));
   border-bottom: 0.7px solid var(--chrome-surface-border); flex-shrink: 0;
 }
 .meta-item.path  {
@@ -560,7 +560,7 @@
   display: flex; align-items: center; gap: 8px;
   padding: 12px 14px; border-bottom: 0.7px solid var(--glass-border);
   flex-shrink: 0;
-  background: var(--chrome-surface);
+  background: var(--doc-bg, var(--chrome-surface));
 }
 .sidebar-header-icon  { font-size: 15px; color: var(--accent-primary); }
 .sidebar-header-title  { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; flex: 1; font-family: var(--font-display); }
@@ -635,7 +635,7 @@
   display: flex; flex-direction: column;
   box-shadow: var(--color-popover-shadow);
 }
-.sidebar-preview  { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; background: var(--background); }
+.sidebar-preview  { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; background: var(--doc-bg, var(--background)); }
 .sidebar-resize-handle  {
   width: 4px; cursor: col-resize; flex-shrink: 0;
   background: transparent; transition: background var(--t-fast);
@@ -646,7 +646,7 @@
 .sidebar-preview .sidebar-header  {
   display: flex; align-items: center; gap: 8px;
   padding: 12px 14px; border-bottom: 0.7px solid var(--glass-border); flex-shrink: 0;
-  background: var(--chrome-surface);
+  background: var(--doc-bg, var(--chrome-surface));
   justify-content: space-between;
 }
 .sidebar-preview .sidebar-header-icon  { font-size: 15px; color: var(--accent-primary); }
@@ -1633,7 +1633,8 @@
 .app-outline-panel  {
   width: 240px; flex-shrink: 0;
   display: flex; flex-direction: column;
-  background: var(--chrome-surface);
+  /* 优化 #80 延伸：大纲侧栏背景随内容主题 */
+  background: var(--doc-bg, var(--chrome-surface));
   border-right: 0.7px solid var(--glass-border);
   overflow: hidden;
   z-index: 50;
@@ -1842,7 +1843,8 @@
 .app-right-panel  {
   width: 360px; flex-shrink: 0;
   display: flex; flex-direction: column;
-  background: var(--chrome-surface);
+  /* 优化 #80 延伸：右侧面板背景随内容主题 */
+  background: var(--doc-bg, var(--chrome-surface));
   border-left: 0.7px solid var(--glass-border);
   overflow: hidden;
   z-index: 50;
