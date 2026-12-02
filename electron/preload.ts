@@ -36,6 +36,9 @@ const api: ElectronAPI = {
   offMenuOpen: (callback: () => void) => ipcRenderer.removeListener('menu-open', callback),
   offMenuExport: (callback: () => void) => ipcRenderer.removeListener('menu-export', callback),
 
+  // 设置页「数据存储 → 存储路径」：取系统默认文档目录
+  getStoragePath: () => ipcRenderer.invoke('storage:get-path'),
+
   // 把渲染进程的行为设置同步给主进程（托盘图标、关窗即退等）
   sendSettings: (settings: Record<string, unknown>) => ipcRenderer.send('app:settings', settings),
 

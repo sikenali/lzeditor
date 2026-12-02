@@ -89,6 +89,9 @@ export interface ElectronAPI {
   /** File 对象 → 真实磁盘路径（webUtils.getPathForFile，File.path 已弃用）。 */
   getPathForFile: (file: File) => string
 
+  // ── 设置页「数据存储 → 存储路径」：取系统默认文档目录 ──
+  getStoragePath: () => Promise<{ ok: boolean; path?: string; error?: string }>
+
   // ── 把渲染侧的行为设置同步给主进程（托盘图标、关窗即退）──
   sendSettings: (settings: Record<string, unknown>) => void
 

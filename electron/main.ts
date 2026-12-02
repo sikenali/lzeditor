@@ -163,6 +163,9 @@ ipcMain.on('window-maximize', () => {
 
 ipcMain.handle('window-is-maximized', () => mainWindow?.isMaximized() ?? false)
 
+// 设置页「数据存储 → 存储路径」：返回系统默认文档目录
+ipcMain.handle('storage:get-path', () => ({ ok: true, path: app.getPath('documents') }))
+
 ipcMain.on('window-close', () => {
   mainWindow?.close()
 })
