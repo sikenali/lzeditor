@@ -662,7 +662,7 @@
   gap: 4px;
   padding: 4px;
   background: var(--color-bg-secondary);
-  border: 0.6px solid var(--color-border-soft);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   overflow-x: auto;
   flex-shrink: 0;
@@ -693,7 +693,7 @@
   background: var(--accent-a10);
   color: var(--accent-primary);
   font-weight: 600;
-  box-shadow: 0 0 0 0.6px var(--accent-a30);
+  box-shadow: 0 0 0 1px var(--accent-a30);
 }
 
 .settings-content  {
