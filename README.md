@@ -1,6 +1,10 @@
 # LZEditor — 懒猫编辑器
 
 <p align="center">
+  <img src="public/logo.svg" width="112" height="112" alt="LZEditor logo">
+</p>
+
+<p align="center">
   <strong>轻文档 · Markdown · AI 辅助写作 · 多端可用</strong>
 </p>
 
@@ -14,18 +18,19 @@
 
 ## 软件说明
 
-懒猫编辑器（LZEditor）是一款面向个人与小团队的轻文档 Markdown 编辑器，提供所见即所得编辑、源码编辑、AI 辅助写作、大纲与即时预览、历史版本和多格式导出。文档与配置保存在本机浏览器，不依赖业务服务端；同时支持 LPK 云部署与 Electron 桌面客户端。
+懒猫编辑器（LZEditor）是一款为创作者、运营者与团队打造的**本地优先 Markdown 写作与公众号排版工作台**。它把所见即所得区块编辑、CodeMirror 源码模式、AI 辅助写作、实时大纲与预览、公众号文章排版与多端导出融为一体，让从灵感到成稿、再到发布的每一步都在同一个界面内完成。所有文档、配置与 API Key 默认保存在本机，不依赖业务服务端；同时提供 LPK 云部署与 Electron 桌面客户端，离线可用、开箱即用，兼顾隐私与多端协同。
 
 **核心功能**
 
 | 功能 | 说明 |
 |------|------|
-| Markdown 编辑 | 所见即所得区块编辑 + CodeMirror 源码模式，支持标题、列表、表格、代码块、公式、图表与图片 |
-| AI 辅助写作 | 摘要、续写、润色、翻译，支持 OpenAI / Anthropic 两种协议与多家服务商自定义端点 |
+| Markdown 编辑 | 所见即所得区块编辑 + CodeMirror 源码模式无缝切换，支持标题、列表、表格、代码块、公式、Mermaid 图表与图片 |
+| 公众号排版 | 公众号文章样式预览与排版适配，iPhone / Android / iPad 机型预览，一键复制可粘贴到公众号的内容 |
+| AI 辅助写作 | 摘要、续写、润色、翻译与对话式改写，支持 OpenAI / Anthropic 两种协议与多家服务商自定义端点 |
 | 文档管理 | 新建、切换、导入、文档库与最近打开记录，数据保存在本机浏览器 |
 | 大纲与预览 | 标题大纲导航、层级过滤、即时预览、排版预览与样式切换 |
 | 历史版本 | 保存编辑历史并支持回退到任意版本 |
-| 导出格式 | Markdown、HTML、PDF、DOCX、EPUB、XLSX、PNG、SVG |
+| 导出格式 | Markdown、HTML、PDF、DOCX、EPUB、XLSX、PNG、SVG，以及公众号可粘贴内容 |
 | 主题外观 | 浅色 / 深色主题、强调色、导航布局、字体与排版参数调节 |
 | 桌面客户端 | Electron 打包，支持 Windows（便携版）/ macOS / Linux，离线可用 |
 | LPK 云部署 | 懒猫云一键部署，公网访问，数据持久化到 `/lzcapp/var/data` |
