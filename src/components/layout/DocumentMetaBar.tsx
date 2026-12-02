@@ -1,6 +1,9 @@
 import React, { useState } from 'react'
 import { useEditorStore } from '../../store/editorStore'
 import { useSettingsStore } from '../../store/settingsStore'
+import { ConfirmCloseModal } from '../ui/ConfirmCloseModal'
+import { isDocUnsaved } from '../../utils/unsaved'
+import { saveCurrentDoc } from '../../utils/saveCurrentDoc'
 
 export const DocumentMetaBar: React.FC = () => {
   const docs = useEditorStore((s: any) => s.docs)
@@ -13,6 +16,8 @@ export const DocumentMetaBar: React.FC = () => {
   const [hoveredTab, setHoveredTab] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draftTitle, setDraftTitle] = useState('')
+  // 有未保存改动时点关闭：先记下待关闭的文档，弹保存确认（#70）。
+  const [pendingClose, setPendingClose] = useState<string | null>(null)
 
   const userDocs = docs.filter((doc: any) => !doc.system && doc.open !== false)
   const hasDoc = !!activeDocId && userDocs.length > 0
@@ -71,7 +76,11 @@ export const DocumentMetaBar: React.FC = () => {
               )}
               <button
                 className="meta-tab-close"
-                onClick={(e) => { e.stopPropagation(); closeDoc(doc.id) }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (isDocUnsaved(doc.id)) setPendingClose(doc.id)
+                  else closeDoc(doc.id)
+                }}
                 title="关闭文档"
                 aria-label="关闭文档"
               >
@@ -81,6 +90,17 @@ export const DocumentMetaBar: React.FC = () => {
           )
         })}
       </div>
+      <ConfirmCloseModal
+        open={pendingClose != null}
+        onSaveAndClose={async () => {
+          const id = pendingClose
+          if (!id) return
+          const ok = await saveCurrentDoc(id)
+          if (ok) closeDoc(id)
+          setPendingClose(null)
+        }}
+        onCancel={() => setPendingClose(null)}
+      />
     </div>
   )
 }

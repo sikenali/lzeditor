@@ -7,6 +7,9 @@ import {
   NEW_ITEMS, FORMAT_ITEMS, INSERT_ITEMS, SUP_SUB_ITEMS, getModeItems, applyTableItems,
   useEditorActions, useFlyout, useTableActive, ActionMenu,
 } from './editorActions'
+import { ConfirmCloseModal } from '../ui/ConfirmCloseModal'
+import { unsavedOpenDocIds } from '../../utils/unsaved'
+import { saveCurrentDoc } from '../../utils/saveCurrentDoc'
 
 /**
  * Electron 自绘窗口按钮。
@@ -17,6 +20,8 @@ import {
 const ElectronWindowControls: React.FC = () => {
   const api = window.electronAPI
   const [maximized, setMaximized] = useState(false)
+  // 有未保存文档时点关闭：先弹保存确认，逐个保存后再关窗（#70）。
+  const [pendingWindowClose, setPendingWindowClose] = useState(false)
 
   useEffect(() => {
     if (!api?.isMaximized) return
@@ -30,17 +35,37 @@ const ElectronWindowControls: React.FC = () => {
   if (!api) return null
 
   return (
-    <div className="win-controls" aria-label="窗口控制">
-      <button className="win-ctrl" onClick={() => api.minimize?.()} title="最小化" aria-label="最小化">
-        <span className="remix ri-subtract-line"></span>
-      </button>
-      <button className="win-ctrl" onClick={() => api.maximize?.()} title={maximized ? '还原' : '最大化'} aria-label={maximized ? '还原' : '最大化'}>
-        <span className={`remix ${maximized ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line'}`}></span>
-      </button>
-      <button className="win-ctrl win-ctrl--close" onClick={() => api.close?.()} title="关闭" aria-label="关闭">
-        <span className="remix ri-close-line"></span>
-      </button>
-    </div>
+    <>
+      <div className="win-controls" aria-label="窗口控制">
+        <button className="win-ctrl" onClick={() => api.minimize?.()} title="最小化" aria-label="最小化">
+          <span className="remix ri-subtract-line"></span>
+        </button>
+        <button className="win-ctrl" onClick={() => api.maximize?.()} title={maximized ? '还原' : '最大化'} aria-label={maximized ? '还原' : '最大化'}>
+          <span className={`remix ${maximized ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line'}`}></span>
+        </button>
+        <button
+          className="win-ctrl win-ctrl--close"
+          onClick={() => { if (unsavedOpenDocIds().length) setPendingWindowClose(true); else api.close?.() }}
+          title="关闭"
+          aria-label="关闭"
+        >
+          <span className="remix ri-close-line"></span>
+        </button>
+      </div>
+      <ConfirmCloseModal
+        open={pendingWindowClose}
+        onSaveAndClose={async () => {
+          let allOk = true
+          for (const id of unsavedOpenDocIds()) {
+            const ok = await saveCurrentDoc(id)
+            if (!ok) { allOk = false; break }
+          }
+          setPendingWindowClose(false)
+          if (allOk) api.close?.()
+        }}
+        onCancel={() => setPendingWindowClose(false)}
+      />
+    </>
   )
 }
 

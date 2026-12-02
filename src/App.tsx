@@ -3,6 +3,7 @@ import { mdToHtml } from './utils/mdToHtml'
 import { shouldShowRightPreview, shouldShowRightPanel, shouldShowCenterColumn } from './utils/modeLayout'
 import { countWords, countChars } from './utils/textStats'
 import { saveCurrentDoc as saveDoc } from './utils/saveCurrentDoc'
+import { unsavedOpenDocIds } from './utils/unsaved'
 import { Toolbar } from './components/layout/Toolbar'
 import { LeftNav } from './components/layout/LeftNav'
 import { DocumentMetaBar } from './components/layout/DocumentMetaBar'
@@ -464,6 +465,19 @@ function App() {
   // debounce（~180ms 停顿后计算），消除每键同步渲染阻塞。切文档时只更新仍在看的 docHTML。
   const renderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (renderTimerRef.current) clearTimeout(renderTimerRef.current) }, [])
+
+  // 浏览器/LPK 兜底：存在未保存文档时让原生确认拦一下再离开
+  // （Electron 主窗口关闭走 Toolbar 的 ConfirmCloseModal 逐个保存）。
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (unsavedOpenDocIds().length) {
+        e.preventDefault()
+        e.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [])
 
   // Ctrl+S 保存：逻辑抽到 utils/saveCurrentDoc（关闭未保存文档的「保存并关闭」也复用它）。
   const saveCurrentDoc = useCallback(() => saveDoc(), [])
