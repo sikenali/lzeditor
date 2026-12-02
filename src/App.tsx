@@ -586,6 +586,8 @@ function App() {
   // ── 左侧布局：大纲 + 左导航 + 中编辑区 + 右面板 ──
   const leftLayout = (
     <div className="app-left-layout">
+      {/* 文档标签栏：横跨全宽，所有侧栏（rail/库/纲/编辑区/右栏）统一贴合其下（#82） */}
+      {(appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
       <div className="app-left-body">
       {/* 左导航 */}
       <div className="app-left-nav">
@@ -605,7 +607,6 @@ function App() {
       {/* 中编辑区：排版模式不渲染（样式面板独占全宽，左侧源码隐藏） */}
       {shouldShowCenterColumn(appMode) && (
         <div className="app-center">
-          {(appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
           <div className="app-editor-area">
             {centerContent}
           </div>

@@ -1018,7 +1018,6 @@
 .app-left-toolbar.collapsed .toolbar-menu-btn > .toolbar-btn  { justify-content: center; }
 .app-left-toolbar.collapsed .app-toolbar-resize-handle  { opacity: 0.5; }
 .app-left-toolbar.collapsed .app-toolbar-resize-handle:hover  { opacity: 1; }
-.app.nav-mode-left .document-meta-bar  { display: none; }
 .app.nav-mode-left .app-main  { flex: 1; overflow: hidden; }
 
 /* ── Left nav mode: toolbar overrides ── */
