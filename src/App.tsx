@@ -89,6 +89,10 @@ function App() {
   const activeDocId = useEditorStore(s => s.activeDocId)
   const docsMd = useEditorStore(s => s.docsMd || {})
   const navMode = useSettingsStore(s => s.navMode || 'top')
+  // 优化 #74/#80：内容主题决定编辑/代码/排版/历史模式视图与顶栏/左导航的底色。
+  // data-content-theme 挂在 .app 根上，content-theme-sync.css 据此把 --doc-bg/--bg-rgb
+  // 提升到全局，让 chrome 与模式视图随内容主题一起变（暗色由 html[data-theme="dark"] 判定）。
+  const contentTheme = useSettingsStore(s => s.contentTheme || 'paper')
   const showSearch = useEditorStore(s => s.showSearch)
 
   // 面板打开时让编辑器失去焦点
@@ -209,10 +213,19 @@ function App() {
       // 标题 Ctrl+Alt+1..6 由 CM6 的 headingKeymap 绑定；这里重复调用会变成
       // 「开→关」双重触发，等于什么都没发生，所以不再重复绑定。
 
-      if (key === 'n') {
-        e.preventDefault(); dismissWelcome(); es.createDoc('untitled.md')
-      } else if (key === 'o' && e.shiftKey) {
+      // 应用级 Shift 快捷键先于同名非 Shift 分支（如 Ctrl+Shift+P 不能被打印吃掉）
+      if (key === 'd' && e.shiftKey) {
         e.preventDefault(); dismissWelcome(); void openFolderAndImport()
+      } else if (key === 'o' && e.shiftKey) {
+        e.preventDefault(); dismissWelcome(); es.setShowOutline(!es.showOutline)
+      } else if (key === 'p' && e.shiftKey) {
+        e.preventDefault(); es.setShowPreview(!es.showPreview)
+      } else if (key === 'c' && e.shiftKey) {
+        e.preventDefault(); es.setAppMode(es.appMode === 'code' ? 'edit' : 'code')
+      } else if (key === 'r' && e.shiftKey) {
+        e.preventDefault(); es.setAppMode(es.appMode === 'read' ? 'edit' : 'read')
+      } else if (key === 'n') {
+        e.preventDefault(); dismissWelcome(); es.createDoc('untitled.md')
       } else if (key === 'o') {
         e.preventDefault(); dismissWelcome(); void pickFile().then(file => { if (file) importSingleFile(file) })
       } else if (key === 's') {
@@ -229,11 +242,8 @@ function App() {
         e.preventDefault()
         if (document.fullscreenElement) document.exitFullscreen?.()
         else document.body.requestFullscreen?.()
-      } else if (key === 'p') {
+      } else if (key === 'p' && !e.shiftKey) {
         e.preventDefault(); window.print()
-      } else if (key === 'r' && !e.shiftKey && !e.altKey) {
-        // Ctrl/Cmd+R 在 Electron 里默认是刷新窗口，必须 preventDefault
-        e.preventDefault(); es.setAppMode(es.appMode === 'read' ? 'edit' : 'read')
       } else if (e.key === '/') {
         e.preventDefault(); toggleAI()
       } else if (e.altKey && e.code === 'KeyC') {
@@ -619,7 +629,7 @@ function App() {
   )
 
   return (
-    <div className={`app${navMode === 'left' ? ' nav-mode-left' : ''}`} style={{ display: 'flex', flexDirection: navMode === 'left' ? 'row' : 'column', height: '100vh', overflow: 'hidden' }}>
+    <div className={`app${navMode === 'left' ? ' nav-mode-left' : ''}`} data-content-theme={contentTheme} style={{ display: 'flex', flexDirection: navMode === 'left' ? 'row' : 'column', height: '100vh', overflow: 'hidden' }}>
       {navMode === 'left' ? leftLayout : topLayout}
       {useEditorStore(s => s.showSearch) && (
         <div className={`search-panel-bar${searchPanelAnimating === 'search-panel-exit' ? ' search-panel-exiting' : ''}`}>
