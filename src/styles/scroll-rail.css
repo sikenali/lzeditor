@@ -24,6 +24,19 @@
   display: none;
 }
 
+/* #66：即时预览滚动条与顶栏模式一致——原生滚动条直接在 CSS 隐藏，
+   不依赖 ScrollRail JS 挂 rail-scroller（无标记时 JS 可能不挂，导致原生条出现）。
+   仅作用于 .sidebar-preview 的滚动容器；大纲面板 .sidebar-scroll 保留原生条。 */
+.sidebar-preview .sidebar-scroll  {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sidebar-preview .sidebar-scroll::-webkit-scrollbar  {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 .scroll-rail  {
   position: absolute;
   z-index: 8;
