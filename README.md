@@ -1,7 +1,7 @@
 # LZEditor — 懒猫编辑器
 
 <p align="center">
-  <img src="public/logo.svg" width="112" height="112" alt="LZEditor logo">
+  <img src="https://raw.githubusercontent.com/sikenali/lzeditor/main/public/logo.svg" width="112" height="112" alt="LZEditor logo">
 </p>
 
 <p align="center">
