@@ -143,6 +143,70 @@
 
 .ai-chat-quick-tag .remix  { font-size: 14px; }
 
+/* ── 模型选择（优化 #54：列出已添加模型，勾选启停 + 点击选中）── */
+.ai-chat-models  {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--color-border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-chat-models-label  {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ai-chat-models-label .remix  { font-size: 13px; }
+.ai-chat-models-list  {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 96px;
+  overflow-y: auto;
+}
+.ai-chat-model  {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 0.7px solid transparent;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+.ai-chat-model:hover  { background: var(--color-bg-secondary); }
+.ai-chat-model.active  {
+  border-color: var(--accent-primary);
+  background: var(--accent-a5);
+}
+.ai-chat-model-name  {
+  flex: 1;
+  font-size: 13px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ai-chat-model-provider  {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.ai-chat-model.disabled .ai-chat-model-name,
+.ai-chat-model.disabled .ai-chat-model-provider  { color: var(--color-text-faint, var(--color-text-muted)); }
+.ai-chat-models--empty .ai-chat-models-label  {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
 /* ── 消息列表 ── */
 .ai-chat-messages  {
   flex: 1;

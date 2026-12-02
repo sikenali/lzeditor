@@ -165,7 +165,9 @@ const server = http.createServer(async (req, res) => {
 
   // Ctrl+S 保存历史：GET /api/versions?docId=xxx → 最近 10 次；
   // POST /api/versions {docId,md,html,changes} → 后端记录时间并返回该条。
-  if (p === '/api/versions') {
+  // 与健康检查一致，同时接受带前缀与剥掉前缀两种路径：dev 走 vite proxy 保留 /api，
+  // LPK 里 lzcinit 转发时会剥掉前缀（否则 /api/versions 会 404）。
+  if (p === '/api/versions' || p === '/versions') {
     if (req.method === 'GET') {
       const docId = url.searchParams.get('docId') || ''
       if (!docId) return json(res, 400, { ok: false, error: 'docId required' })

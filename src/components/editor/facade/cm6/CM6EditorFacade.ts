@@ -76,13 +76,28 @@ export function createCM6EditorFacade(
     view.dispatch({ changes, scrollIntoView: false });
   }
 
+  // 丝滑滚动到目标位置（距容器顶 24px，与 Milkdown 编辑模式一致）。
+  // 目标未渲染（远距，coords 为空）时退回 CM6 原生瞬时定位，保证可靠到达（优化 #56）。
+  function smoothScrollTo(pos: number): void {
+    const scrollDom = view.scrollDOM;
+    const coords = scrollDom ? view.coordsAtPos(pos) : null;
+    if (!scrollDom || !coords) {
+      view.dispatch({ effects: EditorView.scrollIntoView(pos, { y: "start", yMargin: 24 }) });
+      return;
+    }
+    const top = scrollDom.scrollTop + coords.top - scrollDom.getBoundingClientRect().top - 24;
+    scrollDom.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
   function setSelection(from: number, to: number): void {
     const len = docLen();
     const f = Math.max(0, Math.min(from, len));
     const t = Math.max(f, Math.min(to, len));
-    view.dispatch({ selection: EditorSelection.range(f, t), scrollIntoView: true });
+    // 不用 scrollIntoView:true（瞬时跳），改由 smoothScrollTo 做丝滑滚动（优化 #56）。
+    view.dispatch({ selection: EditorSelection.range(f, t), scrollIntoView: false });
     // 查找/替换与大纲跳转都走这里：聚焦后选区才真正可见（并让键盘输入
     // 继续落在编辑器上）。预览点击跳源码走 goToLine，不夺焦点。
+    smoothScrollTo(f);
     view.focus();
   }
 

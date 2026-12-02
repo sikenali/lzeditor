@@ -10,6 +10,7 @@ import { acksThemeCardMeta, DEFAULT_TYPOGRAPHY_THEME } from '../../styles/acks-m
 import { useScrollSpy } from '../../hooks/useScrollSpy'
 import { getDocMd } from '../../utils/docSource'
 import { copyRichText } from '../../clipboard'
+import { toast } from '../../utils/toast'
 import { applyTypographyOverrides } from '../../styles/themes'
 import { ExportDialog } from './ExportDialog'
 import { DevicePreviewBar } from './DevicePreviewBar'
@@ -98,7 +99,6 @@ export const StyleMainPanel: React.FC = () => {
   const [activeStyle, setActiveStyle] = useState(typographyTheme || DEFAULT_TYPOGRAPHY_THEME)
   const [exportOpen, setExportOpen] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [copyNotice, setCopyNotice] = useState(false)
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -119,8 +119,8 @@ export const StyleMainPanel: React.FC = () => {
     const ok = await copyRichText(renderedHtml)
     if (ok) {
       setCopied(true)
-      setCopyNotice(true)
       copiedTimerRef.current = setTimeout(() => setCopied(false), 2000)
+      toast('已复制。粘贴到公众号后台后，请检查图片、标题、表格和代码块是否正常显示。', { type: 'info', duration: 4000 })
     }
   }
 
@@ -298,17 +298,6 @@ export const StyleMainPanel: React.FC = () => {
               copied={copied}
               onToggleThemePanel={toggleWechatTheme}
             />
-            {copyNotice && (
-              <div className="wechat-copy-notice" role="status">
-                <span className="remix ri-information-line wechat-copy-notice-icon" />
-                <span className="wechat-copy-notice-text">
-                  粘贴到公众号后台后，请检查图片、标题、表格和代码块是否正常显示。
-                </span>
-                <button type="button" className="wechat-copy-notice-close" onClick={() => setCopyNotice(false)}>
-                  <span className="remix ri-close-line" />
-                </button>
-              </div>
-            )}
             {/* 设备外框宿主：确定高度（flex:1），.device-frame{height:100%} 由此充满；
                 框内 .style-read-scroll 即滚动容器（bodyRef 透传给 DeviceFrame） */}
             <div className="device-frame-host" style={{ position: 'relative' }}>

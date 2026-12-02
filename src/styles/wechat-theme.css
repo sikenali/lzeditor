@@ -294,9 +294,25 @@
   outline-offset: 2px;
 }
 .wechat-theme-swatch--add {
+  position: relative;
+  overflow: hidden;
   background: transparent;
   outline: 1px dashed var(--color-border);
   color: var(--color-text-muted);
+}
+/* 取色 input 铺满整个色点、透明，点击即弹出系统取色器 */
+.wechat-theme-swatch--add input[type='color'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+/* 自定义色激活：显示该色为底并打勾（沿用 preset active 外圈高亮） */
+.wechat-theme-swatch--add.active {
+  outline: 2px solid var(--wt-accent);
+  color: var(--accent-foreground, #fff);
 }
 .wechat-theme-swatch--add .remix { font-size: 16px; }
 

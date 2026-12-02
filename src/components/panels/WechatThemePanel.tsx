@@ -102,6 +102,10 @@ export const WechatThemePanel: React.FC = () => {
 
   const handleRandom = () => setThemeOverrides(randomOverrides())
   const handleDefault = () => resetOverrides()
+
+  // 主题色是调色板之外的十六进制值 → 视为「自定义」，色板加号显示该色并打勾。
+  const accentValue = themeOverrides.accent || THEME_COLOR_PALETTE[0] || '#07c160'
+  const isCustomAccent = !!themeOverrides.accent && !THEME_COLOR_PALETTE.includes(themeOverrides.accent)
   const handleDone = () => setWechatThemeOpen(false)
 
   return (
@@ -149,9 +153,19 @@ export const WechatThemePanel: React.FC = () => {
                     onClick={() => patchOverride({ accent: color })}
                   />
                 ))}
-                <button type="button" className="wechat-theme-swatch wechat-theme-swatch--add" title="自定义颜色（暂未开放）" onClick={() => { /* 占位 */ }}>
-                  <span className="remix ri-add-line" />
-                </button>
+                <label
+                  className={`wechat-theme-swatch wechat-theme-swatch--add${isCustomAccent ? ' active' : ''}`}
+                  style={isCustomAccent ? { background: themeOverrides.accent } : undefined}
+                  title="自定义颜色"
+                  aria-label="自定义颜色"
+                >
+                  <input
+                    type="color"
+                    value={accentValue}
+                    onChange={(e) => patchOverride({ accent: e.target.value })}
+                  />
+                  <span className={`remix ${isCustomAccent ? 'ri-check-line' : 'ri-add-line'}`} />
+                </label>
               </ControlRow>
               <ControlRow label="底色" hint="整体明暗">
                 {BG_MODE_OPTIONS.map((opt) => (
@@ -297,8 +311,8 @@ const SliderRow: React.FC<{
 
 const ToggleRow: React.FC<{ label: string; checked: boolean; onChange: (v: boolean) => void }> = ({ label, checked, onChange }) => (
   <div className="ft-toggle-row">
-    <UiSwitch size="sm" checked={checked} onChange={onChange} />
     <span className="ft-toggle-label">{label}</span>
+    <UiSwitch size="sm" checked={checked} onChange={onChange} />
   </div>
 )
 

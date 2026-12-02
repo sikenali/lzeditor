@@ -61,7 +61,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   contentWidth: '1024',
   typewriterMode: false,
   focusMode: false,
-  previewModeEnabled: false,
+  previewModeEnabled: true,
   navMode: 'top' as 'top' | 'left',
   codeSplitRatio: 0.5,
   // ── Toolbar defaults ──

@@ -46,6 +46,7 @@ const ElectronWindowControls: React.FC = () => {
 
 export const Toolbar: React.FC = () => {
   const appMode = useEditorStore((s: any) => s.appMode)
+  const codeMode = useEditorStore((s: any) => s.codeMode)
   const openPanel = useEditorStore((s: any) => s.openPanel)
   const showOutline = useEditorStore((s: any) => s.showOutline)
   const showLibrary = useEditorStore((s: any) => s.showLibrary)
@@ -232,7 +233,7 @@ export const Toolbar: React.FC = () => {
             : flyout.key === 'sup-sub' ? SUP_SUB_ITEMS
             : flyout.key === 'table' ? applyTableItems(tableActive)
             : flyout.key === 'insert' ? INSERT_ITEMS
-            : getModeItems(appMode)
+            : getModeItems(codeMode)
           }
           onAction={onMenuAction}
         />

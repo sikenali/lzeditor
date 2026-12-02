@@ -70,12 +70,13 @@ export const TABLE_ITEMS: MenuItem[] = [
   { icon: 'ri-delete-bin-line', label: '删除表格', action: 'delete', disabled: true },
 ]
 
-/** 模式菜单项：文案随 appMode 动态翻转（代码模式态显示「编辑模式」供切回）。
- *  预览/代码(编辑)/排版/阅读 四项。预览分屏左栏编辑器类型 = 当前 appMode。 */
-export function getModeItems(appMode: string): MenuItem[] {
+/** 模式菜单项：文案随编辑器模式（codeMode）动态翻转（代码模式态显示「编辑模式」供切回）。
+ *  预览/代码(编辑)/排版/阅读 四项。预览分屏左栏编辑器类型 = 当前 appMode。
+ *  优化 #57：点排版/阅读不改变 codeMode，故「编辑/代码」文案不跳变（子菜单稳定）。 */
+export function getModeItems(codeMode: boolean): MenuItem[] {
   return [
     { icon: 'ri-eye-2-line', label: '预览模式', action: 'preview' },
-    { icon: 'ri-code-s-line', label: appMode === 'code' ? '编辑模式' : '代码模式', action: 'code' },
+    { icon: 'ri-code-s-line', label: codeMode ? '编辑模式' : '代码模式', action: 'code' },
     { icon: 'ri-palette-line', label: '排版模式', action: 'style' },
     { icon: 'ri-book-open-line', label: '阅读模式', action: 'read' },
   ]
@@ -311,6 +312,8 @@ export function useEditorActions() {
   // 模式：预览（左编辑/代码 + 右分屏预览）/ 代码↔编辑（同项翻转）/ 排版 / 阅读。
   const modeAction = useCallback((action: string) => {
     const st = useEditorStore.getState()
+    // 优化 #59：未打开文档时预览/代码/排版/阅读模式按钮可以点击，但无反应（与历史/导出一致）。
+    if (st.showWelcome || st.activeDocId == null) return
     if (action === 'preview') {
       const next = !st.showPreview
       st.setShowPreview(next)
@@ -319,8 +322,9 @@ export function useEditorActions() {
       return
     }
     if (action === 'code') {
-      // 代码/编辑同一项：代码模式下切回编辑，否则进代码。保留 showPreview（预览分屏内切换左栏）。
-      st.setAppMode(st.appMode === 'code' ? 'edit' : 'code')
+      // 代码/编辑同一项：按编辑器模式（codeMode）翻转，与文案一致（优化 #57）。
+      // 保留 showPreview（预览分屏内切换左栏）。
+      st.setAppMode(st.codeMode ? 'edit' : 'code')
       return
     }
     if (action === 'style' || action === 'read') {

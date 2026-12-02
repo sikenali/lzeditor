@@ -16,6 +16,7 @@ const VERSION = APP_VERSION
    3 个分组与顶栏一致：文档 / 编辑 / 应用。 */
 export const LeftNav: React.FC = () => {
   const appMode = useEditorStore((s: any) => s.appMode)
+  const codeMode = useEditorStore((s: any) => s.codeMode)
   const openPanel = useEditorStore((s: any) => s.openPanel)
   const showLibrary = useEditorStore((s: any) => s.showLibrary)
   const showOutline = useEditorStore((s: any) => s.showOutline)
@@ -41,6 +42,8 @@ export const LeftNav: React.FC = () => {
 
   const togglePanel = useCallback((key: 'library' | 'outline' | 'search') => {
     const st = useEditorStore.getState()
+    // 优化 #55：未打开文档时大纲按钮可以点击，但无反应（与历史/导出一致）。
+    if (key === 'outline' && (st.showWelcome || st.activeDocId == null)) return
     const cur = key === 'library' ? st.showLibrary : key === 'outline' ? st.showOutline : st.showSearch
     if (key === 'library') st.setShowLibrary(!cur)
     else if (key === 'outline') st.setShowOutline(!cur)
@@ -61,6 +64,8 @@ export const LeftNav: React.FC = () => {
 
   const toggleMode = useCallback((mode: 'history' | 'style' | 'read') => {
     const st = useEditorStore.getState()
+    // 优化 #59：未打开文档时历史/排版/阅读模式按钮可以点击，但无反应（与历史/导出一致）。
+    if (st.showWelcome || st.activeDocId == null) return
     const next = st.appMode === mode ? 'edit' : mode
     st.setAppMode(next)
     st.setShowRightPanel(next === 'history' || next === 'style')
@@ -162,7 +167,7 @@ export const LeftNav: React.FC = () => {
             : flyout.key === 'format' ? FORMAT_ITEMS
             : flyout.key === 'table' ? applyTableItems(tableActive)
             : flyout.key === 'insert' ? INSERT_ITEMS
-            : getModeItems(appMode)
+            : getModeItems(codeMode)
           }
           onAction={onMenuAction}
         />

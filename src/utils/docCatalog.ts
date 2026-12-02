@@ -27,7 +27,8 @@ export interface Catalog {
   docs: CatalogEntry[]
   docLibraries: Array<{ id: string; name: string }>
   nextUntitledIdx: number
-  activeDocId: string
+  /** 当前打开的文档；无历史（首次启动 / 上次文档已失效）时为 null，不强制打开 readme。 */
+  activeDocId: string | null
 }
 
 const CATALOG_KEY = 'lzeditor-catalog'
@@ -96,7 +97,6 @@ export function mergeDocs(
  */
 export function restoreSession(
   builtinDocs: CatalogEntry[],
-  fallbackActiveId: string,
 ): Catalog {
   const stored = readCatalog()
   if (!stored) {
@@ -104,7 +104,8 @@ export function restoreSession(
       docs: builtinDocs.slice(),
       docLibraries: DEFAULT_LIBRARIES,
       nextUntitledIdx: 1,
-      activeDocId: fallbackActiveId,
+      // 无存档：不强制打开出厂文档（readme），留给欢迎/空态（优化 #53）。
+      activeDocId: null,
     }
   }
   const exists = stored.docs.some(d => d.id === stored.activeDocId)
@@ -112,6 +113,7 @@ export function restoreSession(
     docs: mergeDocs(stored.docs, builtinDocs),
     docLibraries: stored.docLibraries.length > 0 ? stored.docLibraries : DEFAULT_LIBRARIES,
     nextUntitledIdx: Math.max(1, stored.nextUntitledIdx),
-    activeDocId: exists ? stored.activeDocId : fallbackActiveId,
+    // 上次打开的文档已不存在：也不回落到 readme，避免「始终显示 readme」（优化 #53）。
+    activeDocId: exists ? stored.activeDocId : null,
   }
 }
