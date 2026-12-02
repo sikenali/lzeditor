@@ -55,7 +55,9 @@ export const themeTokens: Record<ThemeType, Record<string, string>> = {
     '--color-text-primary': '#0D1B2A',
     '--color-text-body': '#1A2A3A',
     '--color-text-secondary': '#4A5568',
-    '--color-text-muted': '#718096',
+    // 浅色下 muted 也承担说明文字/标签，压到 #64748B 才在纸面底上接近 4.5:1；
+    // faint 保留给占位符/装饰性文本。
+    '--color-text-muted': '#64748B',
     '--color-text-faint': '#A0AEC0',
     '--color-border': '#D4DEEB',
     '--color-border-soft': '#E8EDF4',

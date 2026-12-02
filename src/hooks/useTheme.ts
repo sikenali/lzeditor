@@ -60,6 +60,25 @@ function relativeLuminance(hex: string): number {
 /** 深色强调色亮度地板 ≈ #E05050 的相对亮度（DESIGN.md §1 要求对比度 ≥ 4.5:1）。 */
 const DARK_ACCENT_FLOOR_LUM = relativeLuminance('#E05050')
 
+/** 浅色强调文字对白底的亮度上限：1.05/4.5 - 0.05 ≈ 0.183。
+ *  亮青 #00D4AA 对白底只有 ~1.9:1，直接当文字色会看不清。 */
+const LIGHT_ACCENT_TEXT_MAX_LUM = (1.05 / 4.5) - 0.05
+
+/**
+ * 浅色下把强调色压暗到可作为文字色的亮度（保持色相），用于
+ * --accent-text（激活标签/链接/图标文字）。填充色仍用原 --accent-primary。
+ */
+function ensureLightAccentText(hex: string): string {
+  if (relativeLuminance(hex) <= LIGHT_ACCENT_TEXT_MAX_LUM) return hex
+  const [h, s, l] = hexToHsl(hex)
+  let L = l
+  for (let i = 0; i < 40; i++) {
+    L = Math.max(0, L - 0.03)
+    if (relativeLuminance(hslToHex(h, s, L)) <= LIGHT_ACCENT_TEXT_MAX_LUM) break
+  }
+  return hslToHex(h, s, L)
+}
+
 /** Legacy accent ids → new preset colors */
 // Nebula 迁移：旧强调色 id（vermilion/jade/cloud/ink/red/teal）已不存在于新色板。
 // 清空该映射，使这些持久化的旧 id 经 resolveAccent 落到 ACCENT_PRESETS[0]（电光青）。
@@ -147,6 +166,8 @@ export function applyTheme(theme: string, accent?: string): void {
   const rgb = hexToRgb(hex)
   s.setProperty('--color-primary', hex)
   s.setProperty('--accent-primary', rgba(rgb, 1))
+  // 文字/图标用的强调色：浅色下必须压暗到 4.5:1，深色下保持提亮后的值。
+  s.setProperty('--accent-text', type === 'dark' ? hex : ensureLightAccentText(hex))
   s.setProperty('--accent-a3',  rgba(rgb, 0.03))
   s.setProperty('--accent-a5',  rgba(rgb, 0.05))
   s.setProperty('--accent-a8',  rgba(rgb, 0.08))
@@ -204,6 +225,10 @@ export function useTheme() {
   // Apply code highlight theme dynamically
   useEffect(() => {
     const themeObj = getCodeTheme(codeTheme)
+    // 代码块底色跟随所选代码主题（暗主题就是暗底），否则浅色应用里选
+    // Atom One 暗会出现「深色语法色 + 浅色代码底」的低对比组合。
+    document.documentElement.style.setProperty('--code-theme-bg', themeObj.macBg)
+    document.documentElement.style.setProperty('--code-theme-fg', themeObj.fg)
     let codeStyleEl = document.getElementById('lz-code-theme-css') as HTMLStyleElement | null
     if (!codeStyleEl) {
       codeStyleEl = document.createElement('style')

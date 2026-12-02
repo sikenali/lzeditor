@@ -7,6 +7,8 @@ export interface CodeTheme {
   /** highlight.js 样式文件名（无扩展名） */
   file: string
   dark: boolean
+  /** 代码文字前景色，用于代码块底色跟随主题时保证纯文本可读 */
+  fg: string
   /** Mac 窗口底色（装饰条背景） */
   macBg: string
   /** 缩略图预览色块 */
@@ -19,6 +21,7 @@ export const CODE_THEMES: CodeTheme[] = [
     name: 'Atom One 暗',
     file: 'atom-one-dark',
     dark: true,
+    fg: '#abb2bf',
     macBg: '#282c34',
     swatch: ['#282c34', '#c678dd', '#98c379', '#61aeee', '#e5c07b', '#e06c75'],
   },
@@ -27,6 +30,7 @@ export const CODE_THEMES: CodeTheme[] = [
     name: 'Atom One 亮',
     file: 'atom-one-light',
     dark: false,
+    fg: '#383a42',
     macBg: '#fafafa',
     swatch: ['#fafafa', '#986801', '#50a14f', '#c45a03', '#22863a', '#a61717'],
   },
@@ -35,6 +39,7 @@ export const CODE_THEMES: CodeTheme[] = [
     name: 'GitHub',
     file: 'github',
     dark: false,
+    fg: '#24292e',
     macBg: '#f6f8fa',
     swatch: ['#f6f8fa', '#d73a49', '#005cc5', '#032f62', '#6a737d', '#22863a'],
   },
@@ -43,6 +48,7 @@ export const CODE_THEMES: CodeTheme[] = [
     name: 'Monokai',
     file: 'monokai',
     dark: true,
+    fg: '#f8f8f2',
     macBg: '#272822',
     swatch: ['#272822', '#f92672', '#a6e22e', '#e6db74', '#66d9ef', '#fd971f'],
   },
@@ -51,6 +57,7 @@ export const CODE_THEMES: CodeTheme[] = [
     name: 'VS 2015',
     file: 'vs2015',
     dark: true,
+    fg: '#d4d4d4',
     macBg: '#1e1e1e',
     swatch: ['#1e1e1e', '#569cd6', '#4ec9b0', '#d4d4d4', '#ce9178', '#608b4e'],
   },
@@ -59,6 +66,7 @@ export const CODE_THEMES: CodeTheme[] = [
     name: 'Xcode',
     file: 'xcode',
     dark: false,
+    fg: '#000000',
     macBg: '#ffffff',
     swatch: ['#ffffff', '#c1390d', '#007aff', '#4a5562', '#8174d6', '#35a35b'],
   },

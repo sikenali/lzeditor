@@ -20,7 +20,7 @@
 }
 .read-tag-tech  {
   background: var(--success-bg);
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
   border: 0.7px solid var(--success-border);
 }
 
@@ -84,7 +84,7 @@
 .read-article-body ul,
 .read-article-body ol  { margin: 0 0 18px; padding-left: 24px; }
 .read-article-body li  { margin: 6px 0; color: var(--text-secondary); }
-.read-article-body a  { color: var(--accent-primary); text-decoration: none; }
+.read-article-body a  { color: var(--accent-text, var(--accent-primary)); text-decoration: none; }
 .read-article-body a:hover  { text-decoration: underline; }
 .read-article-body img  { max-width: 100%; border-radius: 10px; margin: 16px 0; }
 .read-article-body hr  {
@@ -112,7 +112,7 @@
   content: '\f143';
   font-family: 'remixicon';
   font-size: 20px;
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -122,7 +122,7 @@
   background: var(--background-code);
   padding: 2px 8px; border-radius: 5px;
   font-family: var(--font-mono); font-size: 13px;
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
   border: 0.7px solid var(--border-subtle);
 }
 .read-article-body pre  {
@@ -179,8 +179,8 @@
   font-size: 12px; cursor: pointer; transition: background-color, color, border-color, box-shadow, opacity, transform var(--t-fast);
   font-family: var(--font-sans);
 }
-.read-tool-btn:hover  { border-color: var(--accent-primary); color: var(--accent-primary); }
-.read-tool-btn.active  { background: var(--accent-a10); border-color: var(--accent-primary); color: var(--accent-primary); }
+.read-tool-btn:hover  { border-color: var(--accent-text, var(--accent-primary)); color: var(--accent-text, var(--accent-primary)); }
+.read-tool-btn.active  { background: var(--accent-a10); border-color: var(--accent-text, var(--accent-primary)); color: var(--accent-text, var(--accent-primary)); }
 .font-size-value  {
   font-size: 11px; color: var(--text-muted);
   min-width: 22px; text-align: center;
@@ -214,7 +214,7 @@
 }
 .version-meta-item .remix  {
   font-size: 12px;
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
 }
 
 .main-read-header  {
@@ -261,14 +261,14 @@
   justify-content: center;
   font-size: 18px;
   background: transparent;
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
   transition: background-color, color, border-color, box-shadow, opacity, transform var(--t-fast) var(--ease);
 }
 .nav-float-btn:hover  {
   transform: translateY(-2px) scale(1.08);
   background: var(--accent-a10);
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
+  border-color: var(--accent-text, var(--accent-primary));
+  color: var(--accent-text, var(--accent-primary));
   box-shadow: 0 2px 12px rgba(var(--accent-rgb, 26, 115, 232), 0.25);
 }
 .nav-float-btn:active  { transform: translateY(0) scale(0.96); }
@@ -280,19 +280,19 @@
 .main-version-btn:hover .remix  { color: var(--text-secondary); }
 .main-version-bar.active .main-version-bar-body  {
   width: 30px;
-  border-color: var(--accent-primary);
+  border-color: var(--accent-text, var(--accent-primary));
   background: #fff;
 }
 .main-version-bar.active .main-version-bar-base  {
   background: var(--accent-primary);
 }
 .main-version-bar.active .main-version-bar-label  {
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
   font-weight: 700;
 }
 .main-version-meta .remix  {
   font-size: 12px;
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
 }
 
 /* ── Inline read mode enhancements ── */
@@ -491,6 +491,6 @@
 
 /* ── DESIGN.md §10.3：深色下 version 时间线不得亮蓝/白 ── */
 [data-theme="dark"] .version-bar.active .version-bar-body  {
-  border-color: var(--accent-primary);
+  border-color: var(--accent-text, var(--accent-primary));
   background: var(--color-bg-secondary);
 }

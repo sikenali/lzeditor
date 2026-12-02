@@ -69,7 +69,7 @@
 }
 .slash-cell.active  {
   background: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--accent-text, var(--color-primary));
 }
 
 .slash-highlight  {
@@ -174,5 +174,5 @@
   color: var(--color-text-body);
   border-bottom: 0.7px solid var(--color-border-soft);
 }
-.plugin-floating-view-title .remix  { color: var(--color-primary); font-size: 15px; }
+.plugin-floating-view-title .remix  { color: var(--accent-text, var(--color-primary)); font-size: 15px; }
 .plugin-floating-view-body  { padding: 4px; }

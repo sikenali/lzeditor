@@ -135,6 +135,8 @@
   --text-muted: var(--doc-muted);
   --accent: var(--doc-accent);
   --accent-primary: var(--doc-accent);
+  /* 内容区强调文字用内容主题自己的 accent，而不是 app 的 --accent-text */
+  --accent-text: var(--doc-accent);
   --background-code: var(--doc-code-bg);
   --bg-code: var(--doc-code-bg);
   --background-quote: var(--doc-code-bg);

@@ -144,7 +144,7 @@ export const ImageDialog: React.FC<Props> = ({ onClose, onInsert, onUpload }) =>
                   style={{ display: 'none' }}
                   onChange={e => { const f = e.target.files?.[0]; if (f) setUploadFile(f) }}
                 />
-                <span className="remix ri-upload-cloud-line" style={{ fontSize: 28, color: 'var(--accent-primary)' }}></span>
+                <span className="remix ri-upload-cloud-line" style={{ fontSize: 28, color: 'var(--accent-text, var(--accent-primary))' }}></span>
                 <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 8 }}>
                   {uploadFile ? `✓ ${uploadFile.name}` : '点击选择图片或拖拽到此处'}
                 </div>

@@ -160,14 +160,16 @@ export const CodeDialog: React.FC<CodeDialogProps> = ({ onClose, onInsert }) => 
                   <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--mac-dot-red)', display: 'inline-block' }} />
                   <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--mac-dot-yellow)', display: 'inline-block' }} />
                   <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--mac-dot-green)', display: 'inline-block' }} />
-                  <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', marginLeft: 8 }}>{language}</span>
+                  <span style={{ fontSize: 11, color: currentTheme.dark ? 'rgba(255,255,255,0.5)' : 'rgba(40,44,52,0.65)', marginLeft: 8 }}>{language}</span>
                 </div>
                 <div style={{ padding: '12px 16px', overflow: 'auto' }}>
                   <code className="hljs" dangerouslySetInnerHTML={{ __html: previewHtml }} style={{ fontSize: 12, lineHeight: 1.6 }} />
                 </div>
               </pre>
             ) : (
-              <pre style={{ background: 'var(--bg-code)', borderRadius: 8, padding: '12px 16px', margin: 0, overflow: 'auto' }}>
+              // 预览底色必须跟随代码主题，而不是内容主题的 --bg-code：
+              // 浅色应用里选 Atom One 暗时，深色语法色落到浅色底上会看不见。
+              <pre style={{ background: currentTheme.macBg, borderRadius: 8, padding: '12px 16px', margin: 0, overflow: 'auto' }}>
                 <code className="hljs" dangerouslySetInnerHTML={{ __html: previewHtml }} style={{ fontSize: 12, lineHeight: 1.6 }} />
               </pre>
             )}

@@ -70,7 +70,7 @@ select:where(:not([size])) {
 }
 select option  { background: var(--background-elevated); color: var(--text-primary); }
 select:focus-visible {
-  border-color: var(--accent-primary);
+  border-color: var(--accent-text, var(--accent-primary));
   box-shadow: 0 0 0 3px var(--accent-a10);
   outline: none;
 }
@@ -181,7 +181,7 @@ select:focus-visible {
 
 .lz-editor-content h2::before  {
   content: '##';
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
   font-size: 16px;
   font-weight: 400;
   flex-shrink: 0;
@@ -209,7 +209,7 @@ select:focus-visible {
 
 .lz-editor-content h3::before  {
   content: '###';
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
   font-size: 14px;
   font-weight: 400;
   flex-shrink: 0;
@@ -269,7 +269,7 @@ select:focus-visible {
   border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 13px;
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
 }
 
 .lz-editor-content pre  {
@@ -292,7 +292,7 @@ select:focus-visible {
 .lz-editor-content pre code  {
   background: none;
   padding: 0;
-  color: var(--foreground-secondary);
+  color: var(--code-theme-fg, var(--foreground-secondary));
   font-size: 13px;
   line-height: 1.6;
 }
@@ -441,7 +441,7 @@ select:focus-visible {
 
 /* ── Global native checkbox accent ── */
 input[type="checkbox"]  {
-  accent-color: var(--accent-primary);
+  accent-color: var(--accent-text, var(--accent-primary));
   cursor: pointer;
 }
 
@@ -2992,7 +2992,7 @@ input[type="checkbox"]  {
 .ri-verified-badge-line:before  { content: "\f3e9"; }
 
 /* KaTeX Math Styles */
-.katex  { color: var(--accent-primary); }
+.katex  { color: var(--accent-text, var(--accent-primary)); }
 .katex-display  { margin: 16px 0; padding: 16px; background: var(--bg-code); border-radius: 8px; overflow-x: auto; }
 
 /* ── Mac-style code block window decoration ── */
@@ -3124,7 +3124,7 @@ span.notranslate[data-translate-ignore]  {
   border: 0.7px solid var(--border-subtle);
   border-radius: 8px;
   background: var(--accent-a5);
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -3140,7 +3140,7 @@ span.notranslate[data-translate-ignore]  {
   white-space: nowrap; flex-shrink: 0;
 }
 .read-tool-btn.active  {
-  background: var(--accent-a10); border-color: var(--accent-primary); color: var(--accent-primary);
+  background: var(--accent-a10); border-color: var(--accent-text, var(--accent-primary)); color: var(--accent-text, var(--accent-primary));
 }
 .read-font-size-value  {
   font-size: 11px; color: var(--text-muted);
@@ -3159,7 +3159,7 @@ span.notranslate[data-translate-ignore]  {
   font-family: var(--font-sans);
 }
 .read-tag-tech  {
-  background: var(--success-bg); color: var(--accent-primary);
+  background: var(--success-bg); color: var(--accent-text, var(--accent-primary));
   border-color: var(--success-border);
 }
 .read-article-body  {
@@ -3208,7 +3208,7 @@ span.notranslate[data-translate-ignore]  {
   border-radius: 8px;
 }
 .read-article-body a  {
-  color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
   text-decoration: none;
 }
 .read-article-body a:hover  {
@@ -3266,6 +3266,8 @@ select:where(:not([size])) {
 .lz-editor-content code, .read-article-body code, .preview-doc code, .export-preview-body code  {
   background: var(--t-bg-4) !important;
 }
+
+
 
 .lz-editor-content th, .read-article-body th, .preview-doc th, .export-preview-body th  {
   color: var(--t-fg-5) !important;

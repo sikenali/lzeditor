@@ -193,6 +193,9 @@
   }
 
   .lzeditor-editor-shell .code-block-wrapper {
+    /* 编辑区代码块走内容主题自己的 token 语法色（--doc-token-*），
+       所以底色也必须留在内容主题里；代码主题底色只用于 hljs 渲染的
+       预览/阅读/导出/代码弹框。 */
     background: var(--doc-code-bg);
     border: 1px solid var(--doc-border);
     border-radius: var(--doc-radius);

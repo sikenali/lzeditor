@@ -46,6 +46,8 @@
   --accent-foreground:    var(--color-on-primary);
   --accent-hover:         color-mix(in srgb, var(--accent-primary) 88%, #000);
   --accent-primary:       var(--color-primary);
+  /* 强调色文字专用：浅色下由 useTheme 压暗到 4.5:1；填充仍用 --accent-primary */
+  --accent-text:          var(--color-primary-deep);
 
   /* Accent alpha variants (overwritten dynamically by useTheme for the active accent) */
   --accent-a3:  rgba(192, 57, 43, 0.03);
