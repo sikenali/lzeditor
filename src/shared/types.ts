@@ -143,6 +143,9 @@ export interface EditorStoreState {
   // 把内置文档（readme）还原成出厂内容：清掉本地覆盖，重读内置 md
   resetDocContent: (id: string) => void
   docsMd: Record<string, string>
+  /** 每篇文档最近一次 Ctrl+S 保存的 md（#70 未保存判定基线）。 */
+  savedMdByDoc: Record<string, string>
+  setSavedMd: (docId: string, md: string) => void
   setDocsMd: (mds: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>)) => void
   updateDoc: (params: { md?: string; html?: string; docsMd?: Record<string, string> }) => void
 }

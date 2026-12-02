@@ -1,10 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react'
 import { mdToHtml } from './utils/mdToHtml'
 import { shouldShowRightPreview, shouldShowRightPanel, shouldShowCenterColumn } from './utils/modeLayout'
-import { countLineDiff, formatTimeTs } from './utils/historyTimeline'
 import { countWords, countChars } from './utils/textStats'
-import { nextVersionId } from './utils/versionId'
-import { recordVersion } from './services/versionApi'
+import { saveCurrentDoc as saveDoc } from './utils/saveCurrentDoc'
 import { Toolbar } from './components/layout/Toolbar'
 import { LeftNav } from './components/layout/LeftNav'
 import { DocumentMetaBar } from './components/layout/DocumentMetaBar'
@@ -303,6 +301,7 @@ function App() {
         const id = es.createDoc(name, '', undefined, filePath)
         const html = mdToHtml(res.text)
         es.updateDoc({ md: res.text, html, docsMd: { [id]: res.text } })
+        es.setSavedMd(id, res.text)
         try { localStorage.setItem(`lzeditor-doc-${id}`, JSON.stringify({ md: res.text, html, savedAt: Date.now() })) } catch {}
         getEditorFacade()?.setText(res.text)
       } catch (e) { silentError('导入文件写入编辑器失败', e) }
@@ -466,43 +465,8 @@ function App() {
   const renderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (renderTimerRef.current) clearTimeout(renderTimerRef.current) }, [])
 
-  // Ctrl+S 保存：后端记录保存时间，历史面板非 git 时间线显示最近 10 次。
-  // 后端不可达（离线/未起）时回退本地时间戳，保证保存始终可用。
-  const saveCurrentDoc = useCallback(async () => {
-    const es = useEditorStore.getState()
-    const docId = es.activeDocId
-    if (!docId) return
-    const md = es.mdContent || ''
-    const html = es.docHTML || mdToHtml(md)
-    // Electron 桌面端：Ctrl+S 真正写磁盘；没有 diskPath 时弹「另存为」。
-    // 浏览器/LPK 没有 saveFile，保持原来的历史版本保存行为。
-    const api = window.electronAPI
-    if (api?.saveFile) {
-      const doc = es.docs.find((d: any) => d.id === docId) as any
-      const res = await api.saveFile({
-        path: doc?.diskPath || null,
-        text: md,
-        suggestedName: doc?.title || 'untitled.md',
-      })
-      if (!res.ok) {
-        if (!res.canceled) toast(`保存文件失败：${res.error || '未知错误'}`, { type: 'error', duration: 4000 })
-        return
-      }
-      if (res.path && doc && res.path !== doc.diskPath) es.setDocDiskPath(doc.id, res.path)
-    }
-    const prev = es.versionsByDoc?.[docId]?.at(-1)?.md ?? ''
-    const changes = countLineDiff(prev, md)
-    const serverVersion = await recordVersion(docId, md, html, changes)
-    const st = useEditorStore.getState()
-    if (serverVersion) {
-      st.addVersion(docId, serverVersion)
-    } else {
-      const { date, time } = formatTimeTs(Date.now())
-      st.addVersion(docId, { id: nextVersionId(), md, html, ts: Date.now(), date, time, desc: 'ctrl+s 保存', changes, source: 'local' })
-    }
-    st.setLastEditTime(Date.now())
-    toast('已保存', { type: 'success', duration: 1500 })
-  }, [])
+  // Ctrl+S 保存：逻辑抽到 utils/saveCurrentDoc（关闭未保存文档的「保存并关闭」也复用它）。
+  const saveCurrentDoc = useCallback(() => saveDoc(), [])
 
   // onChange(md) 输出：保真 md 回写 store + docsMd（同步），html 计算与落盘走 debounce。
   const handleEditorChange = useCallback((md: string) => {

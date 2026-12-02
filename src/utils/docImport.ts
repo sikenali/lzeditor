@@ -36,6 +36,8 @@ export function openMarkdownDoc(title: string, md: string, path = '', diskPath?:
   const id = store.createDoc(title, path, undefined, diskPath)
   const html = mdToHtml(md)
   store.updateDoc({ md, html, docsMd: { [id]: md } })
+  // 导入即视为已保存（基线=文件内容），后续编辑才算未保存（#70）。
+  store.setSavedMd(id, md)
   try {
     localStorage.setItem(`lzeditor-doc-${id}`, JSON.stringify({ md, html, savedAt: Date.now() }))
   } catch (e) { silentError('导入文档持久化失败', e) }

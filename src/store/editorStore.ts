@@ -66,6 +66,13 @@ const DEFAULT_DOCS: Array<CatalogEntry> = ([
 /** 启动时从 localStorage 恢复文档库；没有存档就回落到出厂列表。 */
 const restored = restoreSession(DEFAULT_DOCS)
 
+// 已保存基线（#70）：启动时对恢复的当前文档记一条基线，首次打开视作已保存。
+const initialSavedMd: Record<string, string> = {}
+try {
+  const restoredActive = restored.activeDocId
+  if (restoredActive) initialSavedMd[restoredActive] = getDocMd(restoredActive) || ''
+} catch { /* 读取失败按无基线处理 */ }
+
 /**
  * 把当前目录写回 localStorage。
  *
@@ -133,6 +140,7 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
   docs: restored.docs as Array<{ id: string; title: string; path: string; libraryId?: string; diskPath?: string; system?: boolean; builtin?: boolean; open?: boolean }>,
   activeDocId: restored.activeDocId as string | null,
   docsMd: {} as Record<string, string>,
+  savedMdByDoc: initialSavedMd,
   nextUntitledIdx: restored.nextUntitledIdx,
 
   setTitle: (title: string) => set({ docTitle: title }),
@@ -289,6 +297,8 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
       activeLibraryId: targetLibraryId,
       lastEditTime: Date.now(),
       nextUntitledIdx: idx + 1,
+      // 新建空文档：已保存基线为空，编辑后才算未保存（#70）。
+      savedMdByDoc: { ...(get().savedMdByDoc || {}), [id]: '' },
     })
     markWelcomeSeen(set)
     saveCatalog()
@@ -329,6 +339,10 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     if (s.activeDocId && s.mdContent && s.mdContent !== s.docsMd?.[s.activeDocId]) {
       s.updateDoc({ docsMd: { [s.activeDocId]: s.mdContent } })
     }
+    // 首次打开该文档时记已保存基线；已有基线（编辑过再切回）不覆盖，保留未保存状态（#70）。
+    const savedBaseline = s.savedMdByDoc?.[id] !== undefined
+      ? s.savedMdByDoc[id]
+      : (s.docsMd?.[id] ?? getDocMd(id))
     set({
       activeDocId: id,
       docTitle: doc.title,
@@ -341,6 +355,7 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
       // emit 前读到旧内容；目标文档有已存 md 时用它播种。
       mdContent: s.docsMd?.[id] ?? '',
       docHTML: '',
+      savedMdByDoc: { ...(s.savedMdByDoc || {}), [id]: savedBaseline },
     })
     try { localStorage.setItem('lzeditor-last-doc', id) } catch {}
   },
@@ -376,7 +391,7 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     const next = { ...(s.docsMd || {}) }
     delete next[id]
     const md = getDocMd(id)
-    set({ docsMd: next, ...(s.activeDocId === id ? { mdContent: md } : {}) })
+    set({ docsMd: next, ...(s.activeDocId === id ? { mdContent: md } : {}), savedMdByDoc: { ...(s.savedMdByDoc || {}), [id]: md } })
     if (s.activeDocId === id) getEditorFacade()?.setText(md)
   },
   deleteDoc: (id: string) => {
@@ -418,4 +433,8 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     if (params.docsMd !== undefined) next.docsMd = { ...(s.docsMd || {}), ...params.docsMd }
     return next
   }),
+  // 记录某文档最近一次 Ctrl+S 保存的 md 作为未保存判定基线（#70）。
+  setSavedMd: (docId: string, md: string) => set((s: any) => ({
+    savedMdByDoc: { ...(s.savedMdByDoc || {}), [docId]: md },
+  })),
 }))
