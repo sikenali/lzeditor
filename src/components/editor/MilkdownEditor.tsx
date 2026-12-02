@@ -81,16 +81,21 @@ function EditableEditor({ md, onChange, onReady, shellRef }: MilkdownEditorProps
     registerEditorFacade(facade)
     onReady?.(facade)
     // 代码模式 → 编辑模式：沿用切换前的光标行（此前总是回到第 1 行）。
+    // setSelection + focus 让焦点行滚到可视区顶部，与代码模式的恢复观感一致。
     const cursor = useEditorStore.getState().cursorPosition
     if (cursor?.line > 1) {
       const off = lineContentOffset(facade.getText(), cursor.line)
       facade.setSelection(off, off)
+      facade.focus()
     }
-    // 光标行列跟踪 → cursorPosition（task 9）：Milkdown 不更新，恒 行1列1。
-    // 与 CodeEditor 同构：onSelectionChange 传 ProseMirror 源偏移，换算 1-based 行列。
+    // 光标行列跟踪 → cursorPosition（task 9）。onSelectionChange 收到的是
+    // ProseMirror 偏移（非源码偏移），必须经 facade.getSelection() 换回源码偏移
+    // 再换算 1-based 行列——WYSIWYG 文档没有 `# `/`- ` 等标记，直接把 PM 偏移当
+    // 源码偏移算出的行号偏小（可能停在首行），导致状态栏与模式切换恢复都错位。
     const unsubscribeCursor = facade.onSelectionChange((sel) => {
       if (!sel) return
-      const { line, column } = lineColFromSource(facade.getText(), sel.from)
+      const srcSel = facade.getSelection() ?? sel
+      const { line, column } = lineColFromSource(facade.getText(), srcSel.from)
       useEditorStore.getState().setCursorPosition({ line, column })
     })
     return () => {

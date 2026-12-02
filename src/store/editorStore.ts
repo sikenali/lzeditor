@@ -3,6 +3,7 @@ import type { EditorStoreState, DocVersion } from '../shared/types'
 import { DEFAULT_DOC_TITLE } from '../components/editor/constants'
 import { getDocMd } from '../utils/docSource'
 import { getEditorFacade } from '../components/editor/facade/registry'
+import { lineColFromSource } from '../utils/textStats'
 import { persistCatalog, restoreSession, type CatalogEntry } from '../utils/docCatalog'
 import { loadVersions, saveVersions } from '../utils/versionPersistence'
 import { PREVIEW_MODE_OFF_VERSION } from './settingsStore'
@@ -205,6 +206,16 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
       const docId = get().activeDocId
       if (current !== undefined && docId) {
         get().updateDoc({ md: current, docsMd: { [docId]: current } })
+      }
+      // 编辑/代码模式互切：切换瞬间从活跃 facade 读真实光标行列（getSelection
+      // 在 CM6 是源码偏移、在 Milkdown 经 posToSourceOffset 已是源码偏移，两种模式
+      // 换算出的行号都正确），覆写 cursorPosition，让目标编辑器挂载时据此恢复焦点
+      // 行——此前 Milkdown 的光标跟踪不可靠，cursorPosition 常停在首行，切换不恢复。
+      const facade = getEditorFacade()
+      const sel = facade?.getSelection()
+      if (sel && current !== undefined) {
+        const { line, column } = lineColFromSource(current, sel.from)
+        set({ cursorPosition: { line, column } })
       }
     }
     set({ appMode })
