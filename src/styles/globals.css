@@ -3184,7 +3184,9 @@ span.notranslate[data-translate-ignore]  {
   font-size: 0.88em;
 }
 .read-article-body pre  {
-  background: var(--bg-code);
+  /* 阅读模式代码块走 hljs 语法色，底色/前景跟随代码主题 */
+  background: var(--code-theme-bg, var(--bg-code));
+  color: var(--code-theme-fg, var(--text-primary));
   padding: 16px;
   overflow-x: auto;
   border-radius: 8px;
@@ -3265,6 +3267,13 @@ select:where(:not([size])) {
 
 .lz-editor-content code, .read-article-body code, .preview-doc code, .export-preview-body code  {
   background: var(--t-bg-4) !important;
+}
+
+/* 上面的 !important 也命中了预览/阅读代码块里的 code，会把块代码底压回
+   内联代码色；这里只对预览/阅读/导出提高特异性，让块代码跟随代码主题。
+   编辑区（Milkdown/CM6）不在这些选择器里，仍用内容主题 token 语法色。 */
+.read-article-body pre code, .preview-doc pre code, .export-preview-body pre code  {
+  background: var(--code-theme-bg, var(--doc-code-bg)) !important;
 }
 
 

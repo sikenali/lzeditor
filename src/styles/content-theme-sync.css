@@ -175,8 +175,10 @@
 .preview-doc[data-content-theme] pre code,
 .read-article-body[data-content-theme] pre,
 .read-article-body[data-content-theme] pre code {
-  background: var(--doc-code-bg);
-  color: var(--doc-text);
+  /* 预览/阅读的代码块走 hljs 语法色，底色/前景必须跟随代码主题，
+     否则浅色内容主题 + 暗代码主题会出现低对比。编辑区不在此规则内。 */
+  background: var(--code-theme-bg, var(--doc-code-bg));
+  color: var(--code-theme-fg, var(--doc-text));
 }
 .preview-doc[data-content-theme] code,
 .read-article-body[data-content-theme] code {
