@@ -3,7 +3,7 @@ import { useAIStore } from '../../store/aiStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useAI } from '../../hooks/useAI'
 import { getEditorFacade } from './facade/registry'
-import { AI_MODES, AI_MODE_ORDER, QUICK_ACTIONS } from '../../shared/aiModes'
+import { AI_MODES, QUICK_ACTIONS } from '../../shared/aiModes'
 import { mdToHtml } from '../../utils/mdToHtml'
 import { UiSwitch } from '../ui'
 import type { AIAction, ChatEntry } from '../../shared/types'
@@ -232,22 +232,6 @@ export const AIPanel: React.FC = () => {
           </span>
         </div>
       )}
-
-      {/* ── 模式切换（写/审校/创作/研究）── */}
-      <div className="ai-chat-modes" role="tablist" aria-label="AI 模式">
-        {AI_MODE_ORDER.map(m => (
-          <button
-            key={m}
-            role="tab"
-            aria-selected={mode === m}
-            className={`ai-chat-mode ${mode === m ? 'active' : ''}`}
-            onClick={() => useAIStore.getState().setMode(m)}
-          >
-            <span className={`remix ${AI_MODES[m].icon}`}></span>
-            {AI_MODES[m].label}
-          </button>
-        ))}
-      </div>
 
       {/* ── 消息列表 ── */}
       <div className="ai-chat-messages" ref={listRef}>

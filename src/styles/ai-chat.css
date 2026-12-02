@@ -65,46 +65,11 @@
 
 .ai-chat-close .remix  { font-size: 16px; }
 
-/* ── 模式标签 ── */
-.ai-chat-modes  {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 16px 12px;
-  border-bottom: 1px solid var(--color-border-soft);
-}
-
-.ai-chat-mode  {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border: 0.7px solid transparent;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-family: var(--font-family);
-  font-size: var(--text-xs);
-  cursor: pointer;
-}
-
-.ai-chat-mode:hover  {
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-}
-
-.ai-chat-mode.active  {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-.ai-chat-mode .remix  { font-size: 14px; }
-
-/* ── 快捷动作行（置于模式标签上方）── */
+/* ── 快捷动作行（6 个 tag）：单行不换行，横向可滚动 ── */
 .ai-chat-quick-actions  {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: 6px;
   padding: 10px 16px 8px;
   border-bottom: 1px solid var(--color-border-soft);
@@ -120,7 +85,8 @@
   background: transparent;
   color: var(--color-text-secondary);
   font-family: var(--font-family);
-  font-size: 13px;
+  font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--t-fast) var(--ease),
     color var(--t-fast) var(--ease),
