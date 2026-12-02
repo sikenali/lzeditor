@@ -1,42 +1,36 @@
 /* ── 真机预览（参考图 1）：常驻头部（DevicePreviewBar）+ 按机型渲染的真机外框（DeviceFrame）──
    宽度重排（不用 transform 缩放）；header 复用 tokens 体系；机身/屏幕用「真机」固定配色。 */
 
-/* ═══ 常驻头部：标题/副标题（左）+ 平台标签 + 适配 + 关闭 X（右）═══ */
+/* ═══ 常驻头部：标题（左）+ 平台标签 + 尺寸滑块（右）；无关闭按钮、无副标题 ─── */
 .device-preview-bar  {
   display: flex;
   align-items: center;
   gap: var(--spacing-4);
-  padding: 10px 16px;
+  padding: 8px 14px;
   background: var(--color-bg-card);
   border-bottom: 1px solid var(--color-border-soft);
+  flex-shrink: 0;
 }
 .device-preview-bar-head  { min-width: 0; }
 .device-preview-bar-title  {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: var(--font-bold, 700);
   color: var(--color-text-primary);
   line-height: 1.2;
 }
-.device-preview-bar-sub  {
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+
 .device-preview-bar-controls  {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-/* 平台标签（纯文字分段控件，激活态高亮） */
+/* 平台标签（分段控件，激活态背景变白、文字随强调色） */
 .device-platform-tabs  {
   display: inline-flex;
-  padding: 3px;
+  padding: 2px;
   background: var(--color-bg-secondary);
   border-radius: 9px;
 }
@@ -44,29 +38,28 @@
   border: none;
   background: transparent;
   font-family: var(--font-family);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: var(--font-medium);
   color: var(--color-text-secondary);
-  padding: 5px 14px;
+  padding: 4px 12px;
   border-radius: 7px;
   cursor: pointer;
-  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
-    box-shadow var(--t-fast) var(--ease);
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .device-platform-tab:hover  { color: var(--color-text-primary); }
 .device-platform-tab.active  {
   background: #fff;
-  color: var(--color-primary-deep);
-  font-weight: var(--font-semibold);
-  box-shadow: inset 0 0 0 1.5px var(--color-primary);
+  color: var(--accent-primary);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--accent-primary);
 }
 
-/* 适配比例控件 */
+/* 尺寸比例控件：range + SVG 刻度标记 */
 .device-fit-scale  {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 3px 8px;
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border-soft);
   border-radius: 9px;
@@ -74,32 +67,34 @@
   color: var(--color-text-secondary);
 }
 .device-fit-scale input[type='range']  {
-  width: 72px;
-  accent-color: var(--color-primary);
+  width: 64px;
+  height: 16px;
+  accent-color: var(--accent-primary);
   cursor: pointer;
+  margin: 0;
+}
+/* 自定义刻度轨道（SVG 覆盖在 track 下方） */
+.device-fit-scale-ticks  {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(50% + 8px);
+  width: 64px;
+  height: 8px;
+  pointer-events: none;
+  color: var(--accent-primary);
+  opacity: 0.7;
+}
+.device-fit-scale  {
+  position: relative;
+  padding-bottom: 10px;
 }
 .device-fit-scale-value  {
-  min-width: 32px;
+  min-width: 30px;
   text-align: right;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
+  font-size: 11px;
 }
-
-/* 关闭预览 X */
-.device-preview-bar-x  {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: none;
-  background: transparent;
-  border-radius: 8px;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-.device-preview-bar-x:hover  { background: var(--color-bg-secondary); color: var(--color-text-primary); }
-.device-preview-bar-x .remix  { font-size: 18px; }
 
 /* ═══ 真机外框（机身包住整块屏幕；宽度由组件内联 deviceWidthFor 给出）═══ */
 .device-frame  {
@@ -111,20 +106,20 @@
   max-width: 100%;
 }
 
-/* 物理机身：深灰金属渐变 + 大圆角 + 投影（iPhone 最圆润最厚） */
+/* 物理机身：深灰金属渐变 + 细圆角 + 投影（更贴近真实手机，边框更窄） */
 .device-frame-bezel  {
   position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   background: linear-gradient(150deg, #4a4f57 0%, #24262b 55%, #16181c 100%);
-  border-radius: 46px;
-  padding: 12px;
+  border-radius: 44px;
+  padding: 7px;
   box-shadow:
     0 26px 54px -14px rgba(18, 20, 26, 0.5),
     inset 0 0 0 2px rgba(255, 255, 255, 0.06);
 }
-.device-frame--iphone .device-frame-bezel  { border-radius: 54px; padding: 13px; }
+.device-frame--iphone .device-frame-bezel  { border-radius: 46px; padding: 6px; }
 .device-frame--iphone .device-frame-bezel::before,
 .device-frame--iphone .device-frame-bezel::after  {
   content: '';
@@ -136,8 +131,8 @@
 }
 .device-frame--iphone .device-frame-bezel::before  { top: 88px; height: 26px; }  /* 电源键 */
 .device-frame--iphone .device-frame-bezel::after   { top: 132px; height: 46px; } /* 音量键 */
-.device-frame--android .device-frame-bezel  { border-radius: 34px; padding: 8px; }
-.device-frame--ipad .device-frame-bezel  { border-radius: 26px; padding: 16px; }
+.device-frame--android .device-frame-bezel  { border-radius: 28px; padding: 5px; }
+.device-frame--ipad .device-frame-bezel  { border-radius: 20px; padding: 9px; }
 
 /* 屏幕：白底圆角，纵向排布 状态栏 / 文章头 / 滚动区 / 手势条 */
 .device-frame-screen  {
@@ -146,11 +141,11 @@
   display: flex;
   flex-direction: column;
   background: #fff;
-  border-radius: 34px;
+  border-radius: 38px;
   overflow: hidden;
 }
-.device-frame--iphone .device-frame-screen  { border-radius: 44px; }
-.device-frame--android .device-frame-screen  { border-radius: 26px; }
+.device-frame--iphone .device-frame-screen  { border-radius: 40px; }
+.device-frame--android .device-frame-screen  { border-radius: 22px; }
 .device-frame--ipad .device-frame-screen  { border-radius: 12px; }
 
 /* 状态栏：时间（左）+ 机型摄像头（中）+ 系统图标（右） */

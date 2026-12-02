@@ -505,15 +505,19 @@
 }
 
 /* ── Style Preview Bottom Panel ── */
-.style-toolbar  {
+.style-toolbar-overlay  {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 8px 16px;
-  border-bottom: 0.6px solid var(--border-subtle);
+  padding: 6px 12px;
   background: var(--chrome-surface);
-  flex-shrink: 0;
+  border-bottom: 0.6px solid var(--border-subtle);
+}
+.style-toolbar-row  {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .style-label-group  {
@@ -805,31 +809,6 @@
 .style-read-acks  {
   max-width: 100%;
   line-height: 27.33px;
-}
-
-.style-panel  {
-  flex-shrink: 0;
-  border-top: 0.6px solid var(--border-subtle);
-  background: var(--chrome-surface);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  display: flex; flex-direction: column;
-  overflow: hidden;
-}
-
-/* ── Style panel inner wrapper ── */
-.style-panel-inner  {
-  display: flex; flex-direction: column;
-  flex: 1; min-height: 0;
-  overflow: hidden;
-}
-
-/* ── Main read tags (StyleMainPanel header) ── */
-.main-read-tags  {
-  display: flex; align-items: center; gap: 6px;
-  margin-bottom: 10px;
-}
-.main-read-tags .sidebar-wechat-btn  {
-  margin-left: auto;
 }
 
 /* ── Sidebar WeChat Copy Button ── */

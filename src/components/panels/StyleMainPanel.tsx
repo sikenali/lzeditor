@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react'
+import React, { useEffect, useRef, useState, useMemo } from 'react'
 import { mdToHtml } from '../../utils/mdToHtml'
 import { parseMdOutline } from '../../utils/mdOutline'
 import { registerOutlineJumper, clearOutlineJumper } from '../../utils/outlineJump'
@@ -120,20 +120,6 @@ export const StyleMainPanel: React.FC = () => {
     container: scrollContainer,
   })
 
-  const handlePrevChapter = useCallback(() => {
-    const items = chaptersRef.current
-    const active = items.find(c => c.id === activeTocId)
-    const idx = active ? items.indexOf(active) : -1
-    if (idx > 0) scrollToChapter(items[idx - 1].id)
-  }, [activeTocId, scrollToChapter])
-
-  const handleNextChapter = useCallback(() => {
-    const items = chaptersRef.current
-    const active = items.find(c => c.id === activeTocId)
-    const idx = active ? items.indexOf(active) : -1
-    if (idx >= 0 && idx < items.length - 1) scrollToChapter(items[idx + 1].id)
-  }, [activeTocId, scrollToChapter])
-
   const effectiveMd = useMemo(() => {
     if (mdContent) return mdContent
     if (docsMd[activeDocId || 'readme']) return docsMd[activeDocId || 'readme']
@@ -151,9 +137,12 @@ export const StyleMainPanel: React.FC = () => {
     try { return mdToHtml(PREVIEW_SAMPLE_MD, 'gfm') } catch { return PREVIEW_SAMPLE_MD }
   }, [])
 
-  // ── Extract chapters from the PREVIEW sample outline ──
-  // 预览渲染的是示例文章，章节导航/滚动同步按示例文章的标题定位（与预览 DOM 一致）。
-  const outlineItems = useMemo(() => parseMdOutline(PREVIEW_SAMPLE_MD), [])
+  // ── Extract chapters from the rendered content ──
+  // 预览显示当前打开的 md（无内容时才回退示例），章节导航按实际渲染内容的标题定位。
+  const outlineItems = useMemo(
+    () => parseMdOutline(effectiveMd && effectiveMd.trim() ? effectiveMd : PREVIEW_SAMPLE_MD),
+    [effectiveMd],
+  )
   useEffect(() => {
     setChapters(outlineItems.map(item => ({ id: item.id, text: item.text, level: item.level })))
   }, [outlineItems])
@@ -174,13 +163,15 @@ export const StyleMainPanel: React.FC = () => {
   useEffect(() => {
     const el = articleBodyRef.current
     if (!el) return
-    if (!previewHtml || !previewHtml.trim()) {
+    // 预览显示当前打开的 md 文档（满足「显示当前 md」）；无内容时回退示例文章，保证控件有可作用对象。
+    const html = renderedHtml && renderedHtml.trim() ? renderedHtml : previewHtml
+    if (!html || !html.trim()) {
       el.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:60px 16px;">暂无内容，请先编辑文档</p>'
       return
     }
-    // 预览渲染示例文章（含所有元素类型）；themeOverrides 变化即时重渲染，使「自由组合」每个控件都在预览中生效。
-    renderAcksArticle(el, previewHtml, activeStyle, themeOverrides)
-  }, [activeStyle, previewHtml, themeOverrides])
+    // themeOverrides 变化即时重渲染，使「自由组合」每个控件都在预览中生效。
+    renderAcksArticle(el, html, activeStyle, themeOverrides)
+  }, [activeStyle, renderedHtml, previewHtml, themeOverrides])
 
   const activeStyleData = TYPOGRAPHY_THEMES.find(t => t.id === activeStyle) ?? TYPOGRAPHY_THEMES[0]
   // 标签必须来自 ACKS 主题目录（activeStyle 是 ACKS id）。旧代码用
@@ -215,17 +206,6 @@ export const StyleMainPanel: React.FC = () => {
       pickStyle(next)
       scrollCardIntoView(next)
     }
-  }
-
-  const handleFullscreen = () => {
-    const el = document.documentElement
-    if (!el.requestFullscreen) return
-    if (!document.fullscreenElement) el.requestFullscreen()
-    else document.exitFullscreen()
-  }
-
-  const handleScrollTop = () => {
-    bodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
@@ -294,89 +274,69 @@ export const StyleMainPanel: React.FC = () => {
 
         {/* ── 中/右：阅读区（真机预览）＋ 底部样式面板 ── */}
         <div className="style-main-col">
+          {/* 工具栏：文档样式选择 + 操作按钮，居中显示在预览条上方 */}
+          <div className="style-toolbar-overlay">
+            <div className="style-toolbar-row">
+              <div className="style-label-group">
+                <span className="style-label-text">文档样式:</span>
+                <div className="style-select-wrap">
+                  <button className="style-select-btn" onClick={() => setStyleMenuOpen(v => !v)}>
+                    <span>{activeStyleName}</span>
+                  </button>
+                  {styleMenuOpen && (
+                    <>
+                      <div className="style-select-backdrop" onClick={() => setStyleMenuOpen(false)} />
+                      <div className="style-select-menu">
+                        {TYPOGRAPHY_THEMES.map(t => (
+                          <button
+                            key={t.id}
+                            className={`style-select-item${t.id === activeStyle ? ' active' : ''}`}
+                            onClick={() => { pickStyle(t.id); setStyleMenuOpen(false) }}
+                          >
+                            <span className="style-select-dot" style={{ background: t.color }} />
+                            <span>{t.name}</span>
+                            {t.id === activeStyle && <span className="remix ri-check-line style-select-check"></span>}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+              <button className="style-action-btn" title={cardVisible ? '隐藏卡栏' : '显示卡栏'} onClick={() => setCardVisible(!cardVisible)}>
+                <span className={`remix ${cardVisible ? 'ri-eye-off-line' : 'ri-eye-line'}`}></span>
+                <span>{cardVisible ? '隐藏' : '显示'}</span>
+              </button>
+              <button className="style-action-btn" title="导出样式" onClick={() => setExportOpen(true)}>
+                <span className="remix ri-download-2-line"></span>
+                <span>导出</span>
+              </button>
+              <button className="style-action-btn" onClick={() => setAppMode('edit')} title="关闭">
+                <span className="remix ri-close-line"></span>
+                <span>关闭</span>
+              </button>
+              <button className="sidebar-wechat-btn" onClick={handleCopyWechat} title="一键复制为公众号可用富文本">
+                <span className={`remix ${copied ? 'ri-check-line' : 'ri-wechat-fill'}`}></span>
+                {copied ? '已复制' : '公众号'}
+              </button>
+              <button className="sidebar-wechat-btn" onClick={() => toggleWechatTheme()} title="自定义主题">
+                <span className="remix ri-palette-line"></span>
+                <span>自定义主题</span>
+              </button>
+            </div>
+          </div>
+
           <div className="read-mode-body">
-            {/* 常驻预览头部：平台标签 + 适配比例（无关闭控件） */}
+            {/* 常驻预览头部：平台标签 + 尺寸滑块 */}
             <DevicePreviewBar />
             {/* 设备外框宿主：确定高度（flex:1），.device-frame{height:100%} 由此充满；
                 框内 .style-read-scroll 即滚动容器（bodyRef 透传给 DeviceFrame） */}
-            <div className="device-frame-host">
+            <div className="device-frame-host" style={{ position: 'relative' }}>
               <DeviceFrame scrollRef={bodyRef}>
                 <div className="style-read-article">
                   <div ref={articleBodyRef} className="style-read-acks" />
                 </div>
               </DeviceFrame>
-            </div>
-          </div>
-          <div className="style-panel">
-            <div className="style-panel-inner">
-              {/* 章节导航按钮：随左卡栏显隐（cardVisible），排于工具栏之上 */}
-              {cardVisible && (
-                <div className="main-nav-float">
-                  <button className="nav-float-btn" title="上一章" onClick={handlePrevChapter}>
-                    <span className="remix ri-arrow-left-s-line"></span>
-                  </button>
-                  <button className="nav-float-btn" title="下一章" onClick={handleNextChapter}>
-                    <span className="remix ri-arrow-right-s-line"></span>
-                  </button>
-                  <button className="nav-float-btn" title="回到顶部" onClick={handleScrollTop}>
-                    <span className="remix ri-arrow-up-s-line"></span>
-                  </button>
-                  <button className="nav-float-btn" title="全屏" onClick={handleFullscreen}>
-                    <span className="remix ri-fullscreen-line"></span>
-                  </button>
-                </div>
-              )}
-
-              {/* Toolbar */}
-              <div className="style-toolbar">
-                <div className="style-label-group">
-                  <span className="style-label-text">文档样式:</span>
-                  <div className="style-select-wrap">
-                    <button className="style-select-btn" onClick={() => setStyleMenuOpen(v => !v)}>
-                      <span>{activeStyleName}</span>
-                    </button>
-                    {styleMenuOpen && (
-                      <>
-                        <div className="style-select-backdrop" onClick={() => setStyleMenuOpen(false)} />
-                        <div className="style-select-menu">
-                          {TYPOGRAPHY_THEMES.map(t => (
-                            <button
-                              key={t.id}
-                              className={`style-select-item${t.id === activeStyle ? ' active' : ''}`}
-                              onClick={() => { pickStyle(t.id); setStyleMenuOpen(false) }}
-                            >
-                              <span className="style-select-dot" style={{ background: t.color }} />
-                              <span>{t.name}</span>
-                              {t.id === activeStyle && <span className="remix ri-check-line style-select-check"></span>}
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <button className="style-action-btn" title={cardVisible ? '隐藏卡栏' : '显示卡栏'} onClick={() => setCardVisible(!cardVisible)}>
-                  <span className={`remix ${cardVisible ? 'ri-eye-off-line' : 'ri-eye-line'}`}></span>
-                  <span>{cardVisible ? '隐藏' : '显示'}</span>
-                </button>
-                <button className="style-action-btn" title="导出样式" onClick={() => setExportOpen(true)}>
-                  <span className="remix ri-download-2-line"></span>
-                  <span>导出</span>
-                </button>
-                <button className="style-action-btn" onClick={() => setAppMode('edit')} title="关闭">
-                  <span className="remix ri-close-line"></span>
-                  <span>关闭</span>
-                </button>
-                {/* 公众号复制按钮（基础主题富文本）＋ 新增「主题」按钮（开公众号主题定制浮层） */}
-                <button className="sidebar-wechat-btn" onClick={handleCopyWechat} title="一键复制为公众号可用富文本">
-                  <span className={`remix ${copied ? 'ri-check-line' : 'ri-wechat-fill'}`}></span>
-                  {copied ? '已复制' : '公众号'}
-                </button>
-                <button className="sidebar-wechat-btn" onClick={() => toggleWechatTheme()} title="自定义公众号主题（浮层）">
-                  <span className="remix ri-palette-line"></span>
-                  <span>主题</span>
-                </button>
-              </div>
             </div>
           </div>
         </div>
