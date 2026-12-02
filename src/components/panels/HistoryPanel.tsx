@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { useEditorStore } from '../../store/editorStore'
+import { useSettingsStore } from '../../store/settingsStore'
+import { resolveTheme } from '../../hooks/useTheme'
 import { getEditorFacade } from '../editor/facade/registry'
 import { sanitizeHtml } from '../../utils/sanitizeHtml'
 import { mdToHtml } from '../../utils/mdToHtml'
@@ -13,6 +15,9 @@ export const HistoryPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
   const hydrateVersions = useEditorStore((s) => s.hydrateVersions)
   const setDocHTML = useEditorStore((s) => s.setDocHTML)
   const setMdContent = useEditorStore((s) => s.setMdContent)
+  // 历史预览背景随内容主题（#39）：与编辑区/阅读共用同一套 --doc-* 调色板
+  const appTheme = useSettingsStore((s) => s.theme)
+  const contentTheme = useSettingsStore((s) => s.contentTheme || 'paper')
 
   const [selectedVersion, setSelectedVersion] = useState<string | null>(null)
   // git 提交（异步拉取）+ 仓库内相对路径
@@ -207,7 +212,12 @@ export const HistoryPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
   return (
     <div className="history-main-panel">
       {/* ── 上部：版本预览 ── */}
-      <div className="history-scroll-area" ref={previewScrollRef}>
+      <div
+        className="history-scroll-area"
+        ref={previewScrollRef}
+        data-content-theme={contentTheme}
+        data-theme={resolveTheme(appTheme) === 'dark' ? 'dark' : 'light'}
+      >
         {merged.length === 0 ? emptyState : selected ? (
           <>
             {gitPreviewLoading && <div className="history-loading-bar">加载提交内容…</div>}

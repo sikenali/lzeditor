@@ -113,7 +113,8 @@
    调色板；字体/间距（typographyTheme）语义不受影响。仅当容器带
    data-content-theme（内容主题已激活）时生效。 */
 .preview-doc[data-content-theme],
-.read-article-body[data-content-theme] {
+.read-article-body[data-content-theme],
+.history-scroll-area[data-content-theme] {
   background: var(--doc-bg);
   color: var(--doc-text);
   --background: var(--doc-bg);
