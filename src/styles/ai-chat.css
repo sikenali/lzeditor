@@ -101,6 +101,48 @@
 
 .ai-chat-mode .remix  { font-size: 14px; }
 
+/* ── 快捷动作行（置于模式标签上方）── */
+.ai-chat-quick-actions  {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px 8px;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.ai-chat-quick-tag  {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border: 0.7px solid var(--color-border-soft);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+.ai-chat-quick-tag:hover  {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--accent-a5);
+}
+
+.ai-chat-quick-tag.active  {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary);
+  color: var(--color-on-primary);
+  box-shadow: 0 0 0 2px var(--accent-a20);
+}
+
+.ai-chat-quick-tag .remix  { font-size: 14px; }
+
 /* ── 消息列表 ── */
 .ai-chat-messages  {
   flex: 1;
@@ -155,6 +197,17 @@
   font-size: 11px;
 }
 
+.ai-chat-action-tag  {
+  align-self: flex-end;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--accent-a10);
+  color: var(--accent-primary);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .ai-chat-assistant-card  {
   align-self: flex-start;
   display: flex;
@@ -174,6 +227,17 @@
   gap: 6px;
   color: var(--color-text-muted);
   font-size: 11px;
+}
+
+.ai-chat-action-badge  {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--accent-a10);
+  color: var(--accent-primary);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .ai-chat-applied-badge  {

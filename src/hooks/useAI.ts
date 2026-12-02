@@ -3,6 +3,7 @@ import { useAIStore } from '../store/aiStore'
 import { useSettingsStore } from '../store/settingsStore'
 import { getEditorFacade } from '../components/editor/facade/registry'
 import type { EditorFacade } from '../components/editor/facade/EditorFacade'
+import type { FacadeSelection } from '../components/editor/facade/EditorFacade'
 import { parseMdOutline, outlineToMarkdownTree } from '../utils/mdOutline'
 import { buildPrompt } from '../services/promptTemplate'
 import { resolveApiUrl } from '../utils/apiUrl'
@@ -64,6 +65,8 @@ export function useAI() {
   // 「当前游标描述的仍是待应用消息自己的流」，从而拒绝用别人的流去算应用/撤销。
   // 不在 error/idle 清除——下次 send 会覆盖，门控只依赖「归属是否一致」。
   const streamMsgIdRef = useRef<string | null>(null)
+  /** 发送时刻的选区快照；applyToDoc 用此计算非流式写入位置，避免光标移走后 anchor=null。 */
+  const sendAnchorRef = useRef<FacadeSelection | null>(null)
 
   /** 把一段流式文本写入文档：首个 chunk 定位 anchor 并替换选区，后续在 anchor 后追加；
    *  revision 不匹配（用户中途编辑）则丢弃该 chunk 并停止实时插入，绝不覆盖最新内容。 */
@@ -125,6 +128,10 @@ export function useAI() {
     abortRef.current = controller
     const signal = controller.signal
 
+    const facade = getEditorFacade()
+    // 每次发送前捕获选区快照（用于后续 applyToDoc 的非流式写入路径）
+    const sel = facade?.getSelection() ?? null
+    sendAnchorRef.current = sel
     // 每次发送前重置流式游标（上一轮可能残留 stale/已插入状态）
     streamRef.current = {
       active: false, stale: false, anchor: null, expectedRev: -1,
@@ -132,7 +139,6 @@ export function useAI() {
     }
     // 游标随之改归属本条 assistant 消息：旧消息的流式区间从此不可再用。
     streamMsgIdRef.current = aid
-    const facade = getEditorFacade()
 
     // 文档结构上下文从 markdown 源码解析（yeli 是源码画布，无文档树）
     const schemaContext = outlineToMarkdownTree(parseMdOutline(facade?.getText() || ''))
@@ -254,13 +260,10 @@ export function useAI() {
       m => m.role === 'assistant' && m.status === 'done' && !m.applied,
     )
     if (!msg) return
-    // 归属门控：streamRef 只描述「最近一次 send」的流。若这条消息不是当前流的主人
-    // （被更晚的一次 send 覆盖过游标），用它去 planApply 会把别人的插入区间/
-    // originalText 当成自己的，导致重复插入或撤销记录损坏。此时直接放弃本次 apply：
-    // 不应用、不标记 applied、不登记 record、不改 panelStatus。
-    // streamMsgIdRef 为 null 表示本会话还没有任何 send（如直接注入的消息），沿用
-    // planApply 的「未流式」常规路径，不在此拦截。
-    if (streamMsgIdRef.current !== null && streamMsgIdRef.current !== msg.id) return
+    // 归属门控：仅在仍有活跃流时检查。已完成（active=false）的消息不受此限制，
+    // 避免用户点完回复、再切到别处点 apply 时被错误拦截。
+    // streamMsgIdRef 为 null 表示本会话还没有任何 send（如直接注入的消息），沿用常规路径。
+    if (streamRef.current.active && streamMsgIdRef.current !== null && streamMsgIdRef.current !== msg.id) return
 
     const facade = getEditorFacade()
     // 无 facade：仅标记 applied（与旧路径一致，不登记）。
@@ -269,9 +272,10 @@ export function useAI() {
       state.setPanelStatus('applied')
       return
     }
+    // 非流式写入：用发送时刻的选区快照作为 anchor（避免面板失去焦点后光标移走导致 anchor=null）
     // planApply 内含 stale 保护：首 chunk revision 不匹配时不覆盖用户中途编辑，
     // 且 replaceRange 事务失败（越界）不抛未捕获异常，只登记空应用。
-    const plan = planApply(facade, streamRef.current, msg.content, msg.action ?? 'question')
+    const plan = planApply(facade, streamRef.current, msg.content, msg.action ?? 'question', sendAnchorRef.current)
     state.recordApply(plan.record)
     // recordApply 才生成 id/timestamp，撤销时靠它反查消息，所以回读完整记录。
     const record = useAIStore.getState().getUndoRecord()

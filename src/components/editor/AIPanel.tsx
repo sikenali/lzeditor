@@ -2,19 +2,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useAIStore } from '../../store/aiStore'
 import { useAI } from '../../hooks/useAI'
 import { getEditorFacade } from './facade/registry'
-import { AI_MODES, AI_MODE_ORDER } from '../../shared/aiModes'
+import { AI_MODES, AI_MODE_ORDER, QUICK_ACTIONS } from '../../shared/aiModes'
 import { mdToHtml } from '../../utils/mdToHtml'
 import type { AIAction, ChatEntry } from '../../shared/types'
-
-/** 快速动作行：保留旧浮层的 6 个动作，作为「下一条发送意图」覆盖模式默认动作。 */
-const QUICK_ACTIONS: Array<{ action: Exclude<AIAction, null>; label: string }> = [
-  { action: 'rewrite', label: '改写' },
-  { action: 'polish', label: '润色' },
-  { action: 'continue', label: '续写' },
-  { action: 'summarize', label: '摘要' },
-  { action: 'translate', label: '翻译' },
-  { action: 'question', label: '提问' },
-]
 
 /** 选区提示只展示开头，完整内容留在 title 里。 */
 function summarizeSelection(text: string): string {
@@ -38,6 +28,9 @@ function AssistantCard({ msg, actionable, onApply, onUndo, onCopy }: AssistantCa
       <div className="ai-chat-assistant-meta">
         <span className={`remix ${AI_MODES[msg.mode].icon}`}></span>
         <span>{AI_MODES[msg.mode].label}</span>
+        {msg.action && (
+          <span className="ai-chat-action-badge">{QUICK_ACTIONS.find(a => a.id === msg.action)?.label ?? msg.action}</span>
+        )}
         {status === 'applied' && <span className="ai-chat-applied-badge">已应用</span>}
       </div>
 
@@ -62,7 +55,6 @@ function AssistantCard({ msg, actionable, onApply, onUndo, onCopy }: AssistantCa
 
       {actionable && (status === 'done' || status === 'applied') && (
         <div className="ai-chat-actions">
-          {/* applyToDoc 只作用 done 且未应用的回复；已应用卡片上再给按钮是静默 no-op。 */}
           {status === 'done' && (
             <button className="ai-chat-action ai-chat-action--primary" onClick={onApply}>
               应用到文档
@@ -89,21 +81,20 @@ export const AIPanel: React.FC = () => {
   const panelSelectedText = useAIStore(s => s.panelSelectedText)
   const { send, isStreaming, stop, applyToDoc, undo, copyOutput } = useAI()
 
-  const [sendAction, setSendAction] = useState<AIAction>(null)
+  /** 当前选中的快捷动作（覆盖默认 action）。 */
+  const [selectedAction, setSelectedAction] = useState<AIAction>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
-  // 停止信号有两个来源：本次 hook 的流式态，以及 store 里的 thinking 状态
-  // （后者让面板重挂载后仍能显示停止按钮）。
+  // 流态有两个来源：hook 内部状态 + store 的 thinking 标记
   const streaming = isStreaming || panelStatus === 'thinking'
 
-  // 切换模式时清掉快速动作覆盖：否则写作里选的动作会静默带去审校等其它模式。
+  // 切换模式时清掉旧动作选择
   useEffect(() => {
-    setSendAction(null)
+    setSelectedAction(null)
   }, [mode])
 
-  // 面板每次打开都重新读编辑区选区，覆盖 store 里可能残留的旧选区。
-  // 无 facade / 选区为空时也要清空，避免旧选区被当成上下文带进新请求。
+  // 打开面板即读选区，保证每次都是最新上下文
   useEffect(() => {
     if (!panelVisible) return
     const facade = getEditorFacade()
@@ -119,12 +110,12 @@ export const AIPanel: React.FC = () => {
     useAIStore.getState().setSelectedText(facade.getText().slice(range.from, range.to))
   }, [panelVisible])
 
-  // 打开面板即聚焦输入框，键盘流（直接输入/回车发送/Escape 关闭）无需先点一下。
+  // 自动聚焦输入框
   useEffect(() => {
     if (panelVisible) inputRef.current?.focus()
   }, [panelVisible])
 
-  // Escape 关闭面板：绑在 window 上，焦点不在 textarea 时也生效。
+  // Escape 关闭面板
   useEffect(() => {
     if (!panelVisible) return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -134,7 +125,7 @@ export const AIPanel: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [panelVisible])
 
-  // 新消息或流式增量后贴底。
+  // 新消息 / 流式增量后贴底
   useEffect(() => {
     const el = listRef.current
     if (el) el.scrollTop = el.scrollHeight
@@ -142,8 +133,7 @@ export const AIPanel: React.FC = () => {
 
   if (!panelVisible) return null
 
-  // 操作行只挂在最后一条可操作的 assistant 回复上：applyToDoc/undo/copyOutput
-  // 都是「最后一条」语义，挂在旧卡片上会让人误以为作用于那一条。
+  // 最后一条可操作 assistant 回复（有 done/applied 状态）
   const lastActionableId = [...messages]
     .reverse()
     .find(m => m.role === 'assistant' && (m.status === 'done' || m.status === 'applied'))
@@ -152,8 +142,10 @@ export const AIPanel: React.FC = () => {
   const submit = () => {
     const input = useAIStore.getState().panelInput.trim()
     if (!input || streaming) return
-    void send(input, sendAction ?? undefined)
-    setSendAction(null)
+    // 清空输入框后立即发送（避免重复提交）
+    useAIStore.getState().setPanelInput('')
+    setSelectedAction(null)
+    void send(input, selectedAction ?? undefined)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -161,11 +153,11 @@ export const AIPanel: React.FC = () => {
       e.preventDefault()
       submit()
     }
-    // Escape 由 window 级监听统一处理（见上方 effect），这里不再重复。
   }
 
   return (
     <aside className="ai-chat-panel" aria-label="AI 助手">
+      {/* ── 头部 ── */}
       <div className="ai-chat-header">
         <div className="ai-chat-title">
           <span className="remix ri-sparkling-line"></span>
@@ -181,6 +173,23 @@ export const AIPanel: React.FC = () => {
         </button>
       </div>
 
+      {/* ── 快捷动作行（6 个 tag）：置于模式标签上方，直接表达意图 ── */}
+      <div className="ai-chat-quick-actions">
+        {QUICK_ACTIONS.map(({ id, label, icon }) => (
+          <button
+            key={id}
+            type="button"
+            className={`ai-chat-quick-tag${selectedAction === id ? ' active' : ''}`}
+            onClick={() => setSelectedAction(cur => (cur === id ? null : id))}
+            title={`${label}：对选中文字或光标处执行「${label}」操作`}
+          >
+            <span className={`remix ${icon}`}></span>
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* ── 模式切换（写/审校/创作/研究）── */}
       <div className="ai-chat-modes" role="tablist" aria-label="AI 模式">
         {AI_MODE_ORDER.map(m => (
           <button
@@ -196,11 +205,12 @@ export const AIPanel: React.FC = () => {
         ))}
       </div>
 
+      {/* ── 消息列表 ── */}
       <div className="ai-chat-messages" ref={listRef}>
         {messages.length === 0 && (
           <div className="ai-chat-empty">
             <span className="remix ri-chat-3-line"></span>
-            <p>开始一段对话：选中文字可做改写、审校，也可以直接提问。</p>
+            <p>开始一段对话：先点击上方动作标签或直接输入，点击发送即可。</p>
           </div>
         )}
         {messages.map(msg => (
@@ -208,6 +218,11 @@ export const AIPanel: React.FC = () => {
             <div key={msg.id} className="ai-chat-user-bubble">
               <div className="ai-chat-user-text">{msg.content}</div>
               <span className="ai-chat-mode-tag">{AI_MODES[msg.mode].label}</span>
+              {msg.action && (
+                <span className="ai-chat-action-tag">
+                  {QUICK_ACTIONS.find(a => a.id === msg.action)?.label ?? msg.action}
+                </span>
+              )}
             </div>
           ) : (
             <AssistantCard
@@ -222,19 +237,8 @@ export const AIPanel: React.FC = () => {
         ))}
       </div>
 
+      {/* ── 输入区 ── */}
       <div className="ai-chat-composer">
-        <div className="ai-chat-quick">
-          {QUICK_ACTIONS.map(({ action, label }) => (
-            <button
-              key={action}
-              className={`ai-chat-quick-chip ${sendAction === action ? 'active' : ''}`}
-              onClick={() => setSendAction(cur => (cur === action ? null : action))}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
         <div className="ai-chat-input-row">
           <textarea
             ref={inputRef}
@@ -255,7 +259,7 @@ export const AIPanel: React.FC = () => {
               className="ai-chat-send"
               onClick={submit}
               disabled={!panelInput.trim()}
-              title="发送"
+              title="发送（Enter）"
               aria-label="发送"
             >
               <span className="remix ri-send-plane-fill"></span>

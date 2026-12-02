@@ -21,16 +21,15 @@ export interface ApplyPlan {
 /**
  * 计算「应用 AI 输出到文档」的写入计划（facade 必传；无 facade 由调用方短路）。
  *
- * - 流式已写入部分（active 且 totalLen>0）：只登记实际写入区间，不二次插入；
- * - stale 首 chunk（active 但 totalLen=0，首 chunk 即 revision 不匹配）：不覆盖
- *   用户在流式期间编辑的内容，只登记空应用（见任务 5 B 组）；
- * - 未流式/常规：以当前选区 replaceRange，事务失败（越界等）同样不覆盖、不抛错。
+ * @param sendAnchorOverride 发送时的选区快照；非流式路径用它替代当前选区定位，
+ *   防止面板失焦后光标移走导致 anchor=null。
  */
 export function planApply(
   facade: EditorFacade,
   s: AIStreamState,
   output: string,
   action: AIAction,
+  sendAnchorOverride?: FacadeSelection | null,
 ): ApplyPlan {
   if (s.active && s.totalLen > 0) {
     const appliedText = s.stale ? output.slice(0, s.totalLen) : output
@@ -56,7 +55,8 @@ export function planApply(
       },
     }
   }
-  const range = facade.getSelection()
+  // 非流式写入：优先用发送时的选区快照（避免面板失焦后光标移走导致 anchor=null）
+  const range = sendAnchorOverride ?? facade.getSelection()
   const from = range ? range.from : facade.getText().length
   const to = range ? range.to : from
   const original = facade.getText().slice(from, to)
