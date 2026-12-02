@@ -92,6 +92,10 @@
 .win-ctrl:active  { transform: scale(0.94); }
 .win-ctrl span  { font-size: 17px; line-height: 1; }
 .win-ctrl--close:hover  { background: rgba(231,76,60,0.9); color: #fff; }
+/* 桌面端窗口按钮：深色工具栏上原先固定深灰图标几乎看不见 */
+html[data-theme="dark"] .win-ctrl  { color: rgba(232,238,245,0.75); }
+html[data-theme="dark"] .win-ctrl:hover  { background: rgba(255,255,255,0.10); color: rgba(232,238,245,1); }
+html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9); color: #fff; }
 
 /* ── Toolbar Button — 76px wide, vertical icon+label ── */
 .toolbar-btn  {
@@ -136,12 +140,16 @@
 .toolbar-btn:active  { transform: scale(0.97); transition: transform var(--t-fast) var(--ease); }
 .toolbar-btn.active  { background: var(--color-primary-soft); }
 .toolbar-btn.menu-open  { background: var(--color-primary-soft); }
+/* AI 面板打开时的持久选中态（此前只有 hover，面板开着也看不出入口是激活的） */
+.toolbar-btn--active  { background: var(--color-primary-soft); }
 .toolbar-icon  { font-size: 21px; color: rgba(58,58,58,1); line-height: 1; }
 .toolbar-btn.active .toolbar-icon,
-.toolbar-btn.menu-open .toolbar-icon  { color: var(--accent-primary); }
+.toolbar-btn.menu-open .toolbar-icon,
+.toolbar-btn--active .toolbar-icon  { color: var(--accent-primary); }
 .toolbar-label  { font-size: 12px; color: rgba(58,58,58,1); white-space: nowrap; letter-spacing: -0.01em; font-family: var(--font-sans); }
 .toolbar-btn.active .toolbar-label,
-.toolbar-btn.menu-open .toolbar-label  { color: var(--accent-primary); }
+.toolbar-btn.menu-open .toolbar-label,
+.toolbar-btn--active .toolbar-label  { color: var(--accent-primary); }
 
 /* ── 仅图标模式（默认） ── */
 /* 关闭「显示工具栏按钮标题」时：只隐藏标签并把图标居中，按钮尺寸、

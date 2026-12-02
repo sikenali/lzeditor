@@ -162,9 +162,9 @@ const LAYOUT_OPTIONS = [
 /** 内容主题：编辑区/预览/阅读模式共用的文档调色板，颜色取自
  *  additional/milkdown/lzeditor/theme/content-themes.css 的 --doc-bg。 */
 const CONTENT_THEME_OPTIONS = [
-  { id: 'paper', name: '纸张 · 暖米色', bg: '#faf6ee' },
-  { id: 'slate', name: '石板 · 冷灰蓝', bg: '#f7f8fa' },
-  { id: 'forest', name: '森林 · 低饱和绿', bg: '#f5f7f2' },
+  { id: 'paper', name: '纸张 · 暖米色', bg: '#faf6ee', darkBg: '#1f1b16' },
+  { id: 'slate', name: '石板 · 冷灰蓝', bg: '#f7f8fa', darkBg: '#0d1117' },
+  { id: 'forest', name: '森林 · 低饱和绿', bg: '#f5f7f2', darkBg: '#141a12' },
 ] as const
 
 function ThemeSettingsView({ s, u }: { s: any; u: any }) {
@@ -172,6 +172,10 @@ function ThemeSettingsView({ s, u }: { s: any; u: any }) {
   const accent = s.accentColor
   const navMode = s.navMode || 'top'
   const contentTheme = s.contentTheme || 'paper'
+  // 内容主题色卡要展示当前外观下真实会看到的底色：深色应用里仍显示
+  // 浅色 #faf6ee 会像一块刺眼的白板，也误导实际效果。
+  const resolvedDark = theme === 'dark' ||
+    (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
   // accentColor 存的是预设 id 或原始 16 进制色值，后者视为「自定义」
   const isCustomAccent = /^#[0-9a-fA-F]{6}$/.test(String(accent))
 
@@ -243,7 +247,7 @@ function ThemeSettingsView({ s, u }: { s: any; u: any }) {
               onClick={() => u('contentTheme', t.id)}
             >
               {contentTheme === t.id && <span className="remix theme-card-check ri-check-line"></span>}
-              <div className="theme-preview-thumb" style={{ backgroundColor: t.bg }} />
+              <div className="theme-preview-thumb" style={{ backgroundColor: resolvedDark ? t.darkBg : t.bg }} />
               <div className="theme-preview-info">
                 <div className="theme-preview-name">{t.name}</div>
               </div>

@@ -71,7 +71,36 @@
   opacity: 0.4;
 }
 
-/* Markdown syntax tokens (lezer-highlight default style mapped to tokens). */
+/* Markdown syntax tokens (custom lezer highlight style mapped to these vars).
+   浅色值按白底可读性取，深色值按暗底可读性取；避免默认高亮样式的
+   #404740 在深色下几乎看不见。 */
+.code-editor-shell {
+  --cm-syn-punctuation: #6B7280;
+  --cm-syn-heading: #0D1B2A;
+  --cm-syn-link: #0A6B5A;
+  --cm-syn-keyword: #7C3AED;
+  --cm-syn-number: #B45309;
+  --cm-syn-string: #0F766E;
+  --cm-syn-escape: #C2410C;
+  --cm-syn-type: #1D4ED8;
+  --cm-syn-variable: #1F2937;
+  --cm-syn-comment: #6B7280;
+  --cm-syn-invalid: #DC2626;
+}
+html[data-theme="dark"] .code-editor-shell {
+  --cm-syn-punctuation: #9AA7B8;
+  --cm-syn-heading: #00F5C8;
+  --cm-syn-link: #6BB3FF;
+  --cm-syn-keyword: #C792EA;
+  --cm-syn-number: #FFB86C;
+  --cm-syn-string: #7FD1A0;
+  --cm-syn-escape: #FF9D66;
+  --cm-syn-type: #82AAFF;
+  --cm-syn-variable: #E8EEF5;
+  --cm-syn-comment: #8A99AD;
+  --cm-syn-invalid: #FF6B85;
+}
+
 .code-editor-shell .cm-line {
   color: var(--color-text-primary);
 }

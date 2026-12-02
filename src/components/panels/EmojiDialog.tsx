@@ -4,7 +4,11 @@ import EmojiPicker, { Theme, EmojiStyle } from 'emoji-picker-react'
 import type { EmojiClickData } from 'emoji-picker-react'
 
 export const EmojiDialog: React.FC<{ onClose: () => void; onInsert: (text: string) => void }> = ({ onClose, onInsert }) => {
-  const [theme, setTheme] = useState<Theme>(Theme.LIGHT)
+  // 默认跟随应用深浅色，避免深色应用里弹出一整块白底表情面板；
+  // 面板内的浅色/深色按钮仍允许手动切换。
+  const [theme, setTheme] = useState<Theme>(() =>
+    document.documentElement.getAttribute('data-theme') === 'dark' ? Theme.DARK : Theme.LIGHT,
+  )
 
   const handleEmojiClick = (emojiData: EmojiClickData) => {
     onInsert(emojiData.emoji)

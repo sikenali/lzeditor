@@ -686,6 +686,12 @@
   font-weight: 600;
 }
 
+/* 激活卡名内联用的是主题强调色（如金色 #B28B45），在深色卡栏上对比度
+   只有 ~2.7:1；深色下改用正文色，强调色仍由缩略图/描边体现。 */
+html[data-theme="dark"] .style-card.active .style-card-name  {
+  color: var(--text-primary) !important;
+}
+
 .style-card-thumb  {
   width: 56px;
   height: 72px;

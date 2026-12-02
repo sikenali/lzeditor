@@ -3220,7 +3220,9 @@ span.notranslate[data-translate-ignore]  {
   margin: 16px 0;
 }
 .read-article-body th, .read-article-body td  {
-  border: 0.7px solid var(--border-subtle);
+  /* 与编辑区表格一致：用内容主题的 --doc-border，深色下不会和内容底
+     糊成一条看不见的线。 */
+  border: 0.7px solid var(--doc-border, var(--border-subtle));
   padding: 8px 12px;
 }
 .read-article-body th  {
@@ -3317,15 +3319,17 @@ select:where(:not([size])) {
 }
 
 table  {
-  border-color: var(--t-bd-2) !important;
+  /* 内容区表格优先跟随内容主题的 --doc-border；非内容表格再回落到
+     --t-bd-2。否则深色下 --border-subtle 与内容底几乎同色，线会消失。 */
+  border-color: var(--doc-border, var(--t-bd-2)) !important;
 }
 
 th  {
-  background: var(--t-bg-7) !important; color: var(--t-fg-7) !important; border-color: var(--t-bd-2) !important;
+  background: var(--t-bg-7) !important; color: var(--t-fg-7) !important; border-color: var(--doc-border, var(--t-bd-2)) !important;
 }
 
 td  {
-  color: var(--t-fg-3) !important; border-color: var(--t-bd-2) !important;
+  color: var(--t-fg-3) !important; border-color: var(--doc-border, var(--t-bd-2)) !important;
 }
 
 tr:nth-child(even) td  {
@@ -3446,7 +3450,8 @@ tr:nth-child(even) td  {
 }
 .preview-doc th,
 .preview-doc td {
-  border: 0.7px solid var(--border-subtle);
+  /* 同上：预览表格边框随内容主题，而不是固定用极淡的 --border-subtle。 */
+  border: 0.7px solid var(--doc-border, var(--border-subtle));
   padding: 8px 12px;
   vertical-align: top;
 }
@@ -3455,8 +3460,13 @@ tr:nth-child(even) td  {
   font-weight: 600;
   text-align: left;
 }
-.preview-doc tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--bg-code) 45%, transparent);
+/* 深色下 ACKS 主题注入的浅色斑马纹（--zebra）会盖在暗色内容底上，
+   导致预览/阅读/导出出现近白行；这里用主题感知的底色强制覆盖，
+   让斑马纹始终跟随当前内容调色板。 */
+.preview-doc tbody tr:nth-child(even),
+.read-article-body tbody tr:nth-child(even),
+.export-preview-body tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--bg-code) 45%, transparent) !important;
 }
 
 /* 图片：去掉黑边/阴影；独占一段的图片居中（居中插入用短 markdown 即可）。

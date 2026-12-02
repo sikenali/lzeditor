@@ -65,13 +65,31 @@ export const ChartDialog: React.FC<{ onClose: () => void; onInsert: (src: string
     const data = rawData.map(v => Number.isFinite(Number(v)) ? Number(v) : 0)
     const labels = rawLabels.map(s => s || '—')
 
+    // ECharts 画到 canvas 上，不认 CSS 变量；深色下必须显式给浅色轴/文字，
+    // 否则默认的深灰轴标签会融进深色弹框背景。
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const axisText = dark ? '#94A3B8' : '#4A5568'
+    const titleText = dark ? '#E8EEF5' : '#0D1B2A'
+    const axisLine = dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.18)'
+    const splitLine = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)'
+
     const option: any = {
-      title: { text: title, left: 'center', textStyle: { fontSize: 13, color: 'var(--text-secondary)' } },
-      legend: showLegend ? { bottom: 0 } : undefined,
+      title: { text: title, left: 'center', textStyle: { fontSize: 13, color: titleText } },
+      legend: showLegend ? { bottom: 0, textStyle: { color: axisText } } : undefined,
       tooltip: { trigger: 'axis' },
       grid: { left: 40, right: 20, top: 50, bottom: 40 },
-      xAxis: chartType === 'pie' ? undefined : { type: 'category', data: labels },
-      yAxis: chartType === 'pie' ? undefined : { type: 'value' },
+      xAxis: chartType === 'pie' ? undefined : {
+        type: 'category', data: labels,
+        axisLabel: { color: axisText },
+        axisLine: { lineStyle: { color: axisLine } },
+        splitLine: { lineStyle: { color: splitLine } },
+      },
+      yAxis: chartType === 'pie' ? undefined : {
+        type: 'value',
+        axisLabel: { color: axisText },
+        axisLine: { lineStyle: { color: axisLine } },
+        splitLine: { lineStyle: { color: splitLine } },
+      },
       series: [{
         type: chartType === 'line' ? 'line' : chartType === 'bar' ? 'bar' : chartType === 'pie' ? 'pie' : 'scatter',
         data: chartType === 'pie' ? labels.map((l, i) => ({ name: l, value: data[i] })) : data,

@@ -7,11 +7,12 @@ import {
   indentWithTab,
 } from "@codemirror/commands";
 import {
-  defaultHighlightStyle,
+  HighlightStyle,
   indentOnInput,
   indentUnit,
   syntaxHighlighting,
 } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { searchKeymap } from "@codemirror/search";
 import {
@@ -23,6 +24,36 @@ import {
 import { smartPasteExtension, headingShortcutKeymap, backspacePairKeymap } from "./cm6-assist";
 import { buildInputTransformExtension } from "./cm6-input-transform";
 import { wrapSelection } from "./cm6-commands";
+
+/**
+ * Markdown source syntax colours.
+ *
+ * The stock `defaultHighlightStyle` is tuned for light backgrounds: markdown
+ * markers (`#`, `**`, backticks, table pipes) come out as #404740, which is
+ * ~1.8:1 against the dark editor background. Colours here are CSS variables
+ * so the same style follows the app theme; the values live in code-editor.css.
+ */
+const lzSourceHighlightStyle = HighlightStyle.define([
+  { tag: tags.meta, color: "var(--cm-syn-punctuation)" },
+  { tag: tags.processingInstruction, color: "var(--cm-syn-punctuation)" },
+  { tag: tags.punctuation, color: "var(--cm-syn-punctuation)" },
+  { tag: tags.contentSeparator, color: "var(--cm-syn-punctuation)" },
+  { tag: tags.heading, color: "var(--cm-syn-heading)", fontWeight: "bold", textDecoration: "underline" },
+  { tag: [tags.heading1, tags.heading2, tags.heading3, tags.heading4, tags.heading5, tags.heading6], color: "var(--cm-syn-heading)", fontWeight: "bold" },
+  { tag: tags.emphasis, fontStyle: "italic" },
+  { tag: tags.strong, fontWeight: "bold" },
+  { tag: tags.strikethrough, textDecoration: "line-through" },
+  { tag: tags.link, color: "var(--cm-syn-link)", textDecoration: "underline" },
+  { tag: tags.url, color: "var(--cm-syn-link)" },
+  { tag: tags.keyword, color: "var(--cm-syn-keyword)" },
+  { tag: [tags.atom, tags.bool, tags.number, tags.integer, tags.float], color: "var(--cm-syn-number)" },
+  { tag: [tags.literal, tags.inserted, tags.string, tags.deleted], color: "var(--cm-syn-string)" },
+  { tag: [tags.regexp, tags.escape, tags.special(tags.string)], color: "var(--cm-syn-escape)" },
+  { tag: [tags.typeName, tags.namespace, tags.className], color: "var(--cm-syn-type)" },
+  { tag: [tags.variableName, tags.propertyName, tags.labelName], color: "var(--cm-syn-variable)" },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: "var(--cm-syn-comment)", fontStyle: "italic" },
+  { tag: tags.invalid, color: "var(--cm-syn-invalid)" },
+]);
 
 /** Inline-format shortcut for source mode (Mod-B/Mod-I/Mod-Shift-X). Wraps the
  *  selection with the same delimiters as the toolbar; collapsed selection opens
@@ -80,7 +111,7 @@ export function buildCM6Core(): Extension[] {
   return [
     history(),
     indentOnInput(),
-    syntaxHighlighting(defaultHighlightStyle),
+    syntaxHighlighting(lzSourceHighlightStyle),
     markdown({ base: markdownLanguage }),
     autocompletion(),
     smartPasteExtension(),

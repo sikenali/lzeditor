@@ -273,8 +273,10 @@ export const themeTokens: Record<ThemeType, Record<string, string>> = {
     '--color-text-primary': '#E8EEF5',
     '--color-text-body': '#C8D3E0',
     '--color-text-secondary': '#94A3B8',
-    '--color-text-muted': '#64748B',
-    '--color-text-faint': '#475569',
+    // 深色底上原 #64748B / #475569 只有 3.5~3.8 / 2.2~2.5 对比度，
+    // 说明文字、页脚版权、面包屑等会糊在背景里；提亮到 WCAG 可读区间。
+    '--color-text-muted': '#7C8CA1',
+    '--color-text-faint': '#718096',
     '--color-border': '#1E2A3A',
     '--color-border-soft': '#162030',
     '--color-border-hover': '#2A3A50',
