@@ -159,7 +159,7 @@ export const SidebarPreview: React.FC = () => {
           getMarkers={() => markersFromPreviewDom(previewElRef.current, scrollContainerRef.current)}
           version={previewHtml}
           ariaLabel="预览文档导航"
-          className="scroll-rail--preview"
+          className="scroll-rail--preview scroll-rail--hidden"
         />
       </div>
       <div

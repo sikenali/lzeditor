@@ -79,10 +79,11 @@
   min-height: 100%;
 }
 
-/* Selected text: the vendored CSS doesn't set one, so use the app accent. */
+/* Selected text: the vendored CSS doesn't set one, so use the app accent.
+   --accent-a30 由 useTheme 按当前强调色写入，切换强调色后选中底色随之变化。 */
 .textus-editor-shell .milkdown .ProseMirror ::selection,
 .textus-editor-shell .milkdown .ProseMirror .selection {
-  background: var(--color-primary-soft, var(--color-primary));
+  background: var(--accent-a30, var(--color-primary-soft, var(--color-primary)));
 }
 
 /* Placeholder (empty paragraph hint) */

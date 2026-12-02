@@ -275,6 +275,7 @@ export const MilkdownEditor: React.FC<MilkdownEditorProps> = (props) => {
           getMarkers={getMarkers}
           version={props.md}
           ariaLabel="编辑区文档导航"
+          className="scroll-rail--preview"
         />
       )}
     </div>

@@ -213,6 +213,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             getMarkers={getMarkers}
             version={md}
             ariaLabel="编辑区文档导航"
+            className="scroll-rail--preview"
           />
         )}
       </div>

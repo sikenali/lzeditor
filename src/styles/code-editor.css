@@ -57,9 +57,10 @@
   border-left-color: var(--color-primary);
 }
 
+/* 选中底色跟随当前强调色（--accent-a30 由 useTheme 写入，切换强调色随之变化） */
 .code-editor-shell .cm-selectionBackground,
 .code-editor-shell .cm-content ::selection {
-  background: var(--color-primary-soft, var(--color-primary));
+  background: var(--accent-a30, var(--color-primary-soft, var(--color-primary)));
 }
 
 /* Focus mode: dim every line except the active one (highlightActiveLine()).

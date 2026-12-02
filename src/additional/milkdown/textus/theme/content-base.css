@@ -87,6 +87,8 @@
 
   .textus-editor-shell .milkdown h1 {
     font-size: 1.9em;
+    /* 一级标题居中（编辑模式），与即时预览一致 */
+    text-align: center;
   }
 
   .textus-editor-shell .milkdown h2 {

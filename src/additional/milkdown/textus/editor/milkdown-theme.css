@@ -1575,6 +1575,11 @@
   padding-left: 1.8em;
 }
 
+/* 无序列表与有序列表同样缩进（#43），marker 落在缩进区内。 */
+.textus-editor-shell .milkdown ul > li:not([data-item-type="task"]) {
+  padding-left: 1.8em;
+}
+
 /* No `color`: lists would read dimmer than the prose. */
 .textus-editor-shell .milkdown ol > li::before, .textus-editor-shell .milkdown ul > li:not([data-item-type="task"])::before {
   position: absolute;

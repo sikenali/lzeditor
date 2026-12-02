@@ -3336,6 +3336,31 @@ tr:nth-child(even) td  {
   background: var(--t-bg-8) !important;
 }
 
+/* ── 即时预览与编辑区一致（#41 / #42 / #43 / #44）──
+   h1 居中；h2 下划线；h3 竖杠；无序列表缩进与有序一致；
+   表头行加稍深底色（覆盖上面裸 th 的 --t-bg-7，避免表头无底色）。 */
+.preview-doc h1  {
+  text-align: center;
+}
+.preview-doc h2  {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--doc-border) !important;
+}
+.preview-doc h3  {
+  padding-left: 0.6em;
+  border-left: 4px solid var(--doc-accent);
+}
+.preview-doc ul,
+.preview-doc ol  {
+  padding-left: 1.8em;
+}
+.preview-doc th  {
+  background: var(--doc-code-bg) !important;
+}
+.textus-editor-shell .milkdown th  {
+  background: var(--doc-code-bg) !important;
+}
+
 .table-editable-cell  {
   border-color: var(--t-bd-3) !important;
 }
