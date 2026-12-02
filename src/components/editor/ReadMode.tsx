@@ -24,8 +24,6 @@ const BOOK_PAD_H = 20
 const SPINE = 24
 const MIN_FONT = 12
 const MAX_FONT = 24
-/** 超过这么多页对时，进度点改成进度条 */
-const DOT_LIMIT = 12
 
 interface MeasuredBlock {
   html: string
@@ -40,15 +38,12 @@ interface MeasuredBlock {
 export const ReadMode: React.FC = () => {
   const activeDocId = useEditorStore((s) => s.activeDocId)
   const docsMd = useEditorStore((s) => s.docsMd)
-  const docTitle = useEditorStore((s) => s.docTitle)
   const readFontSize = useEditorStore((s) => s.readFontSize)
   const setReadFontSize = useEditorStore((s) => s.setReadFontSize)
   const readLayout = useEditorStore((s) => s.readLayout)
   const appTheme = useSettingsStore((s) => s.theme)
   const contentTheme = useSettingsStore((s) => s.contentTheme || 'paper')
   const setReadLayout = useEditorStore((s) => s.setReadLayout)
-  const showOutline = useEditorStore((s) => s.showOutline)
-  const setShowOutline = useEditorStore((s) => s.setShowOutline)
   const setActiveTocId = useEditorStore((s) => s.setActiveTocId)
   const setAppMode = useEditorStore((s) => s.setAppMode)
 
@@ -312,10 +307,6 @@ export const ReadMode: React.FC = () => {
   return (
     <div className="read-mode-inline read-mode-book">
       <div className="read-mode-toolbar">
-        <span className="read-mode-label">
-          <span className="remix ri-book-open-line" style={{ marginRight: 6, fontSize: 15 }}></span>
-          <span>{docTitle || '文档'}</span>
-        </span>
         <div className="read-mode-controls">
           <button className="read-tool-btn" title="布局宽度"
             onClick={() => setReadLayout(LAYOUTS[(LAYOUTS.indexOf(readLayout) + 1) % LAYOUTS.length])}>
@@ -331,10 +322,17 @@ export const ReadMode: React.FC = () => {
             onClick={() => setReadFontSize(Math.min(MAX_FONT, readFontSize + 1))}>
             <span className="remix ri-add-line"></span>
           </button>
-          <button className={`read-tool-btn ${showOutline ? 'active' : ''}`} title="目录"
-            onClick={() => setShowOutline(!showOutline)}>
-            <span className="remix ri-menu-fill"></span>
-            <span>目录</span>
+        </div>
+        {/* 翻页控制居中：上一页 · 下一页（中间小圆点分隔），页码/进度移到工具栏后不再显示 */}
+        <div className="read-book-footer">
+          <button className="read-tool-btn" disabled={spread <= 0} onClick={() => go(-1)} aria-label="上一页">
+            <span className="remix ri-arrow-left-line"></span>
+            <span>上一页</span>
+          </button>
+          <span className="read-footer-sep" aria-hidden="true" />
+          <button className="read-tool-btn" disabled={spread >= maxSpread} onClick={() => go(1)} aria-label="下一页">
+            <span>下一页</span>
+            <span className="remix ri-arrow-right-line"></span>
           </button>
         </div>
         <button className="read-mode-exit-btn" onClick={() => setAppMode('edit')}>
@@ -357,30 +355,6 @@ export const ReadMode: React.FC = () => {
             {renderSpread(spread, animDir === 0
               ? ''
               : `read-spread--enter ${animDir === 1 ? 'r-from-right' : 'r-from-left'}`)}
-          </div>
-
-          <div className="read-book-footer">
-            <button className="read-tool-btn" disabled={spread <= 0} onClick={() => go(-1)} aria-label="上一页">
-              <span className="remix ri-arrow-left-line"></span>
-              <span>上一页</span>
-            </button>
-            <span className="read-page-indicator">第 {spread + 1} / {totalSpreads} 页</span>
-            {totalSpreads <= DOT_LIMIT ? (
-              <div className="read-progress-dots">
-                {Array.from({ length: totalSpreads }, (_, i) => (
-                  <span key={i} className={`read-progress-dot${i === spread ? ' active' : ''}`} />
-                ))}
-              </div>
-            ) : (
-              <div className="read-progress-bar">
-                <span className="read-progress-fill"
-                  style={{ width: `${totalSpreads > 1 ? (spread / (totalSpreads - 1)) * 100 : 100}%` }} />
-              </div>
-            )}
-            <button className="read-tool-btn" disabled={spread >= maxSpread} onClick={() => go(1)} aria-label="下一页">
-              <span>下一页</span>
-              <span className="remix ri-arrow-right-line"></span>
-            </button>
           </div>
         </div>
       </div>
