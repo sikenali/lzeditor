@@ -551,7 +551,7 @@ function App() {
   const topLayout = (
     <>
       <Toolbar />
-      <DocumentMetaBar />
+      {(appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
       <div className="app-main" style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
         {/* 文档库最左侧：大纲与文档库同时显示时，文档库在左、大纲在右。 */}
         {showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
@@ -589,7 +589,7 @@ function App() {
       {/* 中编辑区：排版模式不渲染（样式面板独占全宽，左侧源码隐藏） */}
       {shouldShowCenterColumn(appMode) && (
         <div className="app-center">
-          <DocumentMetaBar />
+          {(appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
           <div className="app-editor-area">
             {centerContent}
           </div>
