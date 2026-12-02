@@ -765,6 +765,8 @@
   display: flex; flex-direction: row;
   overflow: hidden;
   position: relative;
+  /* 优化 #74/#80：排版模式背景随内容主题 */
+  background: var(--doc-bg, var(--background));
 }
 
 /* 右列：阅读区（真机预览）＋ 底部 style-panel */

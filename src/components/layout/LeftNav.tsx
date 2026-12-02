@@ -35,6 +35,9 @@ export const LeftNav: React.FC = () => {
   const modeBtnRef = useRef<HTMLButtonElement>(null)
 
   const openAI = useCallback(() => {
+    // 优化 #76：未打开文档时 AI 侧边栏可点但无反应（与历史/导出一致）。
+    const st = useEditorStore.getState()
+    if (st.showWelcome || st.activeDocId == null) return
     const s = useAIStore.getState()
     if (s.panelVisible) s.hidePanel()
     else s.showPanel('write', '', { x: Math.max(8, window.innerWidth - 380), y: 120 })
@@ -42,8 +45,8 @@ export const LeftNav: React.FC = () => {
 
   const togglePanel = useCallback((key: 'library' | 'outline' | 'search') => {
     const st = useEditorStore.getState()
-    // 优化 #55：未打开文档时大纲按钮可以点击，但无反应（与历史/导出一致）。
-    if (key === 'outline' && (st.showWelcome || st.activeDocId == null)) return
+    // 优化 #55/#76：未打开文档时大纲/查找按钮可以点击，但无反应（与历史/导出一致）。
+    if (key !== 'library' && (st.showWelcome || st.activeDocId == null)) return
     const cur = key === 'library' ? st.showLibrary : key === 'outline' ? st.showOutline : st.showSearch
     if (key === 'library') st.setShowLibrary(!cur)
     else if (key === 'outline') st.setShowOutline(!cur)

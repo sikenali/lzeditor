@@ -3137,6 +3137,7 @@ span.notranslate[data-translate-ignore]  {
   background: var(--background-elevated); color: var(--text-secondary);
   font-size: 12px; cursor: pointer;
   font-family: var(--font-sans);
+  white-space: nowrap; flex-shrink: 0;
 }
 .read-tool-btn.active  {
   background: var(--accent-a10); border-color: var(--accent-primary); color: var(--accent-primary);
@@ -3354,6 +3355,17 @@ tr:nth-child(even) td  {
 }
 .lzeditor-editor-shell .milkdown th  {
   background: var(--doc-code-bg) !important;
+}
+
+/* 优化 #56（复调）：大纲跳转后目标块强调色背景闪现（编辑模式）。
+   .md-outline-flash 由 MilkdownEditorFacade.setSelection 挂到目标块节点，900ms 后移除。 */
+.lzeditor-editor-shell .milkdown .md-outline-flash  {
+  animation: md-outline-flash 900ms var(--ease-out);
+  border-radius: 6px;
+}
+@keyframes md-outline-flash  {
+  from  { background: var(--accent-a30, var(--color-primary-soft)); }
+  to    { background: transparent; }
 }
 
 .table-editable-cell  {

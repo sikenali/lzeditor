@@ -186,3 +186,69 @@
   background: var(--doc-code-bg);
   color: var(--doc-text);
 }
+
+/* ── 优化 #74/#80：应用级内容主题 ──
+   .app 根带 data-content-theme 后，把 --doc-bg（及 --bg-rgb）提升到全局，
+   供顶栏/左导航/模式视图（编辑/代码/排版/历史）随内容主题一起变。
+   暗色由 html[data-theme="dark"]（applyTheme 写入 <html>）判定，与
+   内容容器各自镜像 data-theme 的语义一致。值须与上方 .preview-doc 等块同步。 */
+.app[data-content-theme="paper"] {
+  --doc-bg: #faf6ee;
+  --doc-text: #2b2620;
+  --doc-muted: #706758;
+  --doc-border: #e4dcc8;
+  --doc-quote-border: #b5652f;
+  --doc-accent: #9a5628;
+  --doc-code-bg: #f1e9d8;
+  --bg-rgb: 250, 246, 238;
+}
+html[data-theme="dark"] .app[data-content-theme="paper"] {
+  --doc-bg: #1f1b16;
+  --doc-text: #e8ddc9;
+  --doc-muted: #9c8f77;
+  --doc-border: #3a3226;
+  --doc-quote-border: #d98b52;
+  --doc-accent: #d98b52;
+  --doc-code-bg: #2b241c;
+  --bg-rgb: 31, 27, 22;
+}
+.app[data-content-theme="slate"] {
+  --doc-bg: #f7f8fa;
+  --doc-text: #1c2128;
+  --doc-muted: #656d77;
+  --doc-border: #d8dee4;
+  --doc-quote-border: #3568d4;
+  --doc-accent: #3467d2;
+  --doc-code-bg: #eef1f5;
+  --bg-rgb: 247, 248, 250;
+}
+html[data-theme="dark"] .app[data-content-theme="slate"] {
+  --doc-bg: #0d1117;
+  --doc-text: #e6edf3;
+  --doc-muted: #8b949e;
+  --doc-border: #30363d;
+  --doc-quote-border: #6ea8fe;
+  --doc-accent: #6ea8fe;
+  --doc-code-bg: #161b22;
+  --bg-rgb: 13, 17, 23;
+}
+.app[data-content-theme="forest"] {
+  --doc-bg: #f5f7f2;
+  --doc-text: #22301f;
+  --doc-muted: #616d5a;
+  --doc-border: #dbe3d3;
+  --doc-quote-border: #4c7a4c;
+  --doc-accent: #487448;
+  --doc-code-bg: #e9efe3;
+  --bg-rgb: 245, 247, 242;
+}
+html[data-theme="dark"] .app[data-content-theme="forest"] {
+  --doc-bg: #141a12;
+  --doc-text: #dce8d6;
+  --doc-muted: #8ea184;
+  --doc-border: #2a3526;
+  --doc-quote-border: #79b579;
+  --doc-accent: #79b579;
+  --doc-code-bg: #1c2419;
+  --bg-rgb: 20, 26, 18;
+}

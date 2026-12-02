@@ -6,7 +6,9 @@
      文档正文仍由 .cm-content 依据 --document-width 居中限宽（1280px），不受本规则影响。 */
   width: 100%;
   overflow: hidden;
-  background: var(--bg-primary);
+  /* 优化 #74/#80：应用底色随内容主题（--doc-bg），编辑/代码/排版/历史模式视图
+     与顶栏/左导航与正文统一；无内容主题时回落 app 主题底色。 */
+  background: var(--doc-bg, var(--bg-primary));
   font-family: var(--font-sans);
 }
 

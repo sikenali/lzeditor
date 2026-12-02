@@ -101,13 +101,28 @@
   border-radius: 8px; border: none; background: transparent; position: relative;
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
+  /* 让 ::before 的 z-index:-1 停留在按钮内，不落到 .toolbar 玻璃底之下 */
+  isolation: isolate;
 }
-/* #67：顶栏/rail 按钮 hover 背景统一为强调色（--color-primary）+ 强调色文字 */
-.toolbar-btn:hover  { background: var(--color-primary); color: var(--color-on-primary); transform: translateY(-1px); }
-/* #67：按钮内图标/标签带显式 color（--toolbar-btn 继承会被覆盖），hover 时须在子元素再覆盖到
-   强调色文字，否则图标/文字仍是灰黑；:disabled 无 hover 反馈，故不置强调色。 */
-.toolbar-btn:hover:not(:disabled) .toolbar-icon,
-.toolbar-btn:hover:not(:disabled) .toolbar-label  {
+/* #67（复调）：hover 背景改为 ::before 圆角片，只盖图标+文字、不含底部小圆点，
+   图标+文字在片内居中，背景统一为强调色（--color-primary）。
+   激活/菜单展开仍保留原「整钮淡强调色 + 强调色图标」的选中态（含小圆点），不随 hover 变化。 */
+.toolbar-btn::before  {
+  content: '';
+  position: absolute;
+  inset: 2px 8px 10px 8px;  /* 底部让出 10px 给小圆点 */
+  border-radius: 7px;
+  background: transparent;
+  transition: background var(--t-fast);
+  z-index: -1;
+  pointer-events: none;
+}
+.toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open)::before  { background: var(--color-primary); }
+/* 悬停抬升微交互（原 #67 保留）：整钮连同圆角片一起上移 1px */
+.toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open)  { transform: translateY(-1px); }
+/* #67：hover 时图标/标签文字须落到强调色文字（--color-on-primary），否则仍灰黑 */
+.toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open) .toolbar-icon,
+.toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open) .toolbar-label  {
   color: var(--color-on-primary);
 }
 /* 无文档时只锁点击，不置灰：禁用态外观与可用态一致（与导出弹框/页脚/rail 统一） */
@@ -118,16 +133,14 @@
   background: transparent;
   transform: none;
 }
-.toolbar-btn.format-btn:hover  { background: var(--color-primary); color: var(--color-on-primary); transform: translateY(-1px); }
 .toolbar-btn:active  { transform: scale(0.97); transition: transform var(--t-fast) var(--ease); }
 .toolbar-btn.active  { background: var(--color-primary-soft); }
-.toolbar-btn.active:hover  { background: var(--color-primary-soft); }
 .toolbar-btn.menu-open  { background: var(--color-primary-soft); }
 .toolbar-icon  { font-size: 21px; color: rgba(58,58,58,1); line-height: 1; }
-.toolbar-btn.active .toolbar-icon  { color: var(--accent-primary); }
+.toolbar-btn.active .toolbar-icon,
 .toolbar-btn.menu-open .toolbar-icon  { color: var(--accent-primary); }
 .toolbar-label  { font-size: 12px; color: rgba(58,58,58,1); white-space: nowrap; letter-spacing: -0.01em; font-family: var(--font-sans); }
-.toolbar-btn.active .toolbar-label  { color: var(--accent-primary); }
+.toolbar-btn.active .toolbar-label,
 .toolbar-btn.menu-open .toolbar-label  { color: var(--accent-primary); }
 
 /* ── 仅图标模式（默认） ── */
@@ -137,6 +150,12 @@
   justify-content: center; align-items: center;
   padding: 0; gap: 0;
   flex-direction: row;
+}
+/* #67（复调）：仅图标模式 hover 片改为以图标为中心的方形，小圆点仍在底部之外 */
+.toolbar-icon-only .toolbar-btn::before  {
+  inset: 50% auto auto 50%;
+  width: 30px; height: 30px;
+  transform: translate(-50%, -50%);
 }
 .toolbar-icon-only .toolbar-label  { display: none; }
 /* showToolbarLabels 开启（.toolbar-hover-labels）时：hover 在图标下方显示标题（绝对定位，不挤布局） */
@@ -1465,7 +1484,8 @@
 /* ── Left-nav three-panel layout ── */
 .app-left-layout  {
   display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;
-  background: var(--background);
+  /* 优化 #74/#80：随内容主题 */
+  background: var(--doc-bg, var(--background));
 }
 .app-left-body  {
   display: flex; flex: 1; min-height: 0; overflow: hidden;
@@ -1629,7 +1649,10 @@
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-right: 0.7px solid var(--color-border-soft);
   overflow: visible;
-  z-index: 50;
+  /* 优化 #77：rail 的 hover 文字（UiTip）与子菜单是 rail 内部的绝对定位/低层级上下文，
+     会被同级 .app-right-panel / .app-outline-panel（z-index:50，DOM 靠后）盖住。
+     把 rail 提到面板之上（50）、仍在 search(300)/modal 之下，让溢出内容完整显示。 */
+  z-index: 120;
 }
 .rail-nav  {
   --rail-btn-size: 40px;
@@ -1717,13 +1740,29 @@
   cursor: pointer;
   font-family: var(--font-sans);
   transition: background var(--transition-fast), color var(--transition-fast);
+  /* 让 ::before 的 z-index:-1 停留在按钮内 */
+  isolation: isolate;
 }
-/* #67：rail 按钮 hover/active 背景统一为强调色（--color-primary）+ 强调色文字 */
-.rail-btn:hover,
-.rail-btn.active  {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+/* #67（复调）：hover/active 背景改为 ::before 圆角片，以图标为中心，不含右侧小圆点；
+   图标在片内居中，背景统一为强调色（--color-primary）。 */
+.rail-btn::before  {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  /* 片随按钮尺寸档缩放：比按钮小 10px（40→30 / 36→26 / 32→22），仍以图标为中心 */
+  width: calc(var(--rail-btn-size) - 10px);
+  height: calc(var(--rail-btn-size) - 10px);
+  transform: translate(-50%, -50%);
+  border-radius: var(--rail-btn-radius);
+  background: transparent;
+  transition: background var(--transition-fast);
+  z-index: -1;
+  pointer-events: none;
 }
+.rail-btn:hover:not(.active)::before,
+.rail-btn.active::before  { background: var(--color-primary); }
+.rail-btn:hover:not(.active) .rail-icon,
+.rail-btn.active .rail-icon  { color: var(--color-on-primary); }
 .rail-btn:disabled  {
   cursor: not-allowed;
 }
@@ -1753,11 +1792,13 @@
 }
 .rail-nav .rail-btn  { transition: background var(--transition-fast), color var(--transition-fast); }
 
-/* 子菜单指示点：图标正右方 2px。独立元素，不依赖标签文字存在 */
+/* 子菜单指示点：图标正右方。独立元素，不依赖标签文字存在。
+   #67（复调）：从 +2px 移到 +7px，让出 hover 圆角片（片=图标+5px 内衬），
+   小圆点落在片外，不被强调色背景盖住。 */
 .rail-menu-dot  {
   position: absolute;
   top: 50%;
-  left: calc(100% + 2px);
+  left: calc(100% + 7px);
   transform: translateY(-50%);
   width: 4px;
   height: 4px;

@@ -157,6 +157,23 @@ export function useFlyout() {
     return () => document.removeEventListener('mousedown', onDown)
   }, [])
 
+  // 优化 #65：点击含子菜单的选项后，鼠标离开「触发图标 + 子菜单」区域即关闭。
+  // 用两者包围盒（含 8px 容差）判定，避免触发钮与子菜单之间的空隙被误判为「已离开」。
+  useEffect(() => {
+    if (!key) return
+    const onMove = (e: MouseEvent) => {
+      const mx = e.clientX, my = e.clientY
+      const inRect = (r: DOMRect | null) =>
+        !!r && mx >= r.left - 8 && mx <= r.right + 8 && my >= r.top - 8 && my <= r.bottom + 8
+      const menu = menuRef.current
+      if (inRect(rect) || inRect(menu?.getBoundingClientRect() ?? null)) return
+      setKey(null)
+      setRect(null)
+    }
+    document.addEventListener('mousemove', onMove)
+    return () => document.removeEventListener('mousemove', onMove)
+  }, [key, rect])
+
   const open = useCallback((k: string, el: HTMLElement | null) => {
     if (!el) return
     if (key === k) { setKey(null); setRect(null); return }

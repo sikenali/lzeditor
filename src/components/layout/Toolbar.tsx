@@ -74,6 +74,9 @@ export const Toolbar: React.FC = () => {
   const modeBtnRef = useRef<HTMLButtonElement>(null)
 
   const openAI = useCallback(() => {
+    // 优化 #76：未打开文档时 AI 侧边栏可点但无反应（与历史/导出一致）。
+    const st = useEditorStore.getState()
+    if (st.showWelcome || st.activeDocId == null) return
     const s = useAIStore.getState()
     if (s.panelVisible) { s.hidePanel(); return }
     // 带上当前选区作为上下文，AI 面板据此判断润色/改写范围
@@ -128,7 +131,12 @@ export const Toolbar: React.FC = () => {
             <span className="toolbar-label">大纲</span>
           </button>
           {quickFormatButtons && (
-            <button className="toolbar-btn" aria-label="查找" onClick={() => setShowSearch(!showSearch)}>
+            <button className="toolbar-btn" aria-label="查找" onClick={() => {
+              // 优化 #76：未打开文档时查找替换可点但无反应（与历史/导出一致）。
+              const st = useEditorStore.getState()
+              if (st.showWelcome || st.activeDocId == null) return
+              setShowSearch(!showSearch)
+            }}>
               <span className="remix toolbar-icon ri-search-line"></span>
               <span className="toolbar-label">查找</span>
             </button>

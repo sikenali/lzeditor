@@ -11,6 +11,8 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  /* 优化 #74/#80：代码模式背景随内容主题 */
+  background: var(--doc-bg, var(--background));
   --document-gutter: 96px;
   --document-width: 1024px;
 }
@@ -72,4 +74,14 @@
 /* Markdown syntax tokens (lezer-highlight default style mapped to tokens). */
 .code-editor-shell .cm-line {
   color: var(--color-text-primary);
+}
+
+/* 优化 #56（复调）：大纲跳转后目标行强调色闪现。装饰类由 CM6 StateField 挂到
+   .cm-line 上，900ms 后由门面清除；动画同步淡出，移除时无缝。 */
+.code-editor-shell .cm-line.cm-outline-flash  {
+  animation: cm-outline-flash 900ms var(--ease-out);
+}
+@keyframes cm-outline-flash  {
+  from  { background: var(--accent-a30, var(--color-primary-soft)); }
+  to    { background: transparent; }
 }

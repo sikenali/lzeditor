@@ -243,11 +243,11 @@ export const HistoryPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                 <span className="history-version-date">{selected.date} {selected.time}</span>
               </span>
               <div className="history-version-actions">
-                <button className="history-action-btn" onClick={handleRollback} title="恢复到该版本并关闭面板">
+                <button className="history-action-btn" onClick={handleRollback}>
                   <span className="remix ri-arrow-go-back-line"></span>
                   <span>回滚</span>
                 </button>
-                <button className="history-action-btn" onClick={handleReplay} title={replaying ? '停止重播' : '从最近版本向更早版本依次播放'}>
+                <button className="history-action-btn" onClick={handleReplay}>
                   <span className={`remix ${replaying ? 'ri-stop-circle-line' : 'ri-restart-line'}`}></span>
                   <span>{replaying ? '停止' : '重播'}</span>
                 </button>
@@ -270,7 +270,6 @@ export const HistoryPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                   key={v.id}
                   className={`history-bar${isActive ? ' active' : ''}`}
                   onClick={() => handleBarClick(v.id)}
-                  title={v.source === 'git' ? `Git 提交 · ${v.desc}` : `本地编辑 · ${v.date} ${v.time}`}
                 >
                   <span className={`remix ${sourceIcon(v)} history-bar-source`}></span>
                   <div

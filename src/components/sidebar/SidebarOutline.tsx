@@ -88,11 +88,13 @@ export const SidebarOutline: React.FC = () => {
   }, [shownIndex])
 
   const handleJump = useCallback((item: MdOutlineItem, position: number) => {
-    // 内容模式：先经注册表（阅读模式的分页跳转需要它），注册表缺失或目标找不到时
+    // 内容模式：先经注册表（阅读/排版的分页/章节跳转需要它），注册表缺失或目标找不到时
     // 直接按标题 id/序号滚动内容区，避免排版/历史模式因为 jumper 没接上而点了没反应。
     if (isContentMode) {
       const index = items.indexOf(item)
-      if (appMode === 'read') {
+      // 优化 #81：排版模式也走 jumper（useScrollSpy.scrollTo），它在程序滚动期间
+      // 抑制 computeActive，避免滚动落点反推的 active 覆盖点击目标，导致再点大纲「无反应」。
+      if (appMode === 'read' || appMode === 'style') {
         const jumper = getOutlineJumper()
         if (jumper) {
           jumper(item.id, index)

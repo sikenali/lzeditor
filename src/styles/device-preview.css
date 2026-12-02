@@ -2,14 +2,20 @@
    宽度重排（不用 transform 缩放）；header 复用 tokens 体系；机身/屏幕用「真机」固定配色。 */
 
 /* ═══ 头部新结构（优化 #47）：一行三区 = 左公众号·中平台/尺寸·右显示/导出/关闭，标题已移除 ─── */
+/* 优化 #78/#79：背景/边框/圆角与阅读模式 read-mode-toolbar 同款卡片，高度再小一点点；
+   白字不换行、三区不挤压，左侧导航模式下也能完整右显。 */
 .device-preview-bar  {
   display: flex;
   align-items: center;
-  padding: 4px 12px;
-  min-height: 36px;
-  background: var(--color-bg-card);
-  border-bottom: 1px solid var(--color-border-soft);
+  padding: 3px 10px;
+  min-height: 32px;
+  background: var(--bg-code);
+  border: 0.7px solid var(--border-subtle);
+  border-radius: 12px;
+  margin: 8px 12px 2px;
   flex-shrink: 0;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 .device-preview-bar-controls  {
   display: flex;

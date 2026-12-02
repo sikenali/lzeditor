@@ -708,6 +708,15 @@ export function createMilkdownEditorFacade(
         // 都经这里设置选区；不 focus 的话选区确实移动了，但用户看不到，
         // 看起来就是「查找没有反应」。
         v.focus();
+        // 优化 #56（复调）：大纲跳转后目标块强调色背景闪现（编辑模式）。
+        const $head = v.state.selection.$head;
+        if ($head.depth > 0) {
+          const dom = v.nodeDOM($head.before(1)) as HTMLElement | null;
+          if (dom) {
+            dom.classList.add("md-outline-flash");
+            setTimeout(() => dom.classList.remove("md-outline-flash"), 900);
+          }
+        }
       });
     },
 

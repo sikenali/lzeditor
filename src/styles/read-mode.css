@@ -333,7 +333,8 @@
   flex: 1; min-height: 0; min-width: 0;
   display: flex; flex-direction: column;
   padding: 12px 20px 6px;
-  background: var(--bg-primary);
+  /* 优化 #74/#80：阅读模式背景随内容主题 */
+  background: var(--doc-bg, var(--bg-primary));
 }
 
 .read-book-scene  {
@@ -357,15 +358,18 @@
   box-sizing: border-box;
   padding: 28px;
   overflow-y: auto; overflow-x: hidden;
-  background: var(--background-elevated);
+  /* 优化 #74：页面底色随内容主题；#37 纸面加投影增厚度 */
+  background: var(--doc-bg, var(--background-elevated));
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.14), inset 0 0 0 0.7px var(--border-subtle);
   scrollbar-width: thin;
   scrollbar-color: var(--border-default) transparent;
   position: relative;
+  transform-style: preserve-3d;
 }
 .read-page--left  { border-radius: 4px 2px 2px 4px; }
 .read-page--right  { border-radius: 2px 4px 4px 2px; }
 
-/* 书脊：两页中间一道渐隐的缝 */
+/* 书脊：两页中间一道渐隐的缝（#37 加深槽 + 纸边高光，更像翻开的书） */
 .read-spine  { position: relative; }
 .read-spine::before  {
   content: '';
@@ -373,10 +377,11 @@
   width: 24px; transform: translateX(-12px);
   background: linear-gradient(90deg,
     transparent 0%,
-    var(--border-default) 45%,
-    var(--border-default) 55%,
+    rgba(0, 0, 0, 0.18) 30%,
+    rgba(0, 0, 0, 0.28) 50%,
+    rgba(0, 0, 0, 0.18) 70%,
     transparent 100%);
-  opacity: .5;
+  opacity: .55;
   pointer-events: none;
 }
 
@@ -392,10 +397,13 @@
   pointer-events: none;
 }
 
-/* 翻页动画（仿真翻书）：翻起页绕书脊转出 0→±90°，纸面不透光、沿书脊带纸边阴影；
-   进入页静置淡入（压在翻起页之下）；留守页/书脊 120ms 快速让位。
-   时长走 token；leaving 节点靠 animationend 摘除，JS 不需要同步一份计时。 */
+/* 翻页动画（仿真翻书，优化 #37）：翻起页绕书脊转出 0→±90°，纸面不透光、
+   沿书脊带动态纸边阴影（转至中段最浓），带轻微抬升；进入页从翻起页背后按方向
+   滑入揭幕；留守页/书脊 120ms 快速让位。时长走 token；leaving 节点靠
+   animationend 摘除，JS 不需要同步一份计时。 */
 .read-spread--enter  { animation: read-spread-reveal var(--t-slow) var(--ease-out) both; z-index: 1; }
+.read-spread--enter.r-from-right  { animation-name: read-spread-reveal-right; }
+.read-spread--enter.r-from-left  { animation-name: read-spread-reveal-left; }
 /* 翻起的页必须压在进入页上面，否则半透明的新页会盖住它，翻着看是双重像 */
 .read-spread--leaving  { pointer-events: none; z-index: 2; }
 
@@ -410,20 +418,21 @@
   transform-origin: right center;
   backface-visibility: hidden;
 }
-/* 纸边阴影：书脊侧一道渐隐的暗边，翻起时像纸页弯折的厚度 */
+/* 纸边阴影：书脊侧一道渐隐的暗边，翻起时像纸页弯折的厚度；随翻转中段最浓、首尾淡出 */
 .read-spread--leaving.r-dir-1 .read-page--right::after,
 .read-spread--leaving.r-dir-neg1 .read-page--left::after  {
   content: '';
-  position: absolute; top: 0; bottom: 0; width: 40px;
+  position: absolute; top: 0; bottom: 0; width: 48px;
   pointer-events: none; z-index: 1;
+  animation: read-fold-shadow var(--t-slow) var(--ease-in-out) both;
 }
 .read-spread--leaving.r-dir-1 .read-page--right::after  {
   left: 0;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent);
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.30), transparent);
 }
 .read-spread--leaving.r-dir-neg1 .read-page--left::after  {
   right: 0;
-  background: linear-gradient(to left, rgba(0, 0, 0, 0.12), transparent);
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.30), transparent);
 }
 /* 留守页和书脊先让位：跟翻页同时跑完会跟它抢注意力 */
 .read-spread--leaving.r-dir-1 .read-page--left,
@@ -434,15 +443,28 @@
   animation: read-fade-out 120ms var(--ease-out) both;
 }
 
-/* 进入页静置淡入：不滑动、只揭幕，压在翻起页之下 */
+/* 进入页静置淡入 + 按方向轻微滑入，压在翻起页之下 */
 @keyframes read-spread-reveal  {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+@keyframes read-spread-reveal-right  {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes read-spread-reveal-left  {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 /* 翻起页绕书脊转出到 ±90°；纸面保持不透明，动画结束被 onFlipEnd 摘除。
    名字沿用 read-turn- 前缀：onFlipEnd 按 animationName.startsWith('read-turn') 摘除 leaving。 */
 @keyframes read-turn-out-left  { to { transform: rotateY(-90deg); } }
 @keyframes read-turn-out-right  { to { transform: rotateY(90deg); } }
+@keyframes read-fold-shadow  {
+  0%   { opacity: 0.2; }
+  40%  { opacity: 1; }
+  100% { opacity: 0.5; }
+}
 @keyframes read-fade-out  { to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce)  {

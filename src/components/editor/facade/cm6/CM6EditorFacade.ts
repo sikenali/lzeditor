@@ -1,5 +1,5 @@
-import { EditorView } from "@codemirror/view";
-import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
+import { EditorView, Decoration, type DecorationSet } from "@codemirror/view";
+import { EditorSelection, EditorState, StateEffect, StateField, type Extension } from "@codemirror/state";
 import { redo, undo } from "@codemirror/commands";
 import type {
   EditorFacade,
@@ -33,6 +33,29 @@ export interface CM6FacadeHandle {
   destroy(): void;
 }
 
+/* 优化 #56（复调）：大纲跳转后目标行强调色背景闪现。用 StateField + 行 Decoration，
+   避免直接改 DOM 类名在 CM6 虚拟滚动下失效（行节点会被复用/回收）。 */
+const flashLineEffect = StateEffect.define<{ line: number } | null>();
+const flashLineField = StateField.define<DecorationSet>({
+  create() {
+    return Decoration.none;
+  },
+  update(deco, tr) {
+    deco = deco.map(tr.changes);
+    for (const e of tr.effects) {
+      if (!e.is(flashLineEffect)) continue;
+      if (e.value) {
+        const line = tr.state.doc.line(e.value.line);
+        deco = Decoration.set([Decoration.line({ class: "cm-outline-flash" }).range(line.from)]);
+      } else {
+        deco = Decoration.none;
+      }
+    }
+    return deco;
+  },
+  provide: (f) => EditorView.decorations.from(f),
+});
+
 export function createCM6EditorFacade(
   parent: HTMLElement,
   options: CM6FacadeOptions = {},
@@ -42,6 +65,16 @@ export function createCM6EditorFacade(
   let viewRoot: HTMLElement | null = parent;
   const changeListeners = new Set<(markdown: string) => void>();
   const selectionListeners = new Set<(selection: FacadeSelection | null) => void>();
+  let flashTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // 优化 #56（复调）：目标行强调色背景闪现约 900ms 后淡出清除。
+  function flashLine(line: number): void {
+    view.dispatch({ effects: flashLineEffect.of({ line }) });
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => {
+      view.dispatch({ effects: flashLineEffect.of(null) });
+    }, 900);
+  }
 
   const updateListener = EditorView.updateListener.of((update) => {
     if (update.docChanged) {
@@ -60,7 +93,7 @@ export function createCM6EditorFacade(
     parent,
     state: EditorState.create({
       doc: "",
-      extensions: [...(options.extensions ?? []), updateListener],
+      extensions: [...(options.extensions ?? []), updateListener, flashLineField],
     }),
   });
 
@@ -98,6 +131,8 @@ export function createCM6EditorFacade(
     // 查找/替换与大纲跳转都走这里：聚焦后选区才真正可见（并让键盘输入
     // 继续落在编辑器上）。预览点击跳源码走 goToLine，不夺焦点。
     smoothScrollTo(f);
+    // 优化 #56（复调）：跳转后目标行强调色闪现。
+    flashLine(view.state.doc.lineAt(f).number);
     view.focus();
   }
 
