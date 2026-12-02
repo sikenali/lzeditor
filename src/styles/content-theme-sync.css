@@ -1,8 +1,8 @@
 /* 内容主题同步：预览（.preview-doc）与阅读模式（.read-article-body）共用
    编辑区的 --doc-* 调色板，让三处内容显示一致。
-   vendored theme/content-themes.css 被强制 scoped 在 .textus-editor-shell 下
-   （tests/textus-css-scoped.test.mjs），不能直接覆盖这两个容器，故在此复制
-   调色板值。源：src/additional/milkdown/textus/theme/content-themes.css，
+   vendored theme/content-themes.css 被强制 scoped 在 .lzeditor-editor-shell 下
+   （tests/lzeditor-css-scoped.test.mjs），不能直接覆盖这两个容器，故在此复制
+   调色板值。源：src/additional/milkdown/lzeditor/theme/content-themes.css，
    两处改动须同步。 */
 
 /* ── paper ── */

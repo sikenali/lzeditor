@@ -7,7 +7,7 @@
    ============================================================ */
 
 /* 轨道宿主：滚动容器必须能容纳绝对定位的轨道 */
-.textus-editor-shell,
+.lzeditor-editor-shell,
 .code-editor-shell,
 .sidebar-preview  {
   position: relative;
@@ -176,7 +176,7 @@
 
 /* 编辑区（WYSIWYG / 源码模式）轨道采用与预览一致的窄轨样式（#45）；
    但编辑区顶部无标题栏，把 top 归位回默认 10px，不悬空留缝。 */
-.textus-editor-shell .scroll-rail--preview,
+.lzeditor-editor-shell .scroll-rail--preview,
 .code-editor-shell .scroll-rail--preview  {
   top: 10px;
 }

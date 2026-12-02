@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Editor } from '@milkdown/kit/core'
 import { listenerCtx } from '@milkdown/kit/plugin/listener'
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react'
-import { configureEditorRoot, withEditorCore } from '../../additional/milkdown/textus/editor/editor-extensions'
-import { useSettings } from '../../additional/milkdown/textus/shim/settings-context'
-import { useLatest } from '../../additional/milkdown/textus/utils/hooks/useLatest'
-import { useEditorRunner } from '../../additional/milkdown/textus/editor/useEditorRunner'
+import { configureEditorRoot, withEditorCore } from '../../additional/milkdown/lzeditor/editor/editor-extensions'
+import { useSettings } from '../../additional/milkdown/lzeditor/shim/settings-context'
+import { useLatest } from '../../additional/milkdown/lzeditor/utils/hooks/useLatest'
+import { useEditorRunner } from '../../additional/milkdown/lzeditor/editor/useEditorRunner'
 import { createMilkdownEditorFacade } from './facade/milkdown/MilkdownEditorFacade'
 import { getEditorFacade, registerEditorFacade } from './facade/registry'
 import type { EditorFacade } from './facade/EditorFacade'
@@ -18,18 +18,18 @@ import { lineColFromSource, lineContentOffset } from '../../utils/textStats'
 import { fontStackFor } from '../../hooks/useTypographyOverrides'
 import '../../additional/milkdown/milkdown.css'
 import '@milkdown/kit/prose/view/style/prosemirror.css'
-import '../../additional/milkdown/textus/theme/content-base.css'
-import '../../additional/milkdown/textus/theme/content-themes.css'
-import '../../additional/milkdown/textus/editor/milkdown-theme.css'
-import '../../additional/milkdown/textus/editor/completion/completion-panel.css'
-import '../../additional/milkdown/textus/editor/diagram-zoom.css'
-import '../../additional/milkdown/textus/editor/hover/hover-card.css'
+import '../../additional/milkdown/lzeditor/theme/content-base.css'
+import '../../additional/milkdown/lzeditor/theme/content-themes.css'
+import '../../additional/milkdown/lzeditor/editor/milkdown-theme.css'
+import '../../additional/milkdown/lzeditor/editor/completion/completion-panel.css'
+import '../../additional/milkdown/lzeditor/editor/diagram-zoom.css'
+import '../../additional/milkdown/lzeditor/editor/hover/hover-card.css'
 
 /* ═══════════════════════════════════════════════════════════
    Milkdown 可编辑编辑器（WYSIWYG，默认模式）。
-   vendored Textus 装配（withEditorCore）+ 受控 markdown 初值 +
+   vendored lzeditor 装配（withEditorCore）+ 受控 markdown 初值 +
    markdownUpdated 回调把保真 markdown 带出。docPath 恒 null（无磁盘），
-   走 noDiskImages 分支（同 TextusPreview）。CSS 由 .textus-editor-shell 作用域。
+   走 noDiskImages 分支（同 lzeditorPreview）。CSS 由 .lzeditor-editor-shell 作用域。
    挂载时注册自己的 EditorFacade（模式感知），卸载时清除——与 CodeEditor 同构。
    ═══════════════════════════════════════════════════════════ */
 
@@ -54,7 +54,7 @@ function EditableEditor({ md, onChange, onReady, shellRef }: MilkdownEditorProps
   const autoSpaceCJK = useSettingsStore((s) => s.autoSpaceCJK)
   const fullwidthSymbols = useSettingsStore((s) => s.fullwidthSymbols)
   const allowMarkdownSymbols = useSettingsStore((s) => s.allowMarkdownSymbols)
-  // 把设置中心里的自动配对/自动补全/代码行号接到 Textus 的 settings 上：
+  // 把设置中心里的自动配对/自动补全/代码行号接到 lzeditor 的 settings 上：
   // 这些插件通过 `() => settings.current.*` 实时读取，所以切换开关即时生效。
   const settingsRef = useLatest({
     ...settings,
@@ -235,7 +235,7 @@ export const MilkdownEditor: React.FC<MilkdownEditorProps> = (props) => {
   }, [contentWidth])
   // G13 纸面必须跟随 app 亮/暗，不能跟 OS prefers-color-scheme。vendored
   // content-themes.css 的 [data-content-theme=…] 只按 shell 上的 data-theme
-  // 或 OS 媒体查询选 token，所以壳必须镜像 app data-theme（同 TextusPreview）。
+  // 或 OS 媒体查询选 token，所以壳必须镜像 app data-theme（同 lzeditorPreview）。
   // 注意：这里只镜像 data-theme，不再内联钉死 --doc-bg。曾把 --doc-bg 钉在壳
   // inline 上（命中旧 plan 的字面 #1C1C1F），内联优先级压过了 content-themes.css
   // 的 [data-content-theme=…] 块，导致内容主题切换时背景不随主题变。内容主题
@@ -268,7 +268,7 @@ export const MilkdownEditor: React.FC<MilkdownEditorProps> = (props) => {
     [],
   )
   return (
-    <div className="textus-editor-shell" data-content-theme={contentTheme} ref={shellRef}>
+    <div className="lzeditor-editor-shell" data-content-theme={contentTheme} ref={shellRef}>
       <MilkdownProvider>
         <EditableEditor {...props} shellRef={shellRef} />
       </MilkdownProvider>

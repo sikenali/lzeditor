@@ -426,13 +426,13 @@ select:focus-visible {
 }
 
 /* ── 查找/替换命中高亮（优化 #22）：所有命中底色 + 当前命中实心强调色 ── */
-.textus-editor-shell .find-match  {
+.lzeditor-editor-shell .find-match  {
   background: color-mix(in srgb, var(--accent-primary) 26%, transparent);
   border-radius: 2px;
   box-shadow: inset 0 -1px 0 var(--accent-primary);
   color: inherit;
 }
-.textus-editor-shell .find-match-active  {
+.lzeditor-editor-shell .find-match-active  {
   background: var(--accent-primary);
   color: var(--accent-foreground);
   box-shadow: none;
@@ -3352,7 +3352,7 @@ tr:nth-child(even) td  {
 .preview-doc th  {
   background: var(--doc-code-bg) !important;
 }
-.textus-editor-shell .milkdown th  {
+.lzeditor-editor-shell .milkdown th  {
   background: var(--doc-code-bg) !important;
 }
 

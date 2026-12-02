@@ -27,11 +27,11 @@ import type {
   SearchQueryOptions,
   TableContext,
 } from "../EditorFacade";
-import type { EditorRunner } from "../../../../additional/milkdown/textus/editor/useEditorRunner";
-import { parseMarkdownSource } from "../../../../additional/milkdown/textus/editor/markdown/parse-markdown-source";
-import { toggleFormat, toggleCodeSpan, STRIKETHROUGH } from "../../../../additional/milkdown/textus/editor/keys/format-shortcut-plugin";
-import { LINK } from "../../../../additional/milkdown/textus/editor/markdown/link-source";
-import { findReplaceKey } from "../../../../additional/milkdown/textus/editor/find/find-replace-plugin";
+import type { EditorRunner } from "../../../../additional/milkdown/lzeditor/editor/useEditorRunner";
+import { parseMarkdownSource } from "../../../../additional/milkdown/lzeditor/editor/markdown/parse-markdown-source";
+import { toggleFormat, toggleCodeSpan, STRIKETHROUGH } from "../../../../additional/milkdown/lzeditor/editor/keys/format-shortcut-plugin";
+import { LINK } from "../../../../additional/milkdown/lzeditor/editor/markdown/link-source";
+import { findReplaceKey } from "../../../../additional/milkdown/lzeditor/editor/find/find-replace-plugin";
 import { createSearchSession } from "../cm6/cm6-search";
 import { applySourceCommand } from "../source-commands";
 
@@ -185,7 +185,7 @@ function convertBlock(
 }
 
 /** Wraps the current block in a list of `kind`, converting a heading first
- *  (a list item must start with a paragraph), matching textus' toggleList. */
+ *  (a list item must start with a paragraph), matching lzeditor' toggleList. */
 function wrapInListOf(
   view: EditorView,
   kind: "bullet_list" | "ordered_list",
@@ -339,17 +339,17 @@ function insertNode(view: EditorView, node: ProseNode): boolean {
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
- * Inline formatting: the vendored textus schema has NO strong/emphasis/
+ * Inline formatting: the vendored lzeditor schema has NO strong/emphasis/
  * inline_code/link/strike_through MARKS — commonmarkWithoutMarks excludes
  * them, and bold/italic/strike/code are `md_span`/`md_code_span` NODES and a
  * link is a `link` NODE (all Typora-style, holding their Markdown source as
  * text). The minimal commonmark assembly used by node tests DOES have the
- * marks. So every selection.* handler is schema-aware: use the textus toggle
+ * marks. So every selection.* handler is schema-aware: use the lzeditor toggle
  * helpers when `md_span` exists, fall back to `toggleMark` when the mark does.
- * (The browser smoke test is what exercises the textus path.)
+ * (The browser smoke test is what exercises the lzeditor path.)
  * ──────────────────────────────────────────────────────────────────────────── */
 
-/** Bold: textus md_span (rung 2) via the same multi-block-aware toggle the
+/** Bold: lzeditor md_span (rung 2) via the same multi-block-aware toggle the
  *  shortcuts use; falls back to the strong mark (commonmark). */
 function toggleBold(view: EditorView): boolean {
   const { schema } = view.state;
@@ -358,7 +358,7 @@ function toggleBold(view: EditorView): boolean {
   return mark ? toggleMark(mark)(view.state, view.dispatch) : false;
 }
 
-/** Italic: textus md_span (rung 1) via toggleFormat; emphasis mark fallback. */
+/** Italic: lzeditor md_span (rung 1) via toggleFormat; emphasis mark fallback. */
 function toggleItalic(view: EditorView): boolean {
   const { schema } = view.state;
   if (schema.nodes.md_span) return toggleFormat(view, { delim: "*", rung: 1 });
@@ -366,7 +366,7 @@ function toggleItalic(view: EditorView): boolean {
   return mark ? toggleMark(mark)(view.state, view.dispatch) : false;
 }
 
-/** Strikethrough: md_span `~~` (textus) or the strike_through mark (commonmark). */
+/** Strikethrough: md_span `~~` (lzeditor) or the strike_through mark (commonmark). */
 function toggleStrike(view: EditorView): boolean {
   const { schema } = view.state;
   if (schema.nodes.md_span) return toggleFormat(view, STRIKETHROUGH);
@@ -374,7 +374,7 @@ function toggleStrike(view: EditorView): boolean {
   return mark ? toggleMark(mark)(view.state, view.dispatch) : false;
 }
 
-/** Inline code: md_code_span (textus) or the inline_code mark (commonmark). */
+/** Inline code: md_code_span (lzeditor) or the inline_code mark (commonmark). */
 function toggleInlineCode(view: EditorView): boolean {
   const { schema } = view.state;
   if (schema.nodes.md_code_span) return toggleCodeSpan(view);
@@ -382,7 +382,7 @@ function toggleInlineCode(view: EditorView): boolean {
   return mark ? toggleMark(mark)(view.state, view.dispatch) : false;
 }
 
-/** Removes a textus link node (holding `[text](url)`) by replacing it with its
+/** Removes a lzeditor link node (holding `[text](url)`) by replacing it with its
  *  label text; false when the caret isn't in one. */
 function unwrapLinkNodes(view: EditorView): boolean {
   const { state } = view;
@@ -409,7 +409,7 @@ function unwrapLinkNodes(view: EditorView): boolean {
   return true;
 }
 
-/** Link: textus `link` node (wraps selection in `[text](url)` source) or the
+/** Link: lzeditor `link` node (wraps selection in `[text](url)` source) or the
  *  link mark (commonmark). `url` empty → remove the link. */
 function toggleLink(view: EditorView, url: string): boolean {
   const { schema } = view.state;
@@ -437,7 +437,7 @@ function toggleLink(view: EditorView, url: string): boolean {
   return toggleMark(mark, { href: url } as never)(view.state, view.dispatch);
 }
 
-/** Clears formatting: unwraps textus inline wrapper nodes, removes commonmark
+/** Clears formatting: unwraps lzeditor inline wrapper nodes, removes commonmark
  *  marks, then resets the block itself (heading/list/quote/code → paragraph).
  *  "清除格式" on an ordered list must produce body text, not just strip bold. */
 function clearFormatting(view: EditorView): boolean {
@@ -790,7 +790,7 @@ export function createMilkdownEditorFacade(
         if (name === "document.redo" || name === "redo") return facade.redo();
 
         // ── selection.* : toggle inline formatting (schema-aware: md_span nodes
-        //    in the textus schema, marks in the minimal commonmark assembly) ──
+        //    in the lzeditor schema, marks in the minimal commonmark assembly) ──
         if (name.startsWith("selection.")) {
           switch (name) {
             case "selection.bold":
@@ -848,7 +848,7 @@ export function createMilkdownEditorFacade(
                 language: String(args?.language ?? args?.lang ?? ""),
               });
             case "insert.divider": {
-              // textus 的 commonmark schema 里分割线节点叫 `hr`（不是
+              // lzeditor 的 commonmark schema 里分割线节点叫 `hr`（不是
               // horizontal_rule）；名字写错时命令静默返回 false，看起来就是
               // 点「插入分割线」没反应。
               const hr = schema.nodes.hr ?? schema.nodes.horizontal_rule;

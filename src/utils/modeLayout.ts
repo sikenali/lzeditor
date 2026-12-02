@@ -3,7 +3,7 @@
  *
  * 背景：两个渲染 bug 的根因都是「模式状态派生」不严谨——
  *   1) WYSIWYG 与预览冲突：WYSIWYG 本身就是整篇渲染视图，右侧预览面板再显示同一篇
- *      文档就是双份渲染（截图可见中心 Textus + 右侧 SidebarPreview 各渲染一遍）。
+ *      文档就是双份渲染（截图可见中心 lzeditor + 右侧 SidebarPreview 各渲染一遍）。
  *   2) 样式界面不显示：showRightPanel 只在 LeftNav 进入样式/历史时置 true，其它入口
  *      （模式菜单/工具栏/页脚）只改 appMode 不动它，退出样式后残留 true，渲染一个
  *      0 子元素的空面板（样式内容没了、编辑器被压窄）。

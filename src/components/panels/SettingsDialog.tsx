@@ -160,7 +160,7 @@ const LAYOUT_OPTIONS = [
 ] as const
 
 /** 内容主题：编辑区/预览/阅读模式共用的文档调色板，颜色取自
- *  additional/milkdown/textus/theme/content-themes.css 的 --doc-bg。 */
+ *  additional/milkdown/lzeditor/theme/content-themes.css 的 --doc-bg。 */
 const CONTENT_THEME_OPTIONS = [
   { id: 'paper', name: '纸张 · 暖米色', bg: '#faf6ee' },
   { id: 'slate', name: '石板 · 冷灰蓝', bg: '#f7f8fa' },
