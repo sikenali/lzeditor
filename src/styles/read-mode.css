@@ -73,7 +73,14 @@
   margin: 28px 0 12px 0;
   font-family: var(--font-sans);
 }
-.read-article-body p  { margin: 0 0 18px; color: var(--text-secondary); }
+.read-article-body p  {
+  margin: 0 0 var(--pt-pg, 18px);
+  color: var(--text-secondary);
+  font-size: var(--read-font-size, inherit);
+  line-height: var(--read-line-height, 27.33px);
+  text-indent: var(--pt-fli, 0);
+  letter-spacing: var(--pt-ls, 0);
+}
 /* 「首行缩进」「两端对齐」由 applyTypographyOverrides 写入 :root，此前没有任何规则消费 */
 .read-article-body p,
 .preview-doc p  {

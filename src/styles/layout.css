@@ -1841,3 +1841,8 @@
 .sidebar-library .library-empty-icon  {
   color: var(--t-fg-1); opacity: var(--t-op-1);
 }
+
+/* 页脚居中图标 hover 提示不被上方内容遮挡（排版模式下尤其需要） */
+.app-footer  { z-index: 999; }
+.app-footer-center  { overflow: visible; }
+.app-footer-btn[data-title]:hover::after  { z-index: 1000; }

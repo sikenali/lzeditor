@@ -1,6 +1,8 @@
 // Minimal themes module — article content styling now lives in typography-themes.ts.
 // This file is kept for backward-compat utility functions.
 
+import type { FineTuningOverrides } from './acks-overrides'
+
 export interface TypographyOverrides {
   fontSize?: number
   lineHeight?: string
@@ -10,7 +12,7 @@ export interface TypographyOverrides {
 }
 
 /** Apply typography overrides to :root CSS variables for read-mode / preview areas. */
-export function applyTypographyOverrides(opts: TypographyOverrides): void {
+export function applyTypographyOverrides(opts: TypographyOverrides & Partial<FineTuningOverrides>): void {
   const root = document.documentElement
   if (opts.fontSize) root.style.setProperty('--read-font-size', `${opts.fontSize}px`)
   else root.style.removeProperty('--read-font-size')
@@ -22,6 +24,13 @@ export function applyTypographyOverrides(opts: TypographyOverrides): void {
   else root.style.removeProperty('--read-text-indent')
   if (opts.textJustify) root.style.setProperty('--read-text-align', 'justify')
   else root.style.removeProperty('--read-text-align')
+  // 排版微调：实时写 --pt-* 变量到 :root，供设备预览框 / 阅读模式 / 导出共用
+  if (opts.paragraphGap !== undefined) root.style.setProperty('--pt-pg', opts.paragraphGap != null ? `${opts.paragraphGap}em` : '')
+  else root.style.removeProperty('--pt-pg')
+  if (opts.letterSpacing !== undefined) root.style.setProperty('--pt-ls', opts.letterSpacing != null ? `${opts.letterSpacing}px` : '')
+  else root.style.removeProperty('--pt-ls')
+  if (opts.firstLineIndent !== undefined) root.style.setProperty('--pt-fli', opts.firstLineIndent ? '2em' : '')
+  else root.style.removeProperty('--pt-fli')
 }
 
 /**

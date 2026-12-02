@@ -12,18 +12,14 @@ import {
   BG_MODE_OPTIONS,
   randomOverrides,
 } from '../../styles/acks-overrides'
-import { ACKS_THEME_IDS, getAcksTheme } from '../../styles/acks-themes'
-import { acksThemeCardMeta } from '../../styles/acks-mapping'
 import '../../styles/wechat-theme.css'
 
-type TabKey = 'preset' | 'free' | 'favorite' | 'fine'
+type TabKey = 'free' | 'fine'
 type SectionKey = 'color' | 'text' | 'element'
 
 const TABS: Array<{ key: TabKey; label: string }> = [
-  { key: 'preset', label: '预设主题' },
   { key: 'free', label: '自由组合' },
-  { key: 'favorite', label: '我的收藏' },
-  { key: 'fine', label: '排版微调' },
+  { key: 'fine', label: '排版调整' },
 ]
 
 /** 单个可点选项块（chips/swatches 的公共外观） */
@@ -77,16 +73,15 @@ const AccordionSection: React.FC<{
   </div>
 )
 
-export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> = ({ onPickStyle }) => {
+export const WechatThemePanel: React.FC = () => {
   const wechatThemeOpen = useStyleModeStore((s) => s.wechatThemeOpen)
   const themeOverrides = useStyleModeStore((s) => s.themeOverrides)
   const setThemeOverrides = useStyleModeStore((s) => s.setThemeOverrides)
   const resetOverrides = useStyleModeStore((s) => s.resetOverrides)
   const setWechatThemeOpen = useStyleModeStore((s) => s.setWechatThemeOpen)
 
-  const [tab, setTab] = useState<TabKey>('preset')
+  const [tab, setTab] = useState<TabKey>('free')
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({ color: true, text: true, element: true })
-  const [favoriteToast, setFavoriteToast] = useState(false)
 
   if (!wechatThemeOpen) return null
 
@@ -106,10 +101,6 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
 
   const handleRandom = () => setThemeOverrides(randomOverrides())
   const handleDefault = () => resetOverrides()
-  const handleFavorite = () => {
-    setFavoriteToast(true)
-    window.setTimeout(() => setFavoriteToast(false), 1600)
-  }
   const handleDone = () => setWechatThemeOpen(false)
 
   return (
@@ -118,8 +109,7 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
       <div className="wechat-theme-header">
         <div className="wechat-theme-title">
           <span className="remix ri-palette-line" />
-          <span>主题</span>
-          <span className="wechat-theme-badge">自定义组合</span>
+          <span>自定义主题</span>
         </div>
         <button type="button" className="wechat-theme-close" title="关闭" onClick={() => setWechatThemeOpen(false)}>
           <span className="remix ri-close-line" />
@@ -142,43 +132,6 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
 
       {/* 内容区 */}
       <div className="wechat-theme-content">
-        {tab === 'preset' && (
-          <div className="wechat-theme-grid">
-            {ACKS_THEME_IDS.map((id) => {
-              const meta = acksThemeCardMeta(getAcksTheme(id)!)
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className="wechat-theme-card"
-                  title={meta.name}
-                  onClick={() => {
-                    onPickStyle?.(id)
-                    resetOverrides()
-                  }}
-                >
-                  <div
-                    className="wechat-theme-card-thumb"
-                    style={{ borderColor: 'rgba(204,204,204,1)', background: meta.bg }}
-                  >
-                    <div
-                      className="wechat-theme-card-preview"
-                      style={{ fontSize: 5, lineHeight: 1.4, color: meta.text, padding: '2px 3px' }}
-                    >
-                      <div style={{ fontSize: 6, fontWeight: 600, color: meta.color, marginBottom: 1 }}>{meta.name}</div>
-                      <div style={{ fontSize: 4.5, color: 'rgba(128,128,128,0.7)', borderBottom: `1px solid ${meta.color}33`, paddingBottom: 1, marginBottom: 1 }}>
-                        二级标题装饰
-                      </div>
-                      <div style={{ fontSize: 4.5, color: 'rgba(80,80,80,0.8)' }}>正文文字样例</div>
-                    </div>
-                  </div>
-                  <div className="wechat-theme-card-name">{meta.name}</div>
-                </button>
-              )
-            })}
-          </div>
-        )}
-
         {tab === 'free' && (
           <div className="wechat-theme-accordion">
             {/* ── 配色 ── */}
@@ -280,37 +233,74 @@ export const WechatThemePanel: React.FC<{ onPickStyle?: (id: string) => void }> 
           </div>
         )}
 
-        {tab === 'favorite' && (
-          <div className="wechat-theme-empty">
-            <span className="remix ri-star-line" />
-            <p>还没有收藏的主题<br />收藏功能暂未开放</p>
-          </div>
-        )}
-
-        {tab === 'fine' && (
-          <div className="wechat-theme-empty">
-            <span className="remix ri-ruler-line" />
-            <p>排版微调功能开发中</p>
-          </div>
-        )}
+        {tab === 'fine' && <FineTuningControls />}
       </div>
 
       {/* 底部操作条 */}
       <div className="wechat-theme-footer">
-        {favoriteToast && <span className="wechat-theme-toast">收藏功能开发中</span>}
         <button type="button" className="wechat-theme-action" onClick={handleRandom}>
           <span className="remix ri-shuffle-line" />随机
         </button>
         <button type="button" className="wechat-theme-action" onClick={handleDefault}>
           <span className="remix ri-restart-line" />默认
         </button>
-        <button type="button" className="wechat-theme-action" onClick={handleFavorite}>
-          <span className="remix ri-star-line" />收藏
-        </button>
         <button type="button" className="wechat-theme-action wechat-theme-action--primary" onClick={handleDone}>
-          完成
+          应用
         </button>
       </div>
     </aside>
   )
 }
+
+/* ── 排版微调控件（嵌入「排版微调」tab） ── */
+const FineTuningControls: React.FC = () => {
+  const ft = useStyleModeStore((s) => s.fineTuning)
+  const setFt = useStyleModeStore((s) => s.setFineTuning)
+  const resetFt = useStyleModeStore((s) => s.resetFineTuning)
+
+  return (
+    <div className="fine-tuning-section">
+      <div className="fine-tuning-group">
+        <span className="fine-tuning-group-title">正文</span>
+        <SliderRow label="正文字号" value={ft.bodyFontSize} min={12} max={28} step={1} unit="px"
+          onChange={(v) => setFt({ bodyFontSize: v })} />
+        <SliderRow label="行距" value={ft.lineHeightOverride} min={1.0} max={2.5} step={0.05} unit="" format={(v) => v.toFixed(2)}
+          onChange={(v) => setFt({ lineHeightOverride: v })} />
+        <SliderRow label="段落间距" value={ft.paragraphGap} min={0} max={3} step={0.1} unit="em"
+          onChange={(v) => setFt({ paragraphGap: v })} />
+        <SliderRow label="字间距" value={ft.letterSpacing} min={0} max={6} step={0.5} unit="px"
+          onChange={(v) => setFt({ letterSpacing: v })} />
+      </div>
+      <div className="fine-tuning-group">
+        <span className="fine-tuning-group-title">公众号兼容</span>
+        <ToggleRow label="首行缩进两字" checked={ft.firstLineIndent} onChange={(v) => setFt({ firstLineIndent: v })} />
+        <ToggleRow label="微信兼容模式（标题用 section）" checked={ft.wechatSectionHeading} onChange={(v) => setFt({ wechatSectionHeading: v })} />
+        <ToggleRow label="链接自动转为文末参考资料" checked={ft.linksToReferences} onChange={(v) => setFt({ linksToReferences: v })} />
+      </div>
+      <button type="button" className="fine-tuning-reset-btn" onClick={resetFt}>重置默认</button>
+    </div>
+  )
+}
+
+const SliderRow: React.FC<{
+  label: string; value: number; min: number; max: number; step: number; unit: string;
+  format?: (v: number) => string; onChange: (v: number) => void
+}> = ({ label, value, min, max, step, unit, format, onChange }) => (
+  <div className="ft-slider-row">
+    <span className="ft-slider-label">{label}</span>
+    <input type="range" min={min} max={max} step={step} value={value}
+      onChange={(e) => onChange(parseFloat(e.target.value))} />
+    <span className="ft-slider-value">{format ? format(value) : `${value}${unit}`}</span>
+  </div>
+)
+
+const ToggleRow: React.FC<{ label: string; checked: boolean; onChange: (v: boolean) => void }> = ({ label, checked, onChange }) => (
+  <div className="ft-toggle-row">
+    <button type="button" className={`wechat-theme-chip ft-toggle-btn${checked ? ' active' : ''}`}
+      onClick={() => onChange(!checked)}>
+      <span className="remix ri-checkbox-blank-circle-line"></span>
+      {label}
+    </button>
+  </div>
+)
+

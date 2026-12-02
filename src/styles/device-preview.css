@@ -223,7 +223,11 @@
 .device-frame-scroll .md-doc h4,
 .device-frame-scroll .md-doc h5,
 .device-frame-scroll .md-doc h6  { font-size: min(var(--h4), 11.5px) !important; margin: 8px 0 4px !important; }
-.device-frame-scroll .md-doc p  { margin: 0 0 8px !important; }
+.device-frame-scroll .md-doc p  {
+  margin: 0 0 max(var(--pt-pg, 8px), 4px) !important;
+  letter-spacing: var(--pt-ls, 0) !important;
+  text-indent: var(--pt-fli, 0) !important;
+}
 .device-frame-scroll .md-doc li  { margin-bottom: 3px !important; }
 .device-frame-scroll .md-doc blockquote  { margin: 8px 0 !important; }
 .device-frame-scroll .md-doc pre  { margin: 8px 0 !important; }
@@ -282,3 +286,10 @@
 .device-frame--plain .device-frame-articlehead,
 .device-frame--plain .device-frame-home  { display: none; }
 .device-frame--plain .style-read-scroll.device-frame-scroll  { background: transparent; padding: 24px 32px 60px; }
+
+/* ═══ 头部新结构：标题下方放「公众号/自定义主题」；原工具栏按钮居中；平台/尺寸右侧 ═══ */
+.device-preview-bar  { display: flex; flex-direction: column; gap: 8px; }
+.device-preview-bar-head  { display: flex; flex-direction: column; gap: 6px; }
+.device-preview-bar-head-actions  { display: flex; gap: 8px; flex-wrap: wrap; }
+.device-preview-bar-center  { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.device-preview-bar-controls  { display: flex; align-items: center; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }

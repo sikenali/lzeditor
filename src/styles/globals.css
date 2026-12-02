@@ -3440,3 +3440,8 @@ tr:nth-child(even) td  {
 .style-read-acks .md-doc {
   max-width: 100%;
 }
+
+/* markdown 中 <p align="center"> 居中对齐 + 徽章图片并排（覆盖正文 p 两端对齐 / 图片块级） */
+p[align="center"]  { text-align: center !important; }
+p[align="center"] img,
+p[align="center"] .md-img  { display: inline-block !important; margin: 0 4px !important; vertical-align: middle; }

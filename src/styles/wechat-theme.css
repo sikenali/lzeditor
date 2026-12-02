@@ -375,3 +375,93 @@
   background: var(--accent-hover);
   color: var(--color-on-primary);
 }
+
+/* ── 排版微调 ── */
+.fine-tuning-section  {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 8px;
+}
+.fine-tuning-group  {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fine-tuning-group-title  {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+.ft-slider-row  {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ft-slider-label  {
+  font-size: 13px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  min-width: 72px;
+  font-weight: 500;
+}
+.ft-slider-row input[type='range']  {
+  flex: 1;
+  height: 4px;
+  accent-color: #22c55e;
+  cursor: pointer;
+  border-radius: 2px;
+}
+/* 刻度轨道 SVG（绿色强调） */
+.ft-slider-track  {
+  position: relative;
+  flex: 1;
+  height: 20px;
+  display: flex;
+  align-items: center;
+}
+.ft-slider-value  {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #22c55e;
+  min-width: 42px;
+  text-align: right;
+  font-weight: 600;
+}
+.ft-toggle-row  {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ft-toggle-btn  {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 8px 10px;
+}
+.ft-toggle-btn .remix  {
+  font-size: 16px;
+  color: currentColor;
+}
+.fine-tuning-reset-btn  {
+  align-self: flex-end;
+  padding: 5px 14px;
+  border: 0.7px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.fine-tuning-reset-btn:hover  {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}

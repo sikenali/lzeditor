@@ -1740,3 +1740,6 @@
 .textus-editor-shell .zen .milkdown .ProseMirror:has(> .zen-current) > :not(.zen-current) {
   opacity: 0.32;
 }
+
+/* 代码块语言/Copy/Select All 按钮：圆角、悬浮到代码块右上角外侧 */
+.textus-editor-shell .code-block-actions  { top: -10px; right: 6px; }

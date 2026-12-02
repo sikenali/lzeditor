@@ -11,6 +11,7 @@ import { acksThemeCardMeta, DEFAULT_TYPOGRAPHY_THEME } from '../../styles/acks-m
 import { useScrollSpy } from '../../hooks/useScrollSpy'
 import { getDocMd } from '../../utils/docSource'
 import { copyRichText } from '../../clipboard'
+import { applyTypographyOverrides } from '../../styles/themes'
 import { ExportDialog } from './ExportDialog'
 import { DevicePreviewBar } from './DevicePreviewBar'
 import { DeviceFrame } from './DeviceFrame'
@@ -74,6 +75,7 @@ export const StyleMainPanel: React.FC = () => {
   const setCardVisible = useStyleModeStore((s) => s.setCardVisible)
   const toggleWechatTheme = useStyleModeStore((s) => s.toggleWechatTheme)
   const themeOverrides = useStyleModeStore((s) => s.themeOverrides)
+  const fineTuning = useStyleModeStore((s) => s.fineTuning)
 
   const bodyRef = useRef<HTMLElement>(null!)
   const articleBodyRef = useRef<HTMLDivElement>(null)
@@ -94,6 +96,15 @@ export const StyleMainPanel: React.FC = () => {
   useEffect(() => {
     return () => { if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current) }
   }, [])
+
+  // 排版微调：实时写 --pt-pg / --pt-ls / --pt-fli 到 :root，供预览与阅读模式共用
+  useEffect(() => {
+    applyTypographyOverrides({
+      paragraphGap: fineTuning.paragraphGap,
+      letterSpacing: fineTuning.letterSpacing,
+      textIndent: fineTuning.firstLineIndent,
+    })
+  }, [fineTuning.paragraphGap, fineTuning.letterSpacing, fineTuning.firstLineIndent])
 
   const handleCopyWechat = async () => {
     if (!renderedHtml) return
@@ -274,61 +285,23 @@ export const StyleMainPanel: React.FC = () => {
 
         {/* ── 中/右：阅读区（真机预览）＋ 底部样式面板 ── */}
         <div className="style-main-col">
-          {/* 工具栏：文档样式选择 + 操作按钮，居中显示在预览条上方 */}
-          <div className="style-toolbar-overlay">
-            <div className="style-toolbar-row">
-              <div className="style-label-group">
-                <span className="style-label-text">文档样式:</span>
-                <div className="style-select-wrap">
-                  <button className="style-select-btn" onClick={() => setStyleMenuOpen(v => !v)}>
-                    <span>{activeStyleName}</span>
-                  </button>
-                  {styleMenuOpen && (
-                    <>
-                      <div className="style-select-backdrop" onClick={() => setStyleMenuOpen(false)} />
-                      <div className="style-select-menu">
-                        {TYPOGRAPHY_THEMES.map(t => (
-                          <button
-                            key={t.id}
-                            className={`style-select-item${t.id === activeStyle ? ' active' : ''}`}
-                            onClick={() => { pickStyle(t.id); setStyleMenuOpen(false) }}
-                          >
-                            <span className="style-select-dot" style={{ background: t.color }} />
-                            <span>{t.name}</span>
-                            {t.id === activeStyle && <span className="remix ri-check-line style-select-check"></span>}
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-              <button className="style-action-btn" title={cardVisible ? '隐藏卡栏' : '显示卡栏'} onClick={() => setCardVisible(!cardVisible)}>
-                <span className={`remix ${cardVisible ? 'ri-eye-off-line' : 'ri-eye-line'}`}></span>
-                <span>{cardVisible ? '隐藏' : '显示'}</span>
-              </button>
-              <button className="style-action-btn" title="导出样式" onClick={() => setExportOpen(true)}>
-                <span className="remix ri-download-2-line"></span>
-                <span>导出</span>
-              </button>
-              <button className="style-action-btn" onClick={() => setAppMode('edit')} title="关闭">
-                <span className="remix ri-close-line"></span>
-                <span>关闭</span>
-              </button>
-              <button className="sidebar-wechat-btn" onClick={handleCopyWechat} title="一键复制为公众号可用富文本">
-                <span className={`remix ${copied ? 'ri-check-line' : 'ri-wechat-fill'}`}></span>
-                {copied ? '已复制' : '公众号'}
-              </button>
-              <button className="sidebar-wechat-btn" onClick={() => toggleWechatTheme()} title="自定义主题">
-                <span className="remix ri-palette-line"></span>
-                <span>自定义主题</span>
-              </button>
-            </div>
-          </div>
-
           <div className="read-mode-body">
-            {/* 常驻预览头部：平台标签 + 尺寸滑块 */}
-            <DevicePreviewBar />
+            {/* 常驻预览头部：标题 + 公众号/自定义主题 + 居中工具栏（文档样式/显示/导出/关闭）+ 平台/尺寸 */}
+            <DevicePreviewBar
+              activeStyleName={activeStyleName}
+              activeStyle={activeStyle}
+              styleMenuOpen={styleMenuOpen}
+              onToggleStyleMenu={() => setStyleMenuOpen(v => !v)}
+              typographyThemes={TYPOGRAPHY_THEMES}
+              onPickStyle={pickStyle}
+              cardVisible={cardVisible}
+              onToggleCard={() => setCardVisible(!cardVisible)}
+              onExport={() => setExportOpen(true)}
+              onClose={() => setAppMode('edit')}
+              onCopyWechat={handleCopyWechat}
+              copied={copied}
+              onToggleThemePanel={toggleWechatTheme}
+            />
             {/* 设备外框宿主：确定高度（flex:1），.device-frame{height:100%} 由此充满；
                 框内 .style-read-scroll 即滚动容器（bodyRef 透传给 DeviceFrame） */}
             <div className="device-frame-host" style={{ position: 'relative' }}>
@@ -343,7 +316,7 @@ export const StyleMainPanel: React.FC = () => {
       </div>
       {exportOpen && <ExportDialog onClose={() => setExportOpen(false)} styleId={activeStyle} />}
       {/* 右侧公众号主题定制浮层（Task 5）：未打开时渲染 null */}
-      <WechatThemePanel onPickStyle={pickStyle} />
+      <WechatThemePanel />
     </>
   )
 }

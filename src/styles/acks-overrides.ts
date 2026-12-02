@@ -27,6 +27,36 @@ export interface AcksThemeOverrides {
   imageStyle?: 'normal' | 'polaroid'
   // 具体标题样式 id（hs-1..hs-13）：用于门面层 data-heading-style，区分引擎标记无法表达的同族变体（粗/细/双线/荧光/编号/胶带等）
   headingStyle?: string
+  // ── 排版微调 ──
+  /** 正文字号，单位 px，范围 12–28 */
+  bodyFontSize?: number
+  /** 行距倍率，范围 1.0–2.5 */
+  lineHeightOverride?: number
+  /** 段落间距（margin-bottom），单位 em，范围 0–3 */
+  paragraphGap?: number
+  /** 字间距，单位 px，范围 0–6 */
+  letterSpacing?: number
+  /** 首行缩进两字（text-indent: 2em） */
+  firstLineIndent?: boolean
+  /** 微信兼容模式：h2/h3 外层包裹 <section class="ms-hd"> 而非 <h2>/<h3> */
+  wechatSectionHeading?: boolean
+  /** 链接自动转为文末参考资料 */
+  linksToReferences?: boolean
+}
+
+/** 排版微调的完整状态快照（独立命名，方便持久化与测试） */
+export type FineTuningOverrides = Required<Pick<AcksThemeOverrides,
+  'bodyFontSize' | 'lineHeightOverride' | 'paragraphGap' | 'letterSpacing'
+  | 'firstLineIndent' | 'wechatSectionHeading' | 'linksToReferences'>>
+
+export const DEFAULT_FINE_TUNING: FineTuningOverrides = {
+  bodyFontSize: 16,
+  lineHeightOverride: 1.75,
+  paragraphGap: 1.1,
+  letterSpacing: 0,
+  firstLineIndent: false,
+  wechatSectionHeading: true,
+  linksToReferences: true,
 }
 // 同名运行时导出（占位）：tests/*.mjs 以 ESM 具名导入该类型名，需实际导出存在
 export const AcksThemeOverrides: AcksThemeOverrides = {}

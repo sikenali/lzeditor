@@ -17,7 +17,6 @@ import themeCatalogCss from '../vendor/acks/engine/theme-catalog.css?raw'
 import { type AcksTheme, DEFAULT_TYPOGRAPHY_THEME } from './acks-mapping'
 import type { AcksThemeOverrides } from './acks-overrides'
 import { normalizeForRender, reStabilizeContrast } from './acks-stabilize'
-
 const MD: any = (globalThis as any).MD
 const RENDER: any = (globalThis as any).ACKS_RENDER
 const THEME_ASSETS: Record<string, string> = { 'glass-ribbon': glassRibbon, 'ink-gesture': inkGesture, 'paper-edge': paperEdge }
@@ -99,8 +98,49 @@ export function renderAcksArticle(host: HTMLElement, mdHtml: string, themeId: st
   RENDER.applyDesignAttrs(doc, final)
   RENDER.applyDecorations(doc, final)
   RENDER.applyLayout(doc, final)
+  applyFineTuningPostRender(doc, overrides)
   resolveThemeAssets(doc)
   RENDER.paintTokens(doc, final)
   host.replaceChildren(doc)
   injectAcksCss()
+}
+
+/** 排版微调后处理：微信兼容模式包裹 heading，链接转文末参考。 */
+export function applyFineTuningPostRender(
+  doc: HTMLElement,
+  overrides: AcksThemeOverrides | undefined,
+): void {
+  if (!overrides) return
+  // 微信兼容模式：把 h2/h3 内容抽出再包一层 <section class="ms-hd">，保持样式类
+  if (overrides.wechatSectionHeading) {
+    for (const tag of ['h2', 'h3'] as const) {
+      doc.querySelectorAll(tag).forEach((el) => {
+        const section = document.createElement('section')
+        section.className = 'ms-hd'
+        Array.from(el.childNodes).forEach((n) => section.appendChild(n.cloneNode(true)))
+        el.parentNode?.replaceChild(section, el)
+      })
+    }
+  }
+  // 链接自动转为文末参考资料
+  if (overrides.linksToReferences) {
+    const links = new Map<string, string>()
+    doc.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
+      const href = a.getAttribute('href') || ''
+      if (!href || href.startsWith('http') || !links.has(href)) links.set(href, a.textContent || href)
+    })
+    if (links.size > 0) {
+      const refList = document.createElement('div')
+      refList.className = 'md-refs'
+      let i = 1
+      for (const [href, text] of links) {
+        const p = document.createElement('p')
+        p.className = 'md-ref'
+        p.innerHTML = `<sup>[${i}]</sup> <a href="${href.replace(/"/g, '&quot;')}">${text}</a>`
+        refList.appendChild(p)
+        i++
+      }
+      doc.appendChild(refList)
+    }
+  }
 }
