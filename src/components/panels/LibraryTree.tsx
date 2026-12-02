@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useEditorStore } from '../../store/editorStore'
+import { UiModal, UiButton } from '../ui'
 
 interface DocNode {
   id: string
@@ -11,6 +12,8 @@ interface DocNode {
   isFromGit?: boolean
   isDoc?: boolean
   system?: boolean
+  /** 出厂内置文档（readme）：不落盘、恢复时重建，不可删除。 */
+  builtin?: boolean
 }
 
 function buildTree(docs: any[]): DocNode[] {
@@ -35,7 +38,7 @@ function buildTree(docs: any[]): DocNode[] {
     const docNode: DocNode = {
       id: doc.id, title: doc.title, path: doc.path,
       libraryId: doc.libraryId, gitPath: doc.gitPath, isFromGit: doc.isFromGit,
-      isDoc: true, system: doc.system,
+      isDoc: true, system: doc.system, builtin: doc.builtin,
     }
     currentArr.push(docNode)
   }
@@ -56,6 +59,7 @@ export const LibraryTree: React.FC<{
   const activeDocId = useEditorStore((s) => s.activeDocId)
   const renameDoc = useEditorStore((s) => s.renameDoc)
   const [renamingDocId, setRenamingDocId] = useState<string | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState<{ id: string; title: string } | null>(null)
 
   const renderNode = (node: DocNode, depth: number): React.ReactNode => {
     // 不能只靠 id 前缀判断：内置文档（readme）的 id 不是 doc- 开头，
@@ -142,8 +146,18 @@ export const LibraryTree: React.FC<{
         ) : (
           <>
             <span className="tree-label">{node.title}</span>
-            {/* 当前打开文档提供重命名图标（侧栏与弹框共用此组件，改名经 store 自动同步） */}
-            {isActive && (
+            {/* 操作组：hover 才显示（侧栏与弹框共用此组件，改名/删除经 store 自动同步） */}
+            <span className="tree-actions">
+              {!node.builtin && (
+                <button
+                  type="button"
+                  className="tree-delete-btn"
+                  title="删除文档"
+                  onClick={(e) => { e.stopPropagation(); setConfirmDelete({ id: node.id, title: node.title }) }}
+                >
+                  <span className="remix ri-delete-bin-line"></span>
+                </button>
+              )}
               <button
                 type="button"
                 className="tree-rename-btn"
@@ -152,7 +166,7 @@ export const LibraryTree: React.FC<{
               >
                 <span className="remix ri-edit-line"></span>
               </button>
-            )}
+            </span>
             {node.isFromGit && <span className="tree-git-badge">git</span>}
           </>
         )}
@@ -178,7 +192,36 @@ export const LibraryTree: React.FC<{
     )
   }
 
-  return <>{nodes.map(n => renderNode(n, 0))}</>
+  return (
+    <>
+      {nodes.map(n => renderNode(n, 0))}
+      <UiModal
+        open={!!confirmDelete}
+        onClose={() => setConfirmDelete(null)}
+        title="删除文档"
+        subtitle="删除后不可恢复"
+        icon="ri-delete-bin-line"
+        width={480}
+        footer={
+          <div className="confirm-actions">
+            <UiButton variant="outline" size="sm" onClick={() => setConfirmDelete(null)}>取消</UiButton>
+            <UiButton
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                if (confirmDelete) useEditorStore.getState().deleteDoc(confirmDelete.id)
+                setConfirmDelete(null)
+              }}
+            >
+              确认删除
+            </UiButton>
+          </div>
+        }
+      >
+        <p className="confirm-text">确定删除「{confirmDelete?.title}」？</p>
+      </UiModal>
+    </>
+  )
 }
 
 export { buildTree }

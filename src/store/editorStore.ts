@@ -379,6 +379,34 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     set({ docsMd: next, ...(s.activeDocId === id ? { mdContent: md } : {}) })
     if (s.activeDocId === id) getEditorFacade()?.setText(md)
   },
+  deleteDoc: (id: string) => {
+    const s = get()
+    const { docs, activeDocId } = s
+    const target = docs.find((d: any) => d.id === id)
+    // 内置（builtin）文档不可删：恢复目录时重建，删除没有意义
+    if (!target || target.builtin) return
+    const remaining = docs.filter((d: any) => d.id !== id)
+    const wasActive = activeDocId === id
+    const idx = docs.findIndex((d: any) => d.id === id)
+    // 删除当前打开的文档 → 切到相邻文档（原位置附近优先，否则第一个）；否则保持当前
+    const nextActiveId = wasActive ? (remaining[Math.min(idx, remaining.length - 1)]?.id ?? null) : activeDocId
+    const nextDoc = remaining.find((d: any) => d.id === nextActiveId)
+    const nextDocsMd = { ...(s.docsMd || {}) }
+    delete nextDocsMd[id]
+    try { localStorage.removeItem('lzeditor-doc-' + id) } catch {}
+    set({
+      docs: remaining,
+      docsMd: nextDocsMd,
+      activeDocId: nextActiveId,
+      mdContent: nextActiveId ? (nextDocsMd[nextActiveId] ?? getDocMd(nextActiveId)) : '',
+      docHTML: '',
+      ...(nextDoc ? { docTitle: nextDoc.title, docPath: nextDoc.path || '', activeLibraryId: nextDoc.libraryId || s.activeLibraryId } : {}),
+    })
+    // 更新「最后打开的文档」：删的是当前文档时指向新文档，否则保持
+    if (nextActiveId) { try { localStorage.setItem('lzeditor-last-doc', nextActiveId) } catch {} }
+    else { try { localStorage.removeItem('lzeditor-last-doc') } catch {} }
+    saveCatalog()
+  },
   setDocsMd: (mds: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>)) => set((s: any) => ({
     docsMd: typeof mds === 'function' ? mds(s.docsMd || {}) : mds,
   })),

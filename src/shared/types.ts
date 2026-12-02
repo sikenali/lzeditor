@@ -138,6 +138,8 @@ export interface EditorStoreState {
   setDocDiskPath: (id: string, diskPath: string) => void
   switchDoc: (id: string) => void
   closeDoc: (id: string) => void
+  // 删除文档：从目录与 localStorage 移除；删当前文档切到相邻文档
+  deleteDoc: (id: string) => void
   // 把内置文档（readme）还原成出厂内容：清掉本地覆盖，重读内置 md
   resetDocContent: (id: string) => void
   docsMd: Record<string, string>
