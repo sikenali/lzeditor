@@ -516,10 +516,11 @@ function App() {
     }, 180)
   }, [])
 
-  // 编辑/代码模式下编辑区 rail 始终隐藏（优化 #6#7）：初始界面不显示 rail，进入预览
-  // 模式后由预览 rail 呈现（避免与编辑区 rail 双份重复），视口随内容动态伸缩。
-  // 无 rail 时原生滚动条自动恢复（rail 未挂载就不加 .rail-scroller）。
-  const hideEditorRail = true
+  // 编辑/代码模式下编辑区右缘显示唯一一条 scroll rail（优化 #45）：窄轨
+  // scroll-rail--preview 常驻 Milkdown/CM6 编辑器右侧，滚动与内容同步。
+  // 预览面板（SidebarPreview）的 rail 保持 scroll-rail--hidden（不出现第二条），
+  // 仅靠其 .rail-scroller 压制 .sidebar-scroll 的原生滚动条。
+  const hideEditorRail = false
 
   // ── 中心内容 ──
   const centerContent = (() => {
