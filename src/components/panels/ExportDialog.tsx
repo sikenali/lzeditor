@@ -103,7 +103,7 @@ export const ExportDialog: React.FC<{ onClose: () => void; styleId?: string }> =
   }, [typographyTheme, previewHtml])
 
   const handleExport = async () => {
-    if (noDoc) { toast('请先打开或新建一个文档再导出'); return }
+    if (noDoc) return
     setExporting(true)
     updateSetting('exportFormat', format)
     updateSetting('paperSize', paperSize)
@@ -211,7 +211,7 @@ export const ExportDialog: React.FC<{ onClose: () => void; styleId?: string }> =
       footer={
         <div className="ud-actions">
           <button className="ud-btn ud-btn--ghost" onClick={onClose}>取消</button>
-          <button className={`ud-btn ud-btn--primary${noDoc ? ' ud-btn--unavailable' : ''}`} onClick={handleExport} disabled={exporting || noDoc}>
+          <button className={`ud-btn ud-btn--primary${noDoc ? ' ud-btn--unavailable' : ''}`} onClick={handleExport} disabled={exporting}>
             导出 {selected.name}
           </button>
         </div>

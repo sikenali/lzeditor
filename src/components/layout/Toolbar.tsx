@@ -209,7 +209,7 @@ export const Toolbar: React.FC = () => {
             <span className="remix toolbar-icon ri-history-fill"></span>
             <span className="toolbar-label">历史</span>
           </button>
-          <button className="toolbar-btn" aria-label="导出" disabled={noDoc} onClick={() => setOpenPanel(openPanel === 'export' ? 'none' : 'export')}>
+          <button className="toolbar-btn" aria-label="导出" onClick={() => { if (noDoc) return; setOpenPanel(openPanel === 'export' ? 'none' : 'export') }}>
             <span className="remix toolbar-icon ri-download-2-line"></span>
             <span className="toolbar-label">导出</span>
           </button>

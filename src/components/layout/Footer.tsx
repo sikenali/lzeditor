@@ -40,17 +40,17 @@ export const Footer: React.FC = () => {
         <span className="app-footer-copy">© 2026 Powered by <a href="https://lazycat.cloud/" target="_blank" rel="noopener noreferrer" className="app-footer-link">LightOS</a></span>
       </div>
 
-      {/* 大纲 / 即时预览 / 样式预览 —— 居中显示 */}
+      {/* 大纲 / 即时预览 / 样式预览 —— 居中显示；未打开文档时点击无效（但不禁用） */}
       <div className="app-footer-center">
-        <button className="app-footer-btn" data-title="大纲" disabled={noDoc} onClick={() => setShowOutline(!showOutline)}>
+        <button className="app-footer-btn" data-title="大纲" onClick={() => { if (noDoc) return; setShowOutline(!showOutline) }}>
           <span className="remix ri-list-unordered"></span>
         </button>
-        <button className="app-footer-btn" data-title="即时预览" disabled={noDoc}
-          onClick={() => { const n = !showPreview; setShowPreview(n); updateSetting('previewModeEnabled', n) }}>
+        <button className="app-footer-btn" data-title="即时预览"
+          onClick={() => { if (noDoc) return; const n = !showPreview; setShowPreview(n); updateSetting('previewModeEnabled', n) }}>
           <span className="remix ri-eye-line"></span>
         </button>
-        <button className="app-footer-btn" data-title="样式预览" disabled={noDoc}
-          onClick={() => setAppMode(appMode === 'style' ? 'edit' : 'style')}>
+        <button className="app-footer-btn" data-title="样式预览"
+          onClick={() => { if (noDoc) return; setAppMode(appMode === 'style' ? 'edit' : 'style') }}>
           <span className="remix ri-palette-fill"></span>
         </button>
       </div>

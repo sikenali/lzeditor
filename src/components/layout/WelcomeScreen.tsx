@@ -25,12 +25,9 @@ export const WelcomeScreen: React.FC = () => {
       <div className="welcome-column">
         <img className="welcome-icon-logo" src="/logo.svg" alt="LZEditor" />
 
-        <h1 className="welcome-title">欢迎使用 LZEditor</h1>
+        <h1 className="welcome-title">欢迎使用懒猫编辑器</h1>
 
-        <p className="welcome-subtitle">
-          新建一个 Markdown 文档，或打开已有的文件继续写作<br />
-          内容自动保存在本机浏览器，无需注册登录
-        </p>
+        <p className="welcome-subtitle">文档之下，代码之上</p>
 
         {recent.length > 0 && (
           <div className="welcome-recent">

@@ -252,6 +252,7 @@ export const LibraryPanel: React.FC<{ onClose?: () => void; sidebar?: boolean; c
       footer={footer}
       width={900}
       height={600}
+      className="library-import-dialog"
     >
       <div className="ud-body ud-body-split">
         <div className="ud-left">{leftNav}</div>

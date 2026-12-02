@@ -116,17 +116,20 @@ function App() {
   // 启动时按「下次启动自动打开最后编辑的文档」还原
   useEffect(() => {
     try {
-      if (useSettingsStore.getState().reopenLastDoc === false) return
-      const last = localStorage.getItem('lzeditor-last-doc')
-      if (!last) return
       const es = useEditorStore.getState()
+      const reopen = useSettingsStore.getState().reopenLastDoc !== false
+      const last = reopen ? localStorage.getItem('lzeditor-last-doc') : null
       // 静默切换：还原上次文档不该连带关掉欢迎页；但「自动打开最后文档」
       // 本身要求直接进入文档，所以切换后必须把欢迎页收起，否则用户看到
       // 的仍是欢迎页，功能看起来没生效。
-      if (es.docs.some((d: any) => d.id === last)) {
+      if (last && es.docs.some((d: any) => d.id === last)) {
         switchDocSilently(() => es.switchDoc(last))
         es.setShowWelcome(false)
+        return
       }
+      // 关闭「自动打开最后文档」或没有可恢复的文档时，显示欢迎主界面。
+      // 不能只依赖 showWelcome 的初始值（sessionStorage 会让同一会话的刷新不再显示）。
+      es.setShowWelcome(true)
     } catch (e) { silentError('恢复上次打开的文档失败', e) }
   }, [])
 

@@ -256,6 +256,20 @@
 }
 .ud-body-split  { flex-direction: row; }
 
+/* 文档库 / 导入弹框：三个标签共用同一右侧高度。
+   ui-modal-body 默认按内容高度撑开，各标签内容不同就会高低不一；
+   这里让 body 变成 flex 容器，ud-body 填满弹框固定高度，
+   右侧内容区（ud-right-content）因此始终等高并在内部滚动。 */
+.ui-modal.library-import-dialog .ui-modal-body  {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ui-modal.library-import-dialog .ud-body  {
+  flex: 1;
+  min-height: 0;
+}
+
 /* ── Left nav ── */
 .ud-left  {
   width: 220px; flex-shrink: 0;

@@ -20,9 +20,6 @@ export const LeftNav: React.FC = () => {
   const showLibrary = useEditorStore((s: any) => s.showLibrary)
   const showOutline = useEditorStore((s: any) => s.showOutline)
   const showSearch = useEditorStore((s: any) => s.showSearch)
-  const activeDocId = useEditorStore((s: any) => s.activeDocId)
-  const showWelcome = useEditorStore((s: any) => s.showWelcome)
-  const noDoc = showWelcome || activeDocId == null
   const aiPanelVisible = useAIStore((s) => s.panelVisible)
   const quickFormatButtons = useSettingsStore((s) => s.quickFormatButtons !== false)
 
@@ -52,6 +49,8 @@ export const LeftNav: React.FC = () => {
 
   const toggleDialog = useCallback((dialog: 'export' | 'settings') => {
     const st = useEditorStore.getState()
+    // 未打开文档时导出按钮可以点击，但无效（与历史按钮一致，不用 disabled）
+    if (dialog === 'export' && (st.showWelcome || st.activeDocId == null)) return
     st.setOpenPanel(st.openPanel === dialog ? 'none' : dialog)
   }, [])
 
@@ -140,7 +139,7 @@ export const LeftNav: React.FC = () => {
           {quickFormatButtons && btn('ri-openai-fill', 'AI', openAI, aiPanelVisible)}
           {menu('mode', modeBtnRef, 'ri-eye-2-fill', '模式')}
           {btn('ri-history-fill', '历史', () => toggleMode('history'), appMode === 'history')}
-          {btn('ri-download-2-line', '导出', () => toggleDialog('export'), openPanel === 'export', noDoc)}
+          {btn('ri-download-2-line', '导出', () => toggleDialog('export'), openPanel === 'export')}
           {btn('ri-settings-3-fill', '设置', () => toggleDialog('settings'), openPanel === 'settings')}
         </div>
       </nav>
