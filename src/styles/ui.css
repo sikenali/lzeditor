@@ -447,3 +447,10 @@
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
+
+/* 关闭未保存文档的确认弹窗正文（#70） */
+.confirm-close-body  {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}

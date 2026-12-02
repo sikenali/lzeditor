@@ -1,6 +1,21 @@
 import { useEditorStore } from '../store/editorStore'
 import { getDocMd } from './docSource'
 
+// 加载文档后，编辑器会把内容重新序列化并回显（列表符号/转义等可能与原始 md 不同）。
+// 这期间打一个「待定基线」标记，让紧随其后的回显成为已保存基线，避免误判未保存（#70）。
+const pendingBaseline = new Set<string>()
+
+export function markBaselinePending(id: string): void {
+  pendingBaseline.add(id)
+}
+
+/** 若该文档有待定基线，消费它并返回 true（调用方据此把回显 md 记为已保存）。 */
+export function consumeBaselinePending(id: string): boolean {
+  if (!pendingBaseline.has(id)) return false
+  pendingBaseline.delete(id)
+  return true
+}
+
 /**
  * 取某文档当前的有效 markdown（#70 未保存判定用）。
  *

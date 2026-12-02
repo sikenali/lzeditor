@@ -355,7 +355,7 @@ export function useEditorActions() {
     useEditorStore.getState().setLastEditTime(Date.now())
   }, [createDoc])
 
-  /** 打开文件夹并批量导入其中的 Markdown 文件（快捷键 Ctrl/⌘+Shift+O）。 */
+  /** 打开文件夹并批量导入其中的 Markdown 文件（快捷键 Ctrl/⌘+Shift+D）。 */
   const openFolderDialog = useCallback(async () => {
     const files = await pickFolderFiles()
     if (files) await importFolderFiles(files)

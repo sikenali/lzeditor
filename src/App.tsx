@@ -3,7 +3,7 @@ import { mdToHtml } from './utils/mdToHtml'
 import { shouldShowRightPreview, shouldShowRightPanel, shouldShowCenterColumn } from './utils/modeLayout'
 import { countWords, countChars } from './utils/textStats'
 import { saveCurrentDoc as saveDoc } from './utils/saveCurrentDoc'
-import { unsavedOpenDocIds } from './utils/unsaved'
+import { unsavedOpenDocIds, markBaselinePending, consumeBaselinePending } from './utils/unsaved'
 import { Toolbar } from './components/layout/Toolbar'
 import { LeftNav } from './components/layout/LeftNav'
 import { DocumentMetaBar } from './components/layout/DocumentMetaBar'
@@ -218,11 +218,16 @@ function App() {
       } else if (key === 'o' && e.shiftKey) {
         e.preventDefault(); dismissWelcome(); es.setShowOutline(!es.showOutline)
       } else if (key === 'p' && e.shiftKey) {
-        e.preventDefault(); es.setShowPreview(!es.showPreview)
+        e.preventDefault()
+        if (!es.showWelcome && es.activeDocId != null) {
+          const next = !es.showPreview
+          es.setShowPreview(next)
+          if (next && es.appMode !== 'edit' && es.appMode !== 'code') es.setAppMode('edit')
+        }
       } else if (key === 'c' && e.shiftKey) {
-        e.preventDefault(); es.setAppMode(es.appMode === 'code' ? 'edit' : 'code')
+        e.preventDefault(); es.setAppMode(es.codeMode ? 'edit' : 'code')
       } else if (key === 'r' && e.shiftKey) {
-        e.preventDefault(); es.setAppMode(es.appMode === 'read' ? 'edit' : 'read')
+        e.preventDefault(); es.setAppMode(es.appMode === 'read' ? 'edit' : 'read'); es.setShowPreview(false)
       } else if (key === 'n') {
         e.preventDefault(); dismissWelcome(); es.createDoc('untitled.md')
       } else if (key === 'o') {
@@ -304,7 +309,12 @@ function App() {
         es.updateDoc({ md: res.text, html, docsMd: { [id]: res.text } })
         es.setSavedMd(id, res.text)
         try { localStorage.setItem(`lzeditor-doc-${id}`, JSON.stringify({ md: res.text, html, savedAt: Date.now() })) } catch {}
-        getEditorFacade()?.setText(res.text)
+        const facade = getEditorFacade()
+        if (facade && facade.getText() !== res.text) {
+          // 加载回显会重新序列化内容：标记待定基线，让回显成为已保存基线（#70）。
+          markBaselinePending(id)
+          facade.setText(res.text)
+        }
       } catch (e) { silentError('导入文件写入编辑器失败', e) }
     }
     const offLocalFile = api.onMenuOpenFile?.(onLocalFile)
@@ -491,6 +501,8 @@ function App() {
     es.setCharCount(countChars(md))
     const docId = es.activeDocId
     if (!docId) return
+    // 加载后的首次回显：把序列化文本记为已保存基线，而不是当成用户编辑（#70）。
+    if (consumeBaselinePending(docId)) es.setSavedMd(docId, md)
     // 立即保存 md：关文档/切文档不丢最新内容（html 由 debounce 补算）
     es.updateDoc({ md, docsMd: { [docId]: md } })
     if (renderTimerRef.current) clearTimeout(renderTimerRef.current)

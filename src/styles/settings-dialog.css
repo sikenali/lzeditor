@@ -1433,3 +1433,14 @@
 .settings-panel-content .page-header-card  {
   display: none;
 }
+
+/* 数据存储 → 存储路径值（#68）：长路径省略，不撑破设置行 */
+.storage-path-value  {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

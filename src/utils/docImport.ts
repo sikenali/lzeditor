@@ -3,6 +3,7 @@ import { silentError } from './silentError'
 import { getDiskPath } from './filePath'
 import { useEditorStore } from '../store/editorStore'
 import { getEditorFacade } from '../components/editor/facade/registry'
+import { markBaselinePending } from './unsaved'
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024
 const MAX_FOLDER_FILES = 100
@@ -41,7 +42,12 @@ export function openMarkdownDoc(title: string, md: string, path = '', diskPath?:
   try {
     localStorage.setItem(`lzeditor-doc-${id}`, JSON.stringify({ md, html, savedAt: Date.now() }))
   } catch (e) { silentError('导入文档持久化失败', e) }
-  getEditorFacade()?.setText(md)
+  const facade = getEditorFacade()
+  if (facade && facade.getText() !== md) {
+    // 加载回显会重新序列化内容：标记待定基线，让回显成为已保存基线（#70）。
+    markBaselinePending(id)
+    facade.setText(md)
+  }
   return id
 }
 

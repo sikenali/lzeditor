@@ -14,6 +14,7 @@ import { MilkdownLineGutter } from './MilkdownLineGutter'
 import { markersFromPreviewDom } from '../../utils/railMarkers'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useEditorStore } from '../../store/editorStore'
+import { markBaselinePending } from '../../utils/unsaved'
 import { lineColFromSource, lineContentOffset } from '../../utils/textStats'
 import { fontStackFor } from '../../hooks/useTypographyOverrides'
 import '../../additional/milkdown/milkdown.css'
@@ -109,7 +110,13 @@ function EditableEditor({ md, onChange, onReady, shellRef }: MilkdownEditorProps
   // 外部源码变化（切文档/导入/回滚）：与当前保真输出不同才 setText（不重置光标）。
   useEffect(() => {
     const facade = facadeRef.current
-    if (facade && facade.getText() !== md) facade.setText(md)
+    if (!facade || facade.getText() === md) return
+    const st = useEditorStore.getState()
+    const docId = st.activeDocId
+    const wasClean = !!docId && st.savedMdByDoc?.[docId] === md
+    // 干净文档加载后，把紧随的序列化回显记为已保存基线（脏文档保留原基线）。
+    if (wasClean && docId) markBaselinePending(docId)
+    facade.setText(md)
   }, [md])
 
   useEditor((root) =>

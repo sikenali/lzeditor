@@ -404,9 +404,8 @@ const createMenu = () => {
     {
       label: '视图',
       submenu: [
-        // 不给重新加载配加速器：Ctrl/⌘+R 归渲染进程切阅读模式，
-        // 菜单加速器会把它吃掉，阅读模式的快捷键就永远到不了
-        { label: '重新加载', click: () => mainWindow?.reload() },
+        // Ctrl/⌘+R 归视图菜单的重新加载（阅读模式已改 Ctrl+Shift+R，不再占用它）
+        { label: '重新加载', accelerator: 'CmdOrCtrl+R', click: () => mainWindow?.reload() },
         { label: '开发者工具', accelerator: 'CmdOrCtrl+Shift+I', click: () => mainWindow?.webContents.openDevTools() },
         { type: 'separator' },
         { label: '实际大小', accelerator: 'CmdOrCtrl+0', click: () => { if (mainWindow) mainWindow.webContents.zoomLevel = 0 } },
