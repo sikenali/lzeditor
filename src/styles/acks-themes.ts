@@ -192,6 +192,23 @@ export function renderAcksArticleInlineHtml(mdHtml: string, themeId: string, ove
   return html
 }
 
+/** 渲染带自定义覆盖的主题文章，返回主题化 HTML + 根 CSS 变量。
+ *  阅读模式/历史预览用：把 vars 挂到容器上，子元素即可解析主题色/字体/间距，
+ *  与即时预览同源（#91/#92 统一渲染管线）。比内联版轻量。 */
+export function renderAcksArticleWithVars(mdHtml: string, themeId: string, overrides?: AcksThemeOverrides): { html: string; vars: Record<string, string> } {
+  const host = document.createElement('div')
+  host.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px;z-index:-1'
+  document.body.appendChild(host)
+  renderAcksArticle(host, mdHtml, themeId, overrides)
+  const html = host.innerHTML
+  const vars: Record<string, string> = {}
+  for (const prop of Array.from(host.style) as string[]) {
+    if (prop.startsWith('--')) vars[prop] = host.style.getPropertyValue(prop)
+  }
+  document.body.removeChild(host)
+  return { html, vars }
+}
+
 /** 把计算样式里与排版相关的一批属性复制到目标元素（微信兼容 section 保真外观）。 */
 function copyComputedTextStyles(from: Element, to: HTMLElement): void {
   const cs = getComputedStyle(from)

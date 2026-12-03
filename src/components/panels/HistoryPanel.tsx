@@ -5,6 +5,9 @@ import { resolveTheme } from '../../hooks/useTheme'
 import { getEditorFacade } from '../editor/facade/registry'
 import { sanitizeHtml } from '../../utils/sanitizeHtml'
 import { mdToHtml } from '../../utils/mdToHtml'
+import { renderAcksArticleInlineHtml } from '../../styles/acks-themes'
+import { useStyleModeStore } from '../../store/styleModeStore'
+import { DEFAULT_TYPOGRAPHY_THEME } from '../../styles/acks-mapping'
 import { mergeTimeline, commitShortHash, type GitVersionLike } from '../../utils/historyTimeline'
 import { fetchVersions } from '../../services/versionApi'
 import { registerOutlineJumper, clearOutlineJumper } from '../../utils/outlineJump'
@@ -18,6 +21,16 @@ export const HistoryPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
   // 历史预览背景随内容主题（#39）：与编辑区/阅读共用同一套 --doc-* 调色板
   const appTheme = useSettingsStore((s) => s.theme)
   const contentTheme = useSettingsStore((s) => s.contentTheme || 'paper')
+  // #92：历史预览按即时预览渲染（ACKS 主题化），与即时预览内容显示一致。
+  const typographyTheme = useSettingsStore((s) => s.typographyTheme)
+  const themeOverrides = useStyleModeStore((s) => s.themeOverrides)
+  const fineTuning = useStyleModeStore((s) => s.fineTuning)
+  const effectiveOverrides = useMemo(() => ({
+    ...themeOverrides,
+    ...fineTuning,
+    bodySize: fineTuning.bodyFontSize,
+    lineHeight: fineTuning.lineHeightOverride,
+  }), [themeOverrides, fineTuning])
 
   const [selectedVersion, setSelectedVersion] = useState<string | null>(null)
   // git 提交（异步拉取）+ 仓库内相对路径
@@ -122,6 +135,15 @@ export const HistoryPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
   }, [selected?.id, selected?.source, diskPath])
 
   const previewHtml = selected?.source === 'git' ? (gitPreviewHtml ?? '') : (selected?.html ?? '')
+  // #92：历史预览按即时预览同源渲染（ACKS 主题化内联，自包含）。输入先清洗，主题化后直接渲染。
+  const themedPreviewHtml = useMemo(() => {
+    if (!previewHtml) return ''
+    try {
+      return renderAcksArticleInlineHtml(sanitizeHtml(previewHtml), typographyTheme || DEFAULT_TYPOGRAPHY_THEME, effectiveOverrides)
+    } catch {
+      return previewHtml
+    }
+  }, [previewHtml, typographyTheme, effectiveOverrides])
 
   // 回滚/重播：载入内容，不改仓库（版本仅由 Ctrl+S 创建，回滚不会落新快照）。
   const loadVersionOf = async (v: typeof selected) => {
@@ -222,7 +244,7 @@ export const HistoryPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
           <>
             {gitPreviewLoading && <div className="history-loading-bar">加载提交内容…</div>}
             <div className="history-preview-doc">
-              <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(previewHtml) || '<p class="history-preview-empty">空快照</p>' }} />
+              <div dangerouslySetInnerHTML={{ __html: themedPreviewHtml || '<p class="history-preview-empty">空快照</p>' }} />
             </div>
           </>
         ) : (

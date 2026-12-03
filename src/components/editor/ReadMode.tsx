@@ -12,6 +12,9 @@ import { renderMermaidBlocks } from '../../utils/markdown/mermaid'
 import { renderEchartsBlocks } from '../../utils/markdown/echarts'
 import { useSettingsStore } from '../../store/settingsStore'
 import { resolveTheme } from '../../hooks/useTheme'
+import { renderAcksArticleWithVars } from '../../styles/acks-themes'
+import { useStyleModeStore } from '../../store/styleModeStore'
+import { DEFAULT_TYPOGRAPHY_THEME } from '../../styles/acks-mapping'
 
 /** 双联页阅读模式：左右两页并排，整块不可切，点屏幕翻页。 */
 
@@ -43,6 +46,16 @@ export const ReadMode: React.FC = () => {
   const readLayout = useEditorStore((s) => s.readLayout)
   const appTheme = useSettingsStore((s) => s.theme)
   const contentTheme = useSettingsStore((s) => s.contentTheme || 'paper')
+  // #91：阅读模式按即时预览同源渲染（ACKS 排版变量），与即时预览内容显示一致。
+  const typographyTheme = useSettingsStore((s) => s.typographyTheme)
+  const themeOverrides = useStyleModeStore((s) => s.themeOverrides)
+  const fineTuning = useStyleModeStore((s) => s.fineTuning)
+  const effectiveOverrides = useMemo(() => ({
+    ...themeOverrides,
+    ...fineTuning,
+    bodySize: fineTuning.bodyFontSize,
+    lineHeight: fineTuning.lineHeightOverride,
+  }), [themeOverrides, fineTuning])
   const setReadLayout = useEditorStore((s) => s.setReadLayout)
   const setActiveTocId = useEditorStore((s) => s.setActiveTocId)
   const setAppMode = useEditorStore((s) => s.setAppMode)
@@ -53,14 +66,17 @@ export const ReadMode: React.FC = () => {
   }, [activeDocId, docsMd])
 
   // lines 必须开：分页按 data-line 反查目录项落在哪一页
-  const html = useMemo(() => {
-    if (!md.trim()) return ''
+  const themed = useMemo(() => {
+    if (!md.trim()) return { html: '', vars: {} as Record<string, string> }
     try {
-      return mdToHtml(md, undefined, { lines: true }) || ''
+      const base = mdToHtml(md, undefined, { lines: true }) || ''
+      // #91：用 ACKS 渲染器主题化（与即时预览同源），返回主题化 HTML + 根 CSS 变量。
+      return renderAcksArticleWithVars(base, typographyTheme || DEFAULT_TYPOGRAPHY_THEME, effectiveOverrides)
     } catch {
-      return ''
+      return { html: '', vars: {} as Record<string, string> }
     }
-  }, [md])
+  }, [md, typographyTheme, effectiveOverrides])
+  const html = themed.html
 
   const toc = useMemo(() => parseMdOutline(md), [md])
 
@@ -345,7 +361,7 @@ export const ReadMode: React.FC = () => {
         <div className="read-book" ref={bookRef} onClick={onBookClick}
           /* 写 --read-font-size 而不是 fontSize：正文和测量探针都用 var() 取值，
              两个地方才不会各走各的字号；页宽另有一个独立滑块控制。 */
-          style={{ '--read-font-size': `${readFontSize}px`, '--read-page-w': `${pageW}px` } as React.CSSProperties}>
+          style={{ '--read-font-size': `${readFontSize}px`, '--read-page-w': `${pageW}px`, ...(themed.vars as React.CSSProperties), '--body-size': `${readFontSize}px` } as React.CSSProperties}>
           {/* 测量容器：与页内容吃同一套排版类、同一个净宽，量出的槽位高就是渲染出来的高 */}
           <div ref={probeRef} className="read-article-body read-measure-probe" aria-hidden="true" />
 
