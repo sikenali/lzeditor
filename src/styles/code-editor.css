@@ -55,6 +55,13 @@
   background: var(--color-bg-secondary, transparent);
 }
 
+/* 当前行行号随强调色（highlightActiveLineGutter 挂 .cm-activeLineGutter） */
+.code-editor-shell .cm-activeLineGutter {
+  background: transparent;
+  color: var(--accent-text, var(--accent-primary));
+  font-weight: 600;
+}
+
 .code-editor-shell .cm-cursor {
   border-left-color: var(--color-primary);
 }
@@ -115,29 +122,35 @@ html[data-theme="dark"] .code-editor-shell {
   to    { background: transparent; }
 }
 
-/* ── #138：源码模式插件装饰 ── */
+/* ── #138：源码模式插件装饰（微调） ── */
 
-/* 折叠 gutter：箭头插在行号左侧，与行号一起随正文列平移；柔和的悬停强调 */
+/* 折叠 gutter：箭头插在行号左侧，与行号一起随正文列平移。
+   小号箭头 + 悬停圆角强调，点击区清晰、不抢行号视觉。 */
 .code-editor-shell .cm-foldGutter .cm-gutterElement  {
   width: 16px;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1;
   color: var(--color-text-muted);
   cursor: pointer;
-  transition: color var(--t-fast) var(--ease);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
 }
 .code-editor-shell .cm-foldGutter .cm-gutterElement:hover  {
   color: var(--accent-text, var(--accent-primary));
-  background: transparent;
+  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 12%, transparent));
 }
 .code-editor-shell .cm-foldGutter-open,
 .code-editor-shell .cm-foldGutter-folded  { opacity: 0.72; }
 .code-editor-shell .cm-foldGutter-open:hover,
 .code-editor-shell .cm-foldGutter-folded:hover  { opacity: 1; }
 
-/* 括号配对：配对括号同色底 + 描边；失配括号红色警示 */
+/* 括号配对：配对括号同色底 + 同色描边，柔和但可辨；失配括号红色警示 */
 .code-editor-shell .cm-matchingBracket  {
-  background: var(--accent-a20, var(--accent-a30, rgba(0, 150, 255, 0.15)));
-  outline: 1px solid var(--accent-primary);
+  background: var(--accent-a18, var(--accent-a20, rgba(0, 150, 255, 0.16)));
+  outline: 1px solid color-mix(in srgb, var(--accent-primary) 55%, transparent);
   border-radius: 2px;
 }
 .code-editor-shell .cm-nonmatchingBracket  {
@@ -145,8 +158,10 @@ html[data-theme="dark"] .code-editor-shell {
   border-radius: 2px;
 }
 
-/* 选中项全文高亮：比选区底色更淡，不喧宾夺主 */
+/* 选中项全文高亮：介于选区（--accent-a30）与无之间，不喧宾夺主，
+   加一圈极淡描边让边界清晰，深色下也可见 */
 .code-editor-shell .cm-selectionMatch  {
-  background: var(--accent-a15, var(--accent-a20, rgba(0, 150, 255, 0.1)));
+  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 15%, transparent));
   border-radius: 2px;
+  outline: 1px solid color-mix(in srgb, var(--accent-primary) 22%, transparent);
 }
