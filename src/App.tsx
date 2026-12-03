@@ -621,30 +621,36 @@ function App() {
 
   return (
     <div className={`app${navMode === 'left' ? ' nav-mode-left' : ''}`} data-content-theme={contentTheme} style={{ display: 'flex', flexDirection: navMode === 'left' ? 'row' : 'column', height: '100vh', overflow: 'hidden' }}>
-      {navMode === 'left' ? leftLayout : topLayout}
-      {useEditorStore(s => s.showSearch) && (
-        <div className={`search-panel-bar${searchPanelAnimating === 'search-panel-exit' ? ' search-panel-exiting' : ''}`}>
-          <SearchPanel onClose={() => useEditorStore.getState().setShowSearch(false)} />
-        </div>
-      )}
+      {showWelcome ? (
+        <WelcomeScreen />
+      ) : (
+        <>
+          {navMode === 'left' ? leftLayout : topLayout}
+          {showSearch && (
+            <div className={`search-panel-bar${searchPanelAnimating === 'search-panel-exit' ? ' search-panel-exiting' : ''}`}>
+              <SearchPanel onClose={() => useEditorStore.getState().setShowSearch(false)} />
+            </div>
+          )}
 
-      {openPanel === 'settings' && <SettingsDialog onClose={closePanel} />}
-      {openPanel === 'export' && <ExportDialog onClose={closePanel} />}
-      {openPanel === 'history' && <HistoryPanel onClose={closePanel} />}
-      {openPanel === 'library' && <LibraryPanel onClose={closePanel} />}
-      <AIPanel />
+          {openPanel === 'settings' && <SettingsDialog onClose={closePanel} />}
+          {openPanel === 'export' && <ExportDialog onClose={closePanel} />}
+          {openPanel === 'history' && <HistoryPanel onClose={closePanel} />}
+          {openPanel === 'library' && <LibraryPanel onClose={closePanel} />}
+          <AIPanel />
 
-      {insertPanel === 'image' && <ImageDialog onClose={closeInsert} onInsert={insertImage} onUpload={uploadImage} codeModeCursor={codeModeCursor} onInsertMarkdown={insertMarkdown} />}
-      {insertPanel === 'link' && <LinkDialog onClose={closeInsert} onInsert={insertLink} codeModeCursor={codeModeCursor} onInsertMarkdown={insertMarkdown} />}
-      {insertPanel === 'code' && <CodeDialog onClose={closeInsert} onInsert={insertCode} />}
-      {insertPanel === 'formula' && <FormulaDialog onClose={closeInsert} onInsert={insertFormula} />}
-      {insertPanel === 'table' && (
-        <TableDropdown open={true} onToggle={() => closeInsert()} onInsert={insertTable} />
+          {insertPanel === 'image' && <ImageDialog onClose={closeInsert} onInsert={insertImage} onUpload={uploadImage} codeModeCursor={codeModeCursor} onInsertMarkdown={insertMarkdown} />}
+          {insertPanel === 'link' && <LinkDialog onClose={closeInsert} onInsert={insertLink} codeModeCursor={codeModeCursor} onInsertMarkdown={insertMarkdown} />}
+          {insertPanel === 'code' && <CodeDialog onClose={closeInsert} onInsert={insertCode} />}
+          {insertPanel === 'formula' && <FormulaDialog onClose={closeInsert} onInsert={insertFormula} />}
+          {insertPanel === 'table' && (
+            <TableDropdown open={true} onToggle={() => closeInsert()} onInsert={insertTable} />
+          )}
+          <Suspense fallback={null}>
+            {insertPanel === 'emoji' && <EmojiDialog onClose={closeInsert} onInsert={insertEmoji} />}
+            {insertPanel === 'chart' && <ChartDialog onClose={closeInsert} onInsert={insertChart} />}
+          </Suspense>
+        </>
       )}
-      <Suspense fallback={null}>
-        {insertPanel === 'emoji' && <EmojiDialog onClose={closeInsert} onInsert={insertEmoji} />}
-        {insertPanel === 'chart' && <ChartDialog onClose={closeInsert} onInsert={insertChart} />}
-      </Suspense>
     </div>
   )
 }

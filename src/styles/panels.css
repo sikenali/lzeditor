@@ -990,9 +990,17 @@
 .history-preview-header .remix  { font-size: 14px; }
 
 .history-preview-doc  {
-  padding: 20px 24px 48px;
+  /* 与编辑模式同一内容列宽，历史预览不再铺满整屏 */
+  max-width: var(--history-content-width, 1024px);
+  margin: 0 auto;
+  padding: 24px 24px 48px;
   font-size: 14px; line-height: 1.8;
   color: var(--text-primary);
+}
+/* ACKS 旧主题的 .md-doc 自带固定 375px 宽；历史预览要跟编辑区同宽。 */
+.history-preview-doc .md-doc  {
+  width: 100%;
+  max-width: 100%;
 }
 .history-preview-doc h1,
 .history-preview-doc h2,

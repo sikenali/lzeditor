@@ -4,7 +4,7 @@ import { DEFAULT_DOC_TITLE } from '../components/editor/constants'
 import { getDocMd } from '../utils/docSource'
 import { getEditorFacade } from '../components/editor/facade/registry'
 import { lineColFromSource } from '../utils/textStats'
-import { persistCatalog, restoreSession, type CatalogEntry } from '../utils/docCatalog'
+import { persistCatalog, restoreSession, markBuiltinDeleted, clearBuiltinDeleted, type CatalogEntry } from '../utils/docCatalog'
 import { loadVersions, saveVersions } from '../utils/versionPersistence'
 
 const MAX_VERSIONS = 10
@@ -313,9 +313,12 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     const s = get()
     if (!s.docs.some((d: any) => d.id === id)) return
     set({
-      docs: s.docs.map((d: any) => d.id === id ? { ...d, title: name } : d),
+      // 出厂文档一旦改名就转为普通文档，否则 persistCatalog 会丢掉改名结果，
+      // 重启后又回到出厂标题。
+      docs: s.docs.map((d: any) => d.id === id ? { ...d, title: name, builtin: false } : d),
       ...(s.activeDocId === id ? { docTitle: name } : {}),
     })
+    clearBuiltinDeleted(id)
     saveCatalog()
   },
    setDocDiskPath: (id: string, diskPath: string) => {
@@ -398,8 +401,9 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     const s = get()
     const { docs, activeDocId } = s
     const target = docs.find((d: any) => d.id === id)
-    // 内置（builtin）文档不可删：恢复目录时重建，删除没有意义
-    if (!target || target.builtin) return
+    if (!target) return
+    // 出厂文档也允许删除；记一条墓碑，避免下次启动 mergeDocs 又把它加回来。
+    if (target.builtin) markBuiltinDeleted(id)
     const remaining = docs.filter((d: any) => d.id !== id)
     const wasActive = activeDocId === id
     const idx = docs.findIndex((d: any) => d.id === id)

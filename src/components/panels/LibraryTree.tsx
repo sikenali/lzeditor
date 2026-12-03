@@ -148,16 +148,14 @@ export const LibraryTree: React.FC<{
             <span className="tree-label">{node.title}</span>
             {/* 操作组：hover 才显示（侧栏与弹框共用此组件，改名/删除经 store 自动同步） */}
             <span className="tree-actions">
-              {!node.builtin && (
-                <button
-                  type="button"
-                  className="tree-delete-btn"
-                  title="删除文档"
-                  onClick={(e) => { e.stopPropagation(); setConfirmDelete({ id: node.id, title: node.title }) }}
-                >
-                  <span className="remix ri-delete-bin-line"></span>
-                </button>
-              )}
+              <button
+                type="button"
+                className="tree-delete-btn"
+                title="删除文档"
+                onClick={(e) => { e.stopPropagation(); setConfirmDelete({ id: node.id, title: node.title }) }}
+              >
+                <span className="remix ri-delete-bin-line"></span>
+              </button>
               <button
                 type="button"
                 className="tree-rename-btn"

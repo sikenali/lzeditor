@@ -13,7 +13,8 @@
   background: var(--doc-code-bg, var(--bg-code));
   border: 0.7px solid var(--border-subtle);
   border-radius: 12px;
-  margin: 8px 12px 2px;
+  /* 工具条在内容下方显示（顶栏模式）；左导航模式由下面的竖向右栏规则覆盖 */
+  margin: 2px 12px 8px;
   flex-shrink: 0;
   flex-wrap: nowrap;
   white-space: nowrap;
@@ -338,3 +339,56 @@
 .md-refs  { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted, var(--text-muted)); }
 .md-ref  { margin: 4px 0 !important; text-indent: 0 !important; line-height: 1.6 !important; }
 .md-ref sup  { color: var(--accent); font-weight: 600; }
+
+/* ── #79：左导航模式下，排版预览工具条改为右侧竖排，避免横向挤压/换行 ── */
+.app.nav-mode-left .style-main-col {
+  position: relative;
+  padding-right: 132px;
+}
+.app.nav-mode-left .style-main-col .device-preview-bar {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: 116px;
+  margin: 0;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  white-space: normal;
+}
+.app.nav-mode-left .device-preview-bar-controls {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+.app.nav-mode-left .device-preview-bar-head,
+.app.nav-mode-left .device-preview-bar-middle,
+.app.nav-mode-left .device-preview-bar-center {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin: 0;
+}
+.app.nav-mode-left .device-platform-tabs {
+  flex-direction: column;
+  width: 100%;
+}
+.app.nav-mode-left .device-platform-tab {
+  width: 100%;
+  text-align: center;
+  padding: 3px 4px;
+}
+.app.nav-mode-left .device-fit-scale {
+  flex-wrap: wrap;
+  padding: 3px 4px;
+}
+.app.nav-mode-left .device-fit-scale input[type='range'] { width: 100%; }
+.app.nav-mode-left .device-preview-bar .style-action-btn,
+.app.nav-mode-left .device-preview-bar .sidebar-wechat-btn {
+  width: 100%;
+  justify-content: center;
+}

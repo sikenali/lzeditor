@@ -16,6 +16,7 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { useEditorStore } from '../../store/editorStore'
 import { markBaselinePending } from '../../utils/unsaved'
 import { lineColFromSource, lineContentOffset } from '../../utils/textStats'
+import { parseMdOutline } from '../../utils/mdOutline'
 import { fontStackFor } from '../../hooks/useTypographyOverrides'
 import '../../additional/milkdown/milkdown.css'
 import '@milkdown/kit/prose/view/style/prosemirror.css'
@@ -99,7 +100,32 @@ function EditableEditor({ md, onChange, onReady, shellRef }: MilkdownEditorProps
       const { line, column } = lineColFromSource(facade.getText(), srcSel.from)
       useEditorStore.getState().setCursorPosition({ line, column })
     })
+    // ProseMirror 在标题最左侧（marker 区）落光标时，源码映射可能退回到文档首块，
+    // 导致大纲高亮跳到第一个标题。点击标题时用标题在文档中的序号兜底修正行号。
+    const shell = shellRef.current
+    const onEditorClick = (e: MouseEvent): void => {
+      const target = e.target as HTMLElement | null
+      const heading = target?.closest('h1,h2,h3,h4,h5,h6') as HTMLElement | null
+      if (!heading || !heading.closest('.ProseMirror') || !shell) return
+      const headings = Array.from(shell.querySelectorAll<HTMLElement>(
+        '.ProseMirror h1,.ProseMirror h2,.ProseMirror h3,.ProseMirror h4,.ProseMirror h5,.ProseMirror h6',
+      ))
+      const index = headings.indexOf(heading)
+      if (index < 0) return
+      const item = parseMdOutline(facade.getText())[index]
+      if (!item) return
+      // 等 ProseMirror 的 selectionUpdated 先落盘，再覆盖错误映射，
+      // 否则会被随后的 selection 事务又写回错误行。
+      setTimeout(() => {
+        const cur = useEditorStore.getState().cursorPosition
+        if (cur?.line !== item.line) {
+          useEditorStore.getState().setCursorPosition({ line: item.line, column: 1 })
+        }
+      }, 0)
+    }
+    shell?.addEventListener('click', onEditorClick)
     return () => {
+      shell?.removeEventListener('click', onEditorClick)
       unsubscribeCursor()
       if (getEditorFacade() === facade) registerEditorFacade(null)
       facadeRef.current = null

@@ -32,6 +32,34 @@ export interface Catalog {
 }
 
 const CATALOG_KEY = 'lzeditor-catalog'
+/** 用户删除过的出厂文档：避免下次启动 mergeDocs 又把它加回来。 */
+const DELETED_BUILTINS_KEY = 'lzeditor-deleted-builtins'
+
+export function readDeletedBuiltins(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DELETED_BUILTINS_KEY)
+    const arr = raw ? JSON.parse(raw) : []
+    return new Set(Array.isArray(arr) ? arr.filter((x: unknown) => typeof x === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
+function writeDeletedBuiltins(set: Set<string>): void {
+  try { localStorage.setItem(DELETED_BUILTINS_KEY, JSON.stringify([...set])) } catch {}
+}
+
+export function markBuiltinDeleted(id: string): void {
+  const set = readDeletedBuiltins()
+  set.add(id)
+  writeDeletedBuiltins(set)
+}
+
+export function clearBuiltinDeleted(id: string): void {
+  const set = readDeletedBuiltins()
+  if (!set.delete(id)) return
+  writeDeletedBuiltins(set)
+}
 
 export const DEFAULT_LIBRARIES: Array<{ id: string; name: string }> = [
   { id: 'default', name: 'Default' },
@@ -86,7 +114,8 @@ export function mergeDocs(
   builtinDocs: CatalogEntry[],
 ): CatalogEntry[] {
   const seen = new Set(storedUserDocs.map(d => d.id))
-  return [...storedUserDocs, ...builtinDocs.filter(d => !seen.has(d.id))]
+  const deleted = readDeletedBuiltins()
+  return [...storedUserDocs, ...builtinDocs.filter(d => !seen.has(d.id) && !deleted.has(d.id))]
 }
 
 /**

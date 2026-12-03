@@ -293,16 +293,6 @@ export const StyleMainPanel: React.FC = () => {
         {/* ── 中/右：阅读区（真机预览）＋ 底部样式面板 ── */}
         <div className="style-main-col">
           <div className="read-mode-body">
-            {/* 常驻预览头部：标题 + 公众号/自定义主题（左）· 平台/尺寸（中）· 显示/导出/关闭（右） */}
-            <DevicePreviewBar
-              cardVisible={cardVisible}
-              onToggleCard={() => setCardVisible(!cardVisible)}
-              onExport={() => setExportOpen(true)}
-              onClose={() => setAppMode('edit')}
-              onCopyWechat={handleCopyWechat}
-              copied={copied}
-              onToggleThemePanel={toggleWechatTheme}
-            />
             {/* 设备外框宿主：确定高度（flex:1），.device-frame{height:100%} 由此充满；
                 框内 .style-read-scroll 即滚动容器（bodyRef 透传给 DeviceFrame） */}
             <div className="device-frame-host" style={{ position: 'relative' }}>
@@ -313,6 +303,16 @@ export const StyleMainPanel: React.FC = () => {
               </DeviceFrame>
             </div>
           </div>
+          {/* 预览工具条移到内容下方（左导航模式由 CSS 改为右侧竖排） */}
+          <DevicePreviewBar
+            cardVisible={cardVisible}
+            onToggleCard={() => setCardVisible(!cardVisible)}
+            onExport={() => setExportOpen(true)}
+            onClose={() => setAppMode('edit')}
+            onCopyWechat={handleCopyWechat}
+            copied={copied}
+            onToggleThemePanel={toggleWechatTheme}
+          />
         </div>
       </div>
       {exportOpen && <ExportDialog onClose={() => setExportOpen(false)} styleId={activeStyle} />}

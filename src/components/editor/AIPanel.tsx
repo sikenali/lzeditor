@@ -188,7 +188,6 @@ export const AIPanel: React.FC = () => {
             type="button"
             className={`ai-chat-quick-tag${selectedAction === id ? ' active' : ''}`}
             onClick={() => setSelectedAction(cur => (cur === id ? null : id))}
-            title={`${label}：对选中文字或光标处执行「${label}」操作`}
           >
             <span className={`remix ${icon}`}></span>
             <span>{label}</span>

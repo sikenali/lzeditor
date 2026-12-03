@@ -3103,12 +3103,13 @@ span.notranslate[data-translate-ignore]  {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  padding: 10px 20px;
-  /* #98：与 device-preview-bar 同款卡片，背景随内容主题。 */
+  padding: 3px 10px;
+  min-height: 32px;
+  /* #109/#111：与 device-preview-bar 同款卡片，并在内容下方显示。 */
   background: var(--doc-code-bg, var(--bg-code));
   border-radius: 12px;
   border: 0.7px solid var(--border-subtle);
-  margin-bottom: 8px;
+  margin: 2px 12px 8px;
 }
 .read-mode-controls  {
   display: flex;

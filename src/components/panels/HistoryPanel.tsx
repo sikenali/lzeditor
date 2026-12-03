@@ -23,6 +23,7 @@ export const HistoryPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
   const contentTheme = useSettingsStore((s) => s.contentTheme || 'paper')
   // #92：历史预览按即时预览渲染（ACKS 主题化），与即时预览内容显示一致。
   const typographyTheme = useSettingsStore((s) => s.typographyTheme)
+  const contentWidth = useSettingsStore((s) => s.contentWidth || '1024')
   const themeOverrides = useStyleModeStore((s) => s.themeOverrides)
   const fineTuning = useStyleModeStore((s) => s.fineTuning)
   const effectiveOverrides = useMemo(() => ({
@@ -243,7 +244,7 @@ export const HistoryPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
         {merged.length === 0 ? emptyState : selected ? (
           <>
             {gitPreviewLoading && <div className="history-loading-bar">加载提交内容…</div>}
-            <div className="history-preview-doc">
+            <div className="history-preview-doc" style={{ '--history-content-width': `${contentWidth}px` } as React.CSSProperties}>
               <div dangerouslySetInnerHTML={{ __html: themedPreviewHtml || '<p class="history-preview-empty">空快照</p>' }} />
             </div>
           </>

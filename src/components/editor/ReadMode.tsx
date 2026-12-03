@@ -86,6 +86,9 @@ export const ReadMode: React.FC = () => {
 
   const [pages, setPages] = useState<Page<MeasuredBlock>[]>([])
   const [spread, setSpread] = useState(0)
+  // ACKS 渲染结果是一个 .md-doc 外壳包住所有块；分页必须拆外壳的 children，
+  // 否则整篇被当成一个块，全部堆在左页。渲染每页时再把同款外壳包回去。
+  const [wrapperOpen, setWrapperOpen] = useState('')
   const [leaving, setLeaving] = useState<{ i: number; dir: 1 | -1 } | null>(null)
   /** 上一次是往哪个方向翻的；0 表示跳转（目录 / Home / End），不播进入动画 */
   const [animDir, setAnimDir] = useState<0 | 1 | -1>(0)
@@ -125,10 +128,20 @@ export const ReadMode: React.FC = () => {
       img.addEventListener('load', measure, { once: true })
       img.addEventListener('error', measure, { once: true })
     })
-    const kids = Array.from(probe.children)
+    const article = probe.children.length === 1 && probe.children[0].matches('section.md-doc, section.ms-doc')
+      ? probe.children[0] as HTMLElement
+      : null
+    const kids = Array.from((article ?? probe).children)
     if (!kids.length) {
       setPages([])
+      setWrapperOpen('')
       return
+    }
+    if (article) {
+      const clone = article.cloneNode(false) as HTMLElement
+      setWrapperOpen(clone.outerHTML.replace(/<\/section>$/, ''))
+    } else {
+      setWrapperOpen('')
     }
     const origin = probe.getBoundingClientRect().top
     const probeBottom = probe.getBoundingClientRect().bottom
@@ -276,10 +289,11 @@ export const ReadMode: React.FC = () => {
   }, [])
 
   const spreadHtml = useCallback((i: number): { left: string; right: string } => {
+    const wrap = (html: string): string => wrapperOpen ? `${wrapperOpen}${html}</section>` : html
     const of = (p: Page<MeasuredBlock> | undefined): string =>
-      (p?.blocks ?? []).map(b => b.html).join('')
+      wrap((p?.blocks ?? []).map(b => b.html).join(''))
     return { left: of(pages[i * 2]), right: of(pages[i * 2 + 1]) }
-  }, [pages])
+  }, [pages, wrapperOpen])
 
   // 阅读模式的分页 DOM 是翻页才挂载的，pages / spread 都要进依赖；换主题同样要重渲。
   // 整批重渲可接受：一页最多两栏，图块很少。
@@ -322,6 +336,23 @@ export const ReadMode: React.FC = () => {
 
   return (
     <div className="read-mode-inline read-mode-book">
+      <div className="read-mode-body" style={{ flex: 1, minHeight: 0, display: 'flex' }}>
+        <div className="read-book" ref={bookRef} onClick={onBookClick}
+          /* 写 --read-font-size 而不是 fontSize：正文和测量探针都用 var() 取值，
+             两个地方才不会各走各的字号；页宽另有一个独立滑块控制。 */
+          style={{ '--read-font-size': `${readFontSize}px`, '--read-page-w': `${pageW}px`, ...(themed.vars as React.CSSProperties), '--body-size': `${readFontSize}px` } as React.CSSProperties}>
+          {/* 测量容器：与页内容吃同一套排版类、同一个净宽，量出的槽位高就是渲染出来的高 */}
+          <div ref={probeRef} className="read-article-body read-measure-probe" aria-hidden="true" />
+
+          <div className="read-book-scene" ref={sceneRef} onAnimationEnd={onFlipEnd}>
+            {leaving && renderSpread(leaving.i,
+              `read-spread--leaving ${leaving.dir === 1 ? 'r-dir-1' : 'r-dir-neg1'}`)}
+            {renderSpread(spread, animDir === 0
+              ? ''
+              : `read-spread--enter ${animDir === 1 ? 'r-from-right' : 'r-from-left'}`)}
+          </div>
+        </div>
+      </div>
       <div className="read-mode-toolbar">
         <div className="read-mode-controls">
           <button className="read-tool-btn"
@@ -339,7 +370,6 @@ export const ReadMode: React.FC = () => {
             <span className="remix ri-add-line"></span>
           </button>
         </div>
-        {/* 翻页控制居中：上一页 · 下一页（中间小圆点分隔），页码/进度移到工具栏后不再显示 */}
         <div className="read-book-footer">
           <button className="read-tool-btn" disabled={spread <= 0} onClick={() => go(-1)} aria-label="上一页">
             <span className="remix ri-arrow-left-line"></span>
@@ -355,24 +385,6 @@ export const ReadMode: React.FC = () => {
           <span className="remix ri-edit-line"></span>
           <span>编辑模式</span>
         </button>
-      </div>
-
-      <div className="read-mode-body" style={{ flex: 1, minHeight: 0, display: 'flex' }}>
-        <div className="read-book" ref={bookRef} onClick={onBookClick}
-          /* 写 --read-font-size 而不是 fontSize：正文和测量探针都用 var() 取值，
-             两个地方才不会各走各的字号；页宽另有一个独立滑块控制。 */
-          style={{ '--read-font-size': `${readFontSize}px`, '--read-page-w': `${pageW}px`, ...(themed.vars as React.CSSProperties), '--body-size': `${readFontSize}px` } as React.CSSProperties}>
-          {/* 测量容器：与页内容吃同一套排版类、同一个净宽，量出的槽位高就是渲染出来的高 */}
-          <div ref={probeRef} className="read-article-body read-measure-probe" aria-hidden="true" />
-
-          <div className="read-book-scene" ref={sceneRef} onAnimationEnd={onFlipEnd}>
-            {leaving && renderSpread(leaving.i,
-              `read-spread--leaving ${leaving.dir === 1 ? 'r-dir-1' : 'r-dir-neg1'}`)}
-            {renderSpread(spread, animDir === 0
-              ? ''
-              : `read-spread--enter ${animDir === 1 ? 'r-from-right' : 'r-from-left'}`)}
-          </div>
-        </div>
       </div>
     </div>
   )
