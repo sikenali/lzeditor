@@ -697,7 +697,9 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   border-right: 0.6px solid var(--glass-border);
   /* #85：文档库侧边默认不可被点击选中文字，避免打开时整块「被全选」。 */
   user-select: none; -webkit-user-select: none;
-  background: rgba(var(--bg-rgb), 0.72);
+  /* #137：库侧边背景显式随内容主题（--doc-bg），深色内容主题下一并变深，
+     不再只依赖 --bg-rgb（缺省时不生效导致浅色残留）。 */
+  background: color-mix(in srgb, var(--doc-bg, var(--background)) 82%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }

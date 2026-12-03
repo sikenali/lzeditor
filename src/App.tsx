@@ -15,6 +15,7 @@ import { StyleMainPanel } from './components/panels/StyleMainPanel'
 import { CodeEditor } from './components/editor/CodeEditor'
 import { MilkdownEditor } from './components/editor/MilkdownEditor'
 import { getDocMd } from './utils/docSource'
+import { useEditCodeScrollSync } from './hooks/editCodeScrollSync'
 import { ReadMode } from './components/editor/ReadMode'
 import { SearchPanel } from './components/panels/SearchPanel'
 import { LibraryPanel } from './components/panels/LibraryPanel'
@@ -94,6 +95,8 @@ function App() {
   // 提升到全局，让 chrome 与模式视图随内容主题一起变（暗色由 html[data-theme="dark"] 判定）。
   const contentTheme = useSettingsStore(s => s.contentTheme || 'paper')
   const editCodeSplit = useSettingsStore(s => s.editCodeSplit === true)
+  // #125：编辑/代码左右分屏开启时，两侧按滚动比例同步（滚动任一侧另一侧随动）。
+  useEditCodeScrollSync(editCodeSplit)
   const showSearch = useEditorStore(s => s.showSearch)
 
   // 面板打开时让编辑器失去焦点

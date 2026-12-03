@@ -191,6 +191,54 @@
   color: var(--doc-text);
 }
 
+/* ── #135：历史预览 md-doc 跟随内容主题 ──
+   历史预览经 renderAcksArticleInlineHtml 内联了主题字面色值（inline style 优先），
+   必须用 !important 覆盖为内容主题调色板，与编辑区/即时预览同源（#92 意图），
+   深色内容主题下不再白底黑字刺眼。 */
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc {
+  background: var(--doc-bg) !important;
+  background-image: none !important;
+  color: var(--doc-text) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h1,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h2,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h3,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h4,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h5,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h6,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc strong,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h1,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h2,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h3,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h4,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h5,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h6,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc strong {
+  color: var(--doc-text) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc a,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc a {
+  color: var(--doc-accent) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc pre,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc pre code,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc pre,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc pre code {
+  background: var(--doc-code-bg) !important;
+  color: var(--doc-text) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc code,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc code {
+  color: var(--doc-text) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc blockquote,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc blockquote {
+  border-color: var(--doc-quote-border) !important;
+  background: var(--doc-code-bg) !important;
+  color: var(--doc-text) !important;
+}
+
 /* ── 优化 #74/#80：应用级内容主题 ──
    .app 根带 data-content-theme 后，把 --doc-bg（及 --bg-rgb）提升到全局，
    供顶栏/左导航/模式视图（编辑/代码/排版/历史）随内容主题一起变。

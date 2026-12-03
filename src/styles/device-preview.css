@@ -183,13 +183,14 @@
 .device-frame--android .device-frame-bezel  { border-radius: 28px; padding: 5px; }
 .device-frame--ipad .device-frame-bezel  { border-radius: 20px; padding: 9px; }
 
-/* 屏幕：白底圆角，纵向排布 状态栏 / 文章头 / 滚动区 / 手势条 */
+/* 屏幕：内容主题表面色随 --doc-bg（#126/#136：3 个机型预览与即时预览面板
+   同源，深色内容主题下不再整屏刺白），圆角，纵向排布 状态栏/文章头/滚动区/手势条 */
 .device-frame-screen  {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--doc-bg, #fff);
   border-radius: 38px;
   overflow: hidden;
 }
@@ -240,13 +241,14 @@
 }
 .device-frame-articlehead-circle .remix  { font-size: 12px; }
 
-/* 阅读滚动容器：复用 .style-read-scroll 语义，按机型收紧留白，白底（正文自带主题底色） */
+/* 阅读滚动容器：复用 .style-read-scroll 语义，按机型收紧留白，
+   底色随内容主题（#126/#136），正文（.md-doc）保留其公众号主题纸面色 */
 .device-frame .style-read-scroll.device-frame-scroll  {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding: 12px 15px 30px;
-  background: #fff;
+  background: var(--doc-bg, #fff);
 }
 
 /* 预览内文排版：窄机身里的小号层级（标题 18 > 二级 15 > 三级 13 > 正文 12），紧凑但清晰；
@@ -350,9 +352,10 @@
   right: 8px;
   top: 8px;
   bottom: 8px;
-  width: 64px;
+  /* #79：竖排工具条再收窄到略宽于图标（图标 16px + 内边距），不挤压内容区 */
+  width: 40px;
   margin: 0;
-  padding: 8px 4px;
+  padding: 6px 3px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -379,11 +382,13 @@
 .app.nav-mode-left .device-platform-tabs {
   flex-direction: column;
   width: 100%;
+  /* #79：3 个平台图标拉开间距，不再挤在一起 */
+  gap: 5px;
 }
 .app.nav-mode-left .device-platform-tab {
   width: 100%;
   text-align: center;
-  padding: 3px 2px;
+  padding: 4px 2px;
   font-size: 10px;
 }
 .app.nav-mode-left .device-fit-scale {
