@@ -99,9 +99,8 @@ export const Toolbar: React.FC = () => {
   const modeBtnRef = useRef<HTMLButtonElement>(null)
 
   const openAI = useCallback(() => {
-    // 优化 #76：未打开文档时 AI 侧边栏可点但无反应（与历史/导出一致）。
-    const st = useEditorStore.getState()
-    if (st.showWelcome || st.activeDocId == null) return
+    // #107：欢迎页允许 AI 独立操作——无需打开文档也能呼出面板，
+    // 生成结果「应用到文档」时自动新建一个 md（见 useAI.applyToDoc）。
     const s = useAIStore.getState()
     if (s.panelVisible) { s.hidePanel(); return }
     // 带上当前选区作为上下文，AI 面板据此判断润色/改写范围
@@ -151,15 +150,18 @@ export const Toolbar: React.FC = () => {
               <span className="toolbar-menu-dot"></span>
             </button>
           </div>
-          <button className="toolbar-btn" aria-label="大纲" onClick={() => setShowOutline(!showOutline)}>
+          <button className="toolbar-btn" aria-label="大纲" onClick={() => {
+            // #107：未打开文档时大纲可点但无反应（与历史/导出一致）。
+            if (noDoc) return
+            setShowOutline(!showOutline)
+          }}>
             <span className="remix toolbar-icon ri-list-unordered"></span>
             <span className="toolbar-label">大纲</span>
           </button>
           {quickFormatButtons && (
             <button className="toolbar-btn" aria-label="查找" onClick={() => {
-              // 优化 #76：未打开文档时查找替换可点但无反应（与历史/导出一致）。
-              const st = useEditorStore.getState()
-              if (st.showWelcome || st.activeDocId == null) return
+              // #107：未打开文档时查找替换可点但无反应（与历史/导出一致）。
+              if (noDoc) return
               setShowSearch(!showSearch)
             }}>
               <span className="remix toolbar-icon ri-search-line"></span>
@@ -210,7 +212,11 @@ export const Toolbar: React.FC = () => {
 
           {/* 角标（上标/下标）放在「插入」右侧。 */}
           {quickFormatButtons && (
-            <div className="toolbar-menu-btn" onClick={() => flyout.open('sup-sub', supSubBtnRef.current)}>
+            <div className="toolbar-menu-btn" onClick={() => {
+              // #107：角标归入「可点但无反应」组——未打开文档时连子菜单也不弹出。
+              if (noDoc) return
+              flyout.open('sup-sub', supSubBtnRef.current)
+            }}>
               <button ref={supSubBtnRef} aria-label="角标" className={`toolbar-btn ${flyout.isOpen('sup-sub') ? 'menu-open' : ''}`}>
                 <span className="remix toolbar-icon ri-superscript"></span>
                 <span className="toolbar-label">角标</span>
@@ -232,14 +238,22 @@ export const Toolbar: React.FC = () => {
               <span className="toolbar-label">AI</span>
             </button>
           )}
-          <div className="toolbar-menu-btn" onClick={() => flyout.open('mode', modeBtnRef.current)}>
+          <div className="toolbar-menu-btn" onClick={() => {
+            // #107：模式归入「可点但无反应」组——未打开文档时连子菜单也不弹出。
+            if (noDoc) return
+            flyout.open('mode', modeBtnRef.current)
+          }}>
             <button ref={modeBtnRef} aria-label="模式" className={`toolbar-btn ${flyout.isOpen('mode') ? 'menu-open' : ''}`}>
               <span className="remix toolbar-icon ri-eye-2-fill"></span>
               <span className="toolbar-label">模式</span>
               <span className="toolbar-menu-dot"></span>
             </button>
           </div>
-          <button className="toolbar-btn" aria-label="历史" onClick={() => useEditorStore.getState().setAppMode(appMode === 'history' ? 'edit' : 'history')} aria-current={appMode === 'history' ? 'page' : undefined}>
+          <button className="toolbar-btn" aria-label="历史" onClick={() => {
+            // #107：未打开文档时历史可点但无反应（与历史/导出一致）。
+            if (noDoc) return
+            useEditorStore.getState().setAppMode(appMode === 'history' ? 'edit' : 'history')
+          }} aria-current={appMode === 'history' ? 'page' : undefined}>
             <span className="remix toolbar-icon ri-history-fill"></span>
             <span className="toolbar-label">历史</span>
           </button>

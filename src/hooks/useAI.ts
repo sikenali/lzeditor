@@ -51,6 +51,17 @@ const uid = () => `msg-${Date.now().toString(36)}-${(messageSeq++).toString(36)}
 
 const NO_API_KEY = '请先在设置中配置 API Key'
 
+/**
+ * 欢迎页 / 未打开文档时，把 AI 生成结果落成一篇新文档的入口。
+ * 由 App 启动时通过 setAIDocCreator 注册（那里能访问 editorStore 与 openMarkdownDoc）；
+ * useAI 只保存引用，避免把 editorStore/constants 拉进 node --test 的模块图。
+ * 返回 true 表示确实新建了文档（欢迎页），false 表示有活动文档、交给常规路径。
+ */
+let aiDocCreator: ((content: string) => boolean) | null = null
+export function setAIDocCreator(fn: (content: string) => boolean): void {
+  aiDocCreator = fn
+}
+
 export function useAI() {
   const [isStreaming, setIsStreaming] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
@@ -268,6 +279,9 @@ export function useAI() {
     const facade = getEditorFacade()
     // 无 facade：仅标记 applied（与旧路径一致，不登记）。
     if (!facade) {
+      // #107：欢迎页 / 未打开文档时 AI 可独立操作——把生成结果落成一篇新 md。
+      // aiDocCreator 由 App 注册，这里只决定是否新建（有活动文档时返回 false）。
+      if (msg.content.trim()) aiDocCreator?.(msg.content)
       state.updateMessage(msg.id, { applied: true, status: 'applied' })
       state.setPanelStatus('applied')
       return

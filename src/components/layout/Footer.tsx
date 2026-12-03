@@ -22,7 +22,8 @@ export const Footer: React.FC = () => {
   const noDoc = showWelcome || activeDocId == null
 
   const readTime = wordCount === 0 ? 0 : Math.max(1, Math.ceil(wordCount / 200))
-  const toggleSearch = () => setShowSearch(!showSearch)
+  // #107：未打开文档时查找可点但无反应（与大纲/预览一致）。
+  const toggleSearch = () => { if (noDoc) return; setShowSearch(!showSearch) }
 
   return (
     <footer className="app-footer">

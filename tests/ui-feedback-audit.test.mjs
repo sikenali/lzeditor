@@ -149,8 +149,10 @@ test('每个设置开关 onChange 都写入 settingsStore（可见反馈）', ()
 
 // ── 5. 未打开文档门控（#76/#59）──────────────────────────────────────────
 test('未打开文档时 AI/查找/模式可点但无反应（门控守卫存在）', () => {
-  assert.match(toolbar, /st\.showWelcome \|\| st\.activeDocId == null[\s\S]*?return/, 'AI 助手有未开文档守卫')
-  assert.match(toolbar, /优化 #76：未打开文档时查找替换可点但无反应[\s\S]*?if \(st\.showWelcome \|\| st\.activeDocId == null\) return/, '查找有未开文档守卫')
+  // #107：AI 在欢迎页允许独立使用，不再限制；仍确认 panelVisible 开关存在。
+  assert.match(toolbar, /useAIStore\.getState\(\)/, 'AI 面板控制走 useAIStore')
+  assert.match(toolbar, /openAI/, '工具栏保留 AI 按钮入口')
+  assert.match(toolbar, /#107：未打开文档时查找替换可点但无反应[\s\S]*?if \(noDoc\) return/, '查找有未开文档守卫')
   assert.match(actions, /优化 #59：未打开文档时预览\/代码\/排版\/阅读[\s\S]*?if \(st\.showWelcome \|\| st\.activeDocId == null\) return/, '模式切换有未开文档守卫')
 })
 

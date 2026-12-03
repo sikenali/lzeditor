@@ -34,10 +34,11 @@ import { useEditorStore, switchDocSilently } from './store/editorStore'
 import { useSettingsStore } from './store/settingsStore'
 import { getEditorFacade } from './components/editor/facade/registry'
 import { useAIStore } from './store/aiStore'
+import { setAIDocCreator } from './hooks/useAI'
 import { useTheme } from './hooks/useTheme'
 import { useTypographyOverrides } from './hooks/useTypographyOverrides'
 import { WelcomeScreen } from './components/layout/WelcomeScreen'
-import { pickFolderFiles, importFolderFiles, pickFile, importSingleFile } from './utils/docImport'
+import { pickFolderFiles, importFolderFiles, pickFile, importSingleFile, openMarkdownDoc } from './utils/docImport'
 import { buildTableMd } from './utils/tableMd'
 import { silentError } from './utils/silentError'
 import { toast } from './utils/toast'
@@ -134,6 +135,22 @@ function App() {
       // 不能只依赖 showWelcome 的初始值（sessionStorage 会让同一会话的刷新不再显示）。
       es.setShowWelcome(true)
     } catch (e) { silentError('恢复上次打开的文档失败', e) }
+  }, [])
+
+  // #107：注册「AI 生成 → 新建 md」入口。欢迎页/未开文档时 useAI.applyToDoc
+  // 没有 facade，经此回调把内容落成一篇新文档（标题取首个 # 标题）。
+  useEffect(() => {
+    setAIDocCreator((content) => {
+      const es = useEditorStore.getState()
+      // 有活动文档时返回 false，让 applyToDoc 走常规 facade 路径（欢迎页无 activeDocId）。
+      if (es.activeDocId != null) return false
+      const m = content.match(/^#\s+(.+)$/m)
+      const raw = m ? m[1].trim().replace(/[*_`]/g, '') : ''
+      const title = (raw ? raw.slice(0, 40) : `AI-${Date.now().toString(36)}.md`)
+      openMarkdownDoc(/\.(md|markdown|txt)$/i.test(title) ? title : `${title}.md`, content)
+      return true
+    })
+    return () => setAIDocCreator(() => false)
   }, [])
 
   // 内部链接：点击跳转到对应文档与章节
@@ -377,72 +394,70 @@ function App() {
     insertMarkdown(buildImageMd(url, alt, align))
   }
   const uploadImage = (file: File, align?: 'top' | 'left' | 'right') => {
-    if (!getEditorFacade()) return
+    // #107：欢迎页无 facade 也允许上传图片——读完后经 insertImage 新建文档。
+    if (!getEditorFacade() && !useEditorStore.getState().showWelcome) return
     const reader = new FileReader()
     reader.onload = (ev) => insertImage(ev.target?.result as string, file.name, align)
     reader.readAsDataURL(file)
     closeInsert()
   }
-  const insertMarkdown = (md: string) => {
+  /** 统一插入入口：有编辑器直接锚定光标写入；欢迎页/未开文档则新建一篇并落内容。 */
+  const insertIntoEditor = (md: string) => {
     const facade = getEditorFacade()
     // getSelection() 已从 DOM 反推当前光标（A3）：typewriter 未同步时也能锚定光标
     // 而非退化到文末。?? undefined 仅在 DOM 也确定不了时兜底为「追加到文末」。
     if (facade) { facade.insertText(md, facade.getSelection() ?? undefined); closeInsert(); return }
     const cur = useEditorStore.getState()
+    // #107：插入弹框在欢迎页也可以操作——新建一篇文档承载内容（相当于新建 md）。
+    if (cur.showWelcome || cur.activeDocId == null) {
+      const id = cur.createDoc('untitled.md')
+      const html = mdToHtml(md)
+      cur.updateDoc({ md, html, docsMd: { [id]: md } })
+      cur.setSavedMd(id, md)
+      try { localStorage.setItem(`lzeditor-doc-${id}`, JSON.stringify({ md, html, savedAt: Date.now() })) } catch { /* 忽略 */ }
+      closeInsert()
+      return
+    }
     const pos = cur.codeModeCursor ?? 0
     const content = cur.mdContent
     const newContent = content.slice(0, pos) + md + content.slice(pos)
-    useEditorStore.getState().setMdContent(newContent)
+    cur.setMdContent(newContent)
     const docId = cur.activeDocId
     if (docId) {
       try {
         const html = mdToHtml(newContent)
-        useEditorStore.getState().updateDoc({ md: newContent, html, docsMd: { [docId]: newContent } })
+        cur.updateDoc({ md: newContent, html, docsMd: { [docId]: newContent } })
         localStorage.setItem(`lzeditor-doc-${docId}`, JSON.stringify({ md: newContent, html, savedAt: Date.now() }))
       } catch (e) { silentError('AI 内容回写文档失败', e) }
     }
     closeInsert()
   }
+  const insertMarkdown = (md: string) => insertIntoEditor(md)
   const insertCode = (code: string, lang: string) => {
-    const facade = getEditorFacade()
-    // 与图片/链接/表情/表格一致：锚定光标（getSelection()），而非退化到文末（A3）。
-    if (facade) facade.insertText(`\`\`\`${lang}\n${code}\n\`\`\``, facade.getSelection() ?? undefined)
-    closeInsert()
+    insertIntoEditor(`\`\`\`${lang}\n${code}\n\`\`\``)
   }
   const insertLink = (text: string, url: string) => {
-    const facade = getEditorFacade()
-    if (!facade) return
     const label = (text.trim() || url).replace(/\s+/g, ' ')
-    const anchor = facade.getSelection() ?? undefined
     // 一律用 markdown 链接：HTML `<a>` 在所见即所得里换行后容易被当成原始
     // HTML 显示出来，而且源码更长。「新标签打开」由预览渲染器统一给
     // http(s) 链接加 target/rel（见 utils/markdown/render.ts），不写进正文。
-    facade.insertText(`[${label}](${url})`, anchor)
-    closeInsert()
+    insertIntoEditor(`[${label}](${url})`)
   }
   const insertFormula = (formula: string) => {
-    const facade = getEditorFacade()
     // 行内 $$f$$（与 CM6 一致）+ 光标锚定，与其它插入行为一致（A3）。
-    if (facade) facade.insertText(`$$${formula}$$`, facade.getSelection() ?? undefined)
-    closeInsert()
+    insertIntoEditor(`$$${formula}$$`)
   }
   const insertChart = (src: string, alt: string, type: string) => {
     // 图表是位图，类型信息只能进 alt 文本（读屏/导出 Word 都能看到）
     const label = `${CHART_TYPE_LABEL[type] ?? '图表'}：${alt}`.replace(/\]/g, '\\]')
-    const facade = getEditorFacade()
-    facade?.insertText(`\n\n![${label}](${src})\n\n`, facade.getSelection() ?? undefined)
-    closeInsert()
+    insertIntoEditor(`\n\n![${label}](${src})\n\n`)
   }
   const insertEmoji = (text: string) => {
-    const facade = getEditorFacade()
-    facade?.insertText(text, facade.getSelection() ?? undefined)
-    closeInsert()
+    insertIntoEditor(text)
   }
   const insertTable = (rows: number, cols: number, data?: string[][], withHeaderRow = true) => {
     if (rows <= 0 || cols <= 0) return
-    const facade = getEditorFacade()
-    facade?.insertText(`\n\n${buildTableMd(rows, cols, data, withHeaderRow)}\n\n`, facade.getSelection() ?? undefined)
-    closeInsert()
+    insertIntoEditor(`\n\n${buildTableMd(rows, cols, data, withHeaderRow)}\n\n`)
   }
 
   // ── 新编辑器（yeli 区块画布）的受控数据面 ──

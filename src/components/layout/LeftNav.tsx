@@ -23,6 +23,9 @@ export const LeftNav: React.FC = () => {
   const showSearch = useEditorStore((s: any) => s.showSearch)
   const aiPanelVisible = useAIStore((s) => s.panelVisible)
   const quickFormatButtons = useSettingsStore((s) => s.quickFormatButtons !== false)
+  const showWelcome = useEditorStore((s: any) => s.showWelcome)
+  const activeDocId = useEditorStore((s: any) => s.activeDocId)
+  const noDoc = showWelcome || activeDocId == null
 
   const flyout = useFlyout()
   const { formatAction, insertAction, tableAction, modeAction, newDocument, openFolderDialog, openFileDialog } = useEditorActions()
@@ -35,9 +38,8 @@ export const LeftNav: React.FC = () => {
   const modeBtnRef = useRef<HTMLButtonElement>(null)
 
   const openAI = useCallback(() => {
-    // 优化 #76：未打开文档时 AI 侧边栏可点但无反应（与历史/导出一致）。
-    const st = useEditorStore.getState()
-    if (st.showWelcome || st.activeDocId == null) return
+    // #107：欢迎页允许 AI 独立操作——无需打开文档也能呼出面板，
+    // 生成结果「应用到文档」时自动新建一个 md（见 useAI.applyToDoc）。
     const s = useAIStore.getState()
     if (s.panelVisible) s.hidePanel()
     else s.showPanel('write', '', { x: Math.max(8, window.innerWidth - 380), y: 120 })
@@ -92,8 +94,12 @@ export const LeftNav: React.FC = () => {
   const tip = (label: string, node: React.ReactNode) =>
     <UiTip text={label} placement="right">{node}</UiTip>
 
-  const menu = (key: string, ref: React.RefObject<HTMLButtonElement | null>, icon: string, label: string) => (
-    <div className="rail-menu-btn" onClick={() => flyout.open(key, ref.current)}>
+  const menu = (key: string, ref: React.RefObject<HTMLButtonElement | null>, icon: string, label: string, gated = false) => (
+    <div className="rail-menu-btn" onClick={() => {
+      // #107：未打开文档时「模式」子菜单也不弹出（与历史/导出一致）。
+      if (gated && noDoc) return
+      flyout.open(key, ref.current)
+    }}>
       {tip(label, (
         <button ref={ref} className={`rail-btn rail-btn--menu${flyout.isOpen(key) ? ' active' : ''}`} aria-label={label}>
           <span className="rail-icon-wrap">
@@ -145,7 +151,7 @@ export const LeftNav: React.FC = () => {
         {/* 组 3：应用 */}
         <div className="rail-group">
           {quickFormatButtons && btn('ri-openai-fill', 'AI', openAI, aiPanelVisible)}
-          {menu('mode', modeBtnRef, 'ri-eye-2-fill', '模式')}
+          {menu('mode', modeBtnRef, 'ri-eye-2-fill', '模式', true)}
           {btn('ri-history-fill', '历史', () => toggleMode('history'), appMode === 'history')}
           {btn('ri-download-2-line', '导出', () => toggleDialog('export'), openPanel === 'export')}
           {btn('ri-settings-3-fill', '设置', () => toggleDialog('settings'), openPanel === 'settings')}

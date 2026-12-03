@@ -1953,9 +1953,3 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 .app-footer-center  { overflow: visible; }
 .app-footer-btn[data-title]:hover::after  { z-index: 1000; }
 
-/* ── #107：欢迎页只放行文档库入口，其余顶栏/rail 控件不响应点击 ── */
-.app.welcome-mode .toolbar-btn:not([aria-label="文档库"]),
-.app.welcome-mode .toolbar-menu-btn,
-.app.welcome-mode .rail-btn:not([aria-label="文档库"]) {
-  pointer-events: none;
-}
