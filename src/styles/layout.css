@@ -1514,7 +1514,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 
 /* ── Footer (DESIGN.md PageFooter) ── */
 .app-footer  {
-  height: 58px;
+  /* #106：页脚高度调小（58→48），仍保证品牌/版权/控件文字完整居中显示。 */
+  height: 48px;
   padding: 0 24px;
   /* 左：品牌 / 中：大纲·预览·样式（居中） / 右：状态信息 + 版权（挨着） */
   display: grid;

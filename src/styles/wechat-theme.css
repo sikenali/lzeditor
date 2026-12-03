@@ -7,9 +7,9 @@
 .wechat-theme-panel {
   position: fixed;
   right: 0;
-  /* 不覆盖顶栏（.toolbar 56px）与底栏（.app-footer 58px）——与 AI 面板一致 */
+  /* 不覆盖顶栏（.toolbar 56px）与底栏（.app-footer 48px）——与 AI 面板一致 */
   top: 56px;
-  bottom: 58px;
+  bottom: 48px;
   width: min(420px, 92vw);
   display: flex;
   flex-direction: column;
