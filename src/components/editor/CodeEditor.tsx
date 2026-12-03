@@ -15,6 +15,11 @@ import "../../styles/code-editor.css";
 import { ScrollRail } from "../ui/ScrollRail";
 import { markersFromMarkdown } from "../../utils/railMarkers";
 
+// #138：全部折叠/展开快捷键的修饰键标签（foldKeymap：Ctrl-Shift-[ / mac Cmd-Alt-[）。
+// 与 ShortcutSettingsTab 的显示一致：mac 用 ⌘+⌥，其余用 Ctrl+Shift。
+const IS_MAC_UA = /Mac|iPhone|iPad/i.test(navigator.userAgent);
+const FOLD_MOD = IS_MAC_UA ? "⌘+⌥" : "Ctrl+Shift";
+
 /**
  * lzeditor's source editor: a CodeMirror 6 canvas (left-write / right-read,
  * as in Backtickle) exposed through the typed {@link EditorFacade}.
@@ -268,7 +273,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             <button
               type="button"
               className="code-mode-strip-btn"
-              data-title="全部折叠"
+              data-title={`全部折叠（${FOLD_MOD}+Shift+[）`}
               aria-label="全部折叠"
               onClick={() => handleRef.current?.facade.execCommand("view.fold-all")}
             >
@@ -277,8 +282,9 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             <button
               type="button"
               className="code-mode-strip-btn"
-              data-title="全部展开"
+              data-title={`全部展开（${FOLD_MOD}+Shift+]）`}
               aria-label="全部展开"
+              disabled={foldCount === 0}
               onClick={() => handleRef.current?.facade.execCommand("view.unfold-all")}
             >
               <span className="remix ri-menu-unfold-line" aria-hidden="true"></span>

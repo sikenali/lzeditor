@@ -67,6 +67,12 @@
   color: var(--accent-text, var(--accent-primary));
   background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 12%, transparent));
 }
+.code-mode-strip-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  color: var(--color-text-muted);
+  background: transparent;
+}
 .code-mode-strip-btn .remix { font-size: 15px; }
 
 /* #138：已折叠处数反馈——折叠后顶栏显示「N 处已折叠」，柔和强调色胶囊 */
