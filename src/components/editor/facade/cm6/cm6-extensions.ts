@@ -11,10 +11,14 @@ import {
   indentOnInput,
   indentUnit,
   syntaxHighlighting,
+  bracketMatching,
+  codeFolding,
+  foldGutter,
+  foldKeymap,
 } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
-import { searchKeymap } from "@codemirror/search";
+import { searchKeymap, highlightSelectionMatches } from "@codemirror/search";
 import {
   autocompletion,
   closeBrackets,
@@ -114,6 +118,12 @@ export function buildCM6Core(): Extension[] {
     syntaxHighlighting(lzSourceHighlightStyle),
     markdown({ base: markdownLanguage }),
     autocompletion(),
+    // #138：源码模式专属插件——括号配对高亮、代码折叠（标题/围栏，含折叠 gutter）、
+    // 选中项全文高亮。三者均为纯装饰/交互扩展，不改文档内容。
+    bracketMatching(),
+    codeFolding(),
+    foldGutter(),
+    highlightSelectionMatches(),
     smartPasteExtension(),
     headingShortcutKeymap(),
     backspacePairKeymap(),
@@ -121,6 +131,7 @@ export function buildCM6Core(): Extension[] {
       { key: "Mod-b", run: wrapShortcut("selection.bold") },
       { key: "Mod-i", run: wrapShortcut("selection.italic") },
       { key: "Mod-Shift-x", run: wrapShortcut("selection.strike") },
+      ...foldKeymap,
       ...defaultKeymap,
       ...historyKeymap,
       ...searchKeymap,

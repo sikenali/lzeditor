@@ -169,17 +169,35 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       style.setProperty("--cm-text-justify", textJustify ? "justify" : "start");
       // CM6 gutter 默认贴编辑器最左缘；按内容列左缘 + 41px 偏移把它平移到正文旁边
       // （与 Milkdown 行号栏同一位置）。用 transform 只做视觉平移，不改变 CM6 布局。
+      // #138：折叠 gutter（.cm-foldGutter）插在行号左侧，需把它的宽度一并减去，
+      // 否则行号会被折叠箭头往右顶开、不再贴齐正文列。
       const applyGutterShift = () => {
         const w = shell.clientWidth;
-        const shift = Math.max(0, (w - widthNum) / 2 + 96 - 41);
+        const foldW =
+          shell.querySelector<HTMLElement>(".cm-foldGutter")?.getBoundingClientRect().width ?? 0;
+        const shift = Math.max(0, (w - widthNum) / 2 + 96 - 41 - foldW);
         style.setProperty("--cm-gutter-shift", `${shift}px`);
       };
       applyGutterShift();
       const ro = new ResizeObserver(applyGutterShift);
       ro.observe(shell);
+      // 折叠 gutter 随编辑器异步挂载，挂载后 .cm-gutters 宽度变化 → 重算偏移。
+      // 观察 shell 子树的 gutter 容器，出现后纳入观察。
+      let guttersObserved = false;
+      const bindGutters = () => {
+        const gutters = shell.querySelector<HTMLElement>(".cm-gutters");
+        if (gutters && !guttersObserved) {
+          ro.observe(gutters);
+          guttersObserved = true;
+        }
+      };
+      bindGutters();
+      const gutterObs = new MutationObserver(bindGutters);
+      gutterObs.observe(shell, { childList: true, subtree: true });
       window.addEventListener("resize", applyGutterShift);
       return () => {
         ro.disconnect();
+        gutterObs.disconnect();
         window.removeEventListener("resize", applyGutterShift);
       };
     }, [contentWidth, editorFont, defaultFontSize, lineHeight, textIndent, textJustify]);

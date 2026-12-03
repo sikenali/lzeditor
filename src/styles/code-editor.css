@@ -114,3 +114,39 @@ html[data-theme="dark"] .code-editor-shell {
   from  { background: var(--accent-a30, var(--color-primary-soft)); }
   to    { background: transparent; }
 }
+
+/* ── #138：源码模式插件装饰 ── */
+
+/* 折叠 gutter：箭头插在行号左侧，与行号一起随正文列平移；柔和的悬停强调 */
+.code-editor-shell .cm-foldGutter .cm-gutterElement  {
+  width: 16px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease);
+}
+.code-editor-shell .cm-foldGutter .cm-gutterElement:hover  {
+  color: var(--accent-text, var(--accent-primary));
+  background: transparent;
+}
+.code-editor-shell .cm-foldGutter-open,
+.code-editor-shell .cm-foldGutter-folded  { opacity: 0.72; }
+.code-editor-shell .cm-foldGutter-open:hover,
+.code-editor-shell .cm-foldGutter-folded:hover  { opacity: 1; }
+
+/* 括号配对：配对括号同色底 + 描边；失配括号红色警示 */
+.code-editor-shell .cm-matchingBracket  {
+  background: var(--accent-a20, var(--accent-a30, rgba(0, 150, 255, 0.15)));
+  outline: 1px solid var(--accent-primary);
+  border-radius: 2px;
+}
+.code-editor-shell .cm-nonmatchingBracket  {
+  background: var(--danger-bg, rgba(220, 38, 38, 0.16));
+  border-radius: 2px;
+}
+
+/* 选中项全文高亮：比选区底色更淡，不喧宾夺主 */
+.code-editor-shell .cm-selectionMatch  {
+  background: var(--accent-a15, var(--accent-a20, rgba(0, 150, 255, 0.1)));
+  border-radius: 2px;
+}
