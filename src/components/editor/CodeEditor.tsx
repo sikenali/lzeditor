@@ -1,5 +1,7 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { EditorView } from "@codemirror/view";
+import { EditorView as CMView } from "@codemirror/view";
+import { foldEffect, foldedRanges, unfoldEffect } from "@codemirror/language";
 import { createCM6EditorFacade } from "./facade/cm6/CM6EditorFacade";
 import { buildCM6Core, createCm6Settings, type Cm6Settings } from "./facade/cm6/cm6-extensions";
 import { installAssist } from "./facade/cm6/cm6-assist";
@@ -89,13 +91,34 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
     cmSettingsRef.current = cmSettings;
     const settingsCtrl = useRef(createCm6Settings());
 
+    // #138：已折叠处数——顶栏反馈（全部折叠后「N 处已折叠」）。折叠/展开经
+    // foldEffect/unfoldEffect 变更文档，update 监听在 doc 或折叠状态变化时重算。
+    const [foldCount, setFoldCount] = useState(0);
+
     // Mount: create the CM6 view + facade over the shell, seed the source,
     // subscribe, register, and expose the scroll container for scroll-sync.
     useEffect(() => {
       const shell = shellRef.current;
       if (!shell) return;
       const { facade, view, destroy } = createCM6EditorFacade(shell, {
-        extensions: [...buildCM6Core(), ...settingsCtrl.current.build(cmSettingsRef.current)],
+        // #138：折叠计数——foldEffect/unfoldEffect 或文档变化时重算已折叠范围数，
+        // 顶栏显示「N 处已折叠」反馈。折叠 gutter 点击/快捷键都走这些 effect；
+        // update 监听经 update.view 拿到视图，无需在构建期前向引用。
+        extensions: [
+          ...buildCM6Core(),
+          ...settingsCtrl.current.build(cmSettingsRef.current),
+          CMView.updateListener.of((update) => {
+            // 折叠/展开只发 effect（不改文档，docChanged 为 false），而编辑正文
+            // 会清掉部分折叠——两种情况都要重算。纯光标/选区移动不触发。
+            const foldTouched = update.transactions.some((tr) =>
+              tr.effects.some((e) => e.is(foldEffect) || e.is(unfoldEffect)),
+            );
+            if (!foldTouched && !update.docChanged) return;
+            let n = 0;
+            foldedRanges(update.view.state).between(0, update.view.state.doc.length, () => { n += 1; });
+            setFoldCount(n);
+          }),
+        ],
       });
       handleRef.current = { facade, view, destroy };
       facade.setText(mdRef.current);
@@ -167,7 +190,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       style.setProperty("--cm-line-height", lineHeight ?? "1.7");
       style.setProperty("--cm-text-indent", textIndent ? "2em" : "0");
       style.setProperty("--cm-text-justify", textJustify ? "justify" : "start");
-      // CM6 gutter 默认贴编辑器最左缘；按内容列左缘 + 41px 偏移把它平移到正文旁边
+      // CM6 gutter 默认贴编辑器最左缘；按内容列左缘 + 偏移把它平移到正文旁边
       // （与 Milkdown 行号栏同一位置）。用 transform 只做视觉平移，不改变 CM6 布局。
       // #138：折叠 gutter（.cm-foldGutter）插在行号左侧，需把它的宽度一并减去，
       // 否则行号会被折叠箭头往右顶开、不再贴齐正文列。
@@ -175,7 +198,11 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         const w = shell.clientWidth;
         const foldW =
           shell.querySelector<HTMLElement>(".cm-foldGutter")?.getBoundingClientRect().width ?? 0;
-        const shift = Math.max(0, (w - widthNum) / 2 + 96 - 41 - foldW);
+        // 行号 gutter 宽度动态量（关闭行号时不存在 → 0）；不能硬编码 41px，
+        // 否则关行号时整个 gutter 会多左移一个行号位，折叠箭头不再贴齐正文列。
+        const lineNumW =
+          shell.querySelector<HTMLElement>(".cm-lineNumbers")?.getBoundingClientRect().width ?? 0;
+        const shift = Math.max(0, (w - widthNum) / 2 + 96 - lineNumW - foldW);
         style.setProperty("--cm-gutter-shift", `${shift}px`);
       };
       applyGutterShift();
@@ -235,6 +262,9 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             Markdown 源码
           </span>
           <div className="code-mode-strip-actions">
+            {foldCount > 0 && (
+              <span className="code-mode-strip-count" data-title="已折叠">{foldCount} 处已折叠</span>
+            )}
             <button
               type="button"
               className="code-mode-strip-btn"

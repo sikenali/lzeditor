@@ -69,6 +69,18 @@
 }
 .code-mode-strip-btn .remix { font-size: 15px; }
 
+/* #138：已折叠处数反馈——折叠后顶栏显示「N 处已折叠」，柔和强调色胶囊 */
+.code-mode-strip-count {
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--accent-text, var(--accent-primary));
+  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 12%, transparent));
+}
+
 /* #138：导航 rail 锚定在 shell（position:relative）顶 10px；顶栏 36px 后，
    把 rail 下移到顶栏之下，避免与「全部折叠/展开」按钮重叠。
    选择器用 .scroll-rail.scroll-rail--preview 提高特异性，压过
