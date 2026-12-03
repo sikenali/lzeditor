@@ -163,8 +163,88 @@ ipcMain.on('window-maximize', () => {
 
 ipcMain.handle('window-is-maximized', () => mainWindow?.isMaximized() ?? false)
 
-// 设置页「数据存储 → 存储路径」：返回系统默认文档目录
-ipcMain.handle('storage:get-path', () => ({ ok: true, path: app.getPath('documents') }))
+/* ── #130：跨升级/重装的数据镜像 ────────────────────────────────
+ * localStorage 在卸载重装或清理缓存后可能丢失。把 lzeditor-* 键镜像到
+ * 用户文档目录下的 LZEditor/state.json（系统文档目录在重装后仍保留），
+ * 存储路径设置改变时把旧镜像迁移到新目录。 */
+const storagePointerFile = () => path.join(app.getPath('userData'), 'storage-path.txt')
+// 用户目录里的指针：userData 在卸载时可能被清掉，文档目录里的这份用来找回自定义路径。
+const docStoragePointerFile = () => path.join(app.getPath('documents'), '.lzeditor-storage-path')
+
+function readPointer(file: string): string {
+  try {
+    return fs.readFileSync(file, 'utf8').trim()
+  } catch {
+    return ''
+  }
+}
+
+function defaultStorageDir(): string {
+  return path.join(app.getPath('documents'), 'LZEditor')
+}
+
+function resolvedStorageDir(): string {
+  const fromUserData = readPointer(storagePointerFile())
+  if (fromUserData) return fromUserData
+  const fromDocuments = readPointer(docStoragePointerFile())
+  if (fromDocuments) return fromDocuments
+  return defaultStorageDir()
+}
+
+const stateFilePath = (dir: string) => path.join(dir, 'state.json')
+
+// 设置页「数据存储 → 存储路径」：返回当前生效的存储目录
+ipcMain.handle('storage:get-path', () => ({ ok: true, path: resolvedStorageDir() }))
+
+ipcMain.handle('state:load', () => {
+  try {
+    const file = stateFilePath(resolvedStorageDir())
+    if (!fs.existsSync(file)) return { ok: true, keys: {} }
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+    const keys = parsed?.keys && typeof parsed.keys === 'object' ? parsed.keys : parsed
+    return { ok: true, keys: keys && typeof keys === 'object' ? keys : {} }
+  } catch (err: any) {
+    return { ok: false, keys: {}, error: err?.message || 'load failed' }
+  }
+})
+
+ipcMain.handle('state:save', (_event, payload: { keys?: Record<string, string | null>; storagePath?: string }) => {
+  const keys = payload?.keys && typeof payload.keys === 'object' ? payload.keys : {}
+  const requested = typeof payload?.storagePath === 'string' ? payload.storagePath.trim() : ''
+  const oldDir = resolvedStorageDir()
+  const dir = requested || oldDir
+  try {
+    if (requested && path.resolve(requested) !== path.resolve(oldDir)) {
+      // 记录新目录（userData + 文档目录两份指针），并把旧镜像迁过去，
+      // 避免换路径或 userData 被清掉后下次启动读不到数据。
+      fs.mkdirSync(path.dirname(storagePointerFile()), { recursive: true })
+      fs.writeFileSync(storagePointerFile(), requested, 'utf8')
+      try { fs.writeFileSync(docStoragePointerFile(), requested, 'utf8') } catch { /* 文档目录不可写时忽略 */ }
+      fs.mkdirSync(dir, { recursive: true })
+      const oldFile = stateFilePath(oldDir)
+      const newFile = stateFilePath(dir)
+      if (fs.existsSync(oldFile) && !fs.existsSync(newFile)) {
+        fs.copyFileSync(oldFile, newFile)
+      }
+    }
+    fs.mkdirSync(dir, { recursive: true })
+    const file = stateFilePath(dir)
+    let state: Record<string, unknown> = {}
+    try {
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+      state = parsed?.keys && typeof parsed.keys === 'object' ? parsed.keys : parsed
+    } catch { /* 文件不存在或损坏则从空开始 */ }
+    if (!state || typeof state !== 'object') state = {}
+    for (const [key, value] of Object.entries(keys)) {
+      if (value === null) delete state[key]
+      else state[key] = value
+    }
+    fs.writeFileSync(file, JSON.stringify({ keys: state, updatedAt: Date.now() }), 'utf8')
+    return { ok: true }
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'save failed' }
+  }
+})
 
 ipcMain.on('window-close', () => {
   mainWindow?.close()

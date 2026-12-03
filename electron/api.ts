@@ -92,6 +92,14 @@ export interface ElectronAPI {
   // ── 设置页「数据存储 → 存储路径」：取系统默认文档目录 ──
   getStoragePath: () => Promise<{ ok: boolean; path?: string; error?: string }>
 
+  // ── #130：跨升级/重装的数据镜像（设置、文档、API Key 等）──
+  stateLoad: () => Promise<{ ok: boolean; keys?: Record<string, string | null>; error?: string }>
+  stateSave: (payload: {
+    keys: Record<string, string | null>
+    /** 用户设置的存储目录；空则沿用上次记录的目录或默认文档目录。 */
+    storagePath?: string
+  }) => Promise<{ ok: boolean; error?: string }>
+
   // ── 把渲染侧的行为设置同步给主进程（托盘图标、关窗即退）──
   sendSettings: (settings: Record<string, unknown>) => void
 

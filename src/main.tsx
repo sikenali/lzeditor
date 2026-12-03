@@ -6,6 +6,8 @@ import './styles/layer-order.css'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useSettingsStore, loadSettingsFromStorage, DEFAULT_SETTINGS } from './store/settingsStore'
+import { rehydrateEditorStoreFromStorage } from './store/editorStore'
+import { hydratePersistentState } from './utils/persistBackup'
 import { applyTheme } from './hooks/useTheme'
 import { applyTypographyTheme } from './styles/typography-themes'
 import { DEFAULT_TYPOGRAPHY_THEME } from './styles/acks-mapping'
@@ -24,18 +26,30 @@ import './styles/app.css'
 import './styles/welcome-screen.css'
 import './styles/scroll-rail.css'
 
-// Restore persisted settings and apply theme synchronously before first
-// paint to avoid a flash of wrong theme.
-const saved = loadSettingsFromStorage()
-useSettingsStore.setState({ ...DEFAULT_SETTINGS, ...saved })
-const state = useSettingsStore.getState()
-applyTheme(state.theme, state.accentColor)
-applyTypographyTheme(state.typographyTheme || DEFAULT_TYPOGRAPHY_THEME)
+/**
+ * #130：先恢复升级/重装前的数据镜像，再装载设置与文档库。
+ * 镜像恢复只补本机缺失的键，不会覆盖当前会话已有数据。
+ */
+async function boot(): Promise<void> {
+  await hydratePersistentState()
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </React.StrictMode>,
-)
+  // Restore persisted settings and apply theme synchronously before first
+  // paint to avoid a flash of wrong theme.
+  const saved = loadSettingsFromStorage()
+  useSettingsStore.setState({ ...DEFAULT_SETTINGS, ...saved })
+  rehydrateEditorStoreFromStorage()
+
+  const state = useSettingsStore.getState()
+  applyTheme(state.theme, state.accentColor)
+  applyTypographyTheme(state.typographyTheme || DEFAULT_TYPOGRAPHY_THEME)
+
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </React.StrictMode>,
+  )
+}
+
+void boot()

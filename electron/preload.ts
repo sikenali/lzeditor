@@ -39,6 +39,10 @@ const api: ElectronAPI = {
   // 设置页「数据存储 → 存储路径」：取系统默认文档目录
   getStoragePath: () => ipcRenderer.invoke('storage:get-path'),
 
+  // #130：跨升级/重装的数据镜像（设置、文档、API Key 等）
+  stateLoad: () => ipcRenderer.invoke('state:load'),
+  stateSave: (payload) => ipcRenderer.invoke('state:save', payload),
+
   // 把渲染进程的行为设置同步给主进程（托盘图标、关窗即退等）
   sendSettings: (settings: Record<string, unknown>) => ipcRenderer.send('app:settings', settings),
 

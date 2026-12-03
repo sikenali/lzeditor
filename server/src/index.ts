@@ -33,6 +33,28 @@ const DATA_DIR = process.env.DATA_DIR
   || process.env.LZEDITOR_DATA_DIR
   || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data')
 const VERSIONS_FILE = path.join(DATA_DIR, 'versions.json')
+// #130：设置/文档/API Key 的镜像文件，放在持久卷里，升级/重装后仍可恢复。
+const STATE_FILE = path.join(DATA_DIR, 'state.json')
+
+let appState: Record<string, string | null> = loadAppState()
+
+function loadAppState(): Record<string, string | null> {
+  try {
+    if (existsSync(STATE_FILE)) {
+      const parsed = JSON.parse(readFileSync(STATE_FILE, 'utf8'))
+      const keys = parsed?.keys && typeof parsed.keys === 'object' ? parsed.keys : parsed
+      if (keys && typeof keys === 'object') return keys
+    }
+  } catch { /* 损坏则从空开始 */ }
+  return {}
+}
+
+function persistAppState(): void {
+  try {
+    mkdirSync(DATA_DIR, { recursive: true })
+    writeFileSync(STATE_FILE, JSON.stringify({ keys: appState, updatedAt: Date.now() }))
+  } catch { /* 持久化失败不阻塞使用 */ }
+}
 
 /** 后端记录的保存快照。md/html 冗余存一份以便历史面板直接预览。 */
 interface StoredVersion {
@@ -111,12 +133,12 @@ function listVersions(docId: string): StoredVersion[] {
 }
 
 /** 读取 POST JSON body（上限防滥用）。 */
-function readBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+function readBody(req: http.IncomingMessage, limit = 2 * 1024 * 1024): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     let raw = ''
     req.on('data', (c) => {
       raw += c
-      if (raw.length > 2 * 1024 * 1024) { reject(new Error('body too large')); req.destroy() }
+      if (raw.length > limit) { reject(new Error('body too large')); req.destroy() }
     })
     req.on('end', () => {
       try { resolve(raw ? JSON.parse(raw) : {}) } catch { reject(new Error('bad json')) }
@@ -188,6 +210,37 @@ const server = http.createServer(async (req, res) => {
         return json(res, 400, { ok: false, error: String(e?.message || e) })
       }
     }
+  }
+
+  // #130：数据镜像。GET 返回持久卷里的 keys，POST 合并写入。
+  // 与其它路由一样同时接受带 /api 前缀与剥掉前缀两种路径。
+  if (p === '/api/state' || p === '/state') {
+    if (req.method === 'GET') {
+      return json(res, 200, { ok: true, keys: appState })
+    }
+    if (req.method === 'POST') {
+      try {
+        // 文档正文可能很大，镜像 body 上限放宽到 16MB。
+        const body = await readBody(req, 16 * 1024 * 1024)
+        const keys = body.keys
+        if (!keys || typeof keys !== 'object') {
+          return json(res, 400, { ok: false, error: 'keys required' })
+        }
+        for (const [key, value] of Object.entries(keys as Record<string, unknown>)) {
+          if (value === null) delete appState[key]
+          else if (typeof value === 'string') appState[key] = value
+        }
+        persistAppState()
+        return json(res, 200, { ok: true })
+      } catch (e: any) {
+        return json(res, 400, { ok: false, error: String(e?.message || e) })
+      }
+    }
+  }
+
+  // 设置页「数据存储 → 存储路径」：lpk 的持久卷挂载路径。
+  if (req.method === 'GET' && (p === '/api/storage-path' || p === '/storage-path')) {
+    return json(res, 200, { ok: true, path: DATA_DIR })
   }
 
   json(res, 404, { error: 'not found' })
