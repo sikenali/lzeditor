@@ -5,7 +5,6 @@ import { useAI } from '../../hooks/useAI'
 import { getEditorFacade } from './facade/registry'
 import { AI_MODES, QUICK_ACTIONS } from '../../shared/aiModes'
 import { mdToHtml } from '../../utils/mdToHtml'
-import { UiSwitch } from '../ui'
 import type { AIAction, ChatEntry } from '../../shared/types'
 
 /** 选区提示只展示开头，完整内容留在 title 里。 */
@@ -87,9 +86,7 @@ export const AIPanel: React.FC = () => {
   const apiKeys = useSettingsStore(s => s.apiKeys)
   const selectedModelId = useSettingsStore(s => s.selectedModelId)
   const setSelectedModelId = useSettingsStore(s => s.setSelectedModelId)
-  const toggleApiKey = useSettingsStore(s => s.toggleApiKey)
   const models = apiKeys || []
-  const activeModel = models.find(k => k.id === selectedModelId && k.enabled && k.key)
 
   /** 当前选中的快捷动作（覆盖默认 action）。 */
   const [selectedAction, setSelectedAction] = useState<AIAction>(null)
@@ -199,40 +196,6 @@ export const AIPanel: React.FC = () => {
         ))}
       </div>
 
-      {/* ── 模型选择（列出已添加模型，勾选启停 + 点击选中当前模型）── */}
-      {models.length > 0 && (
-        <div className="ai-chat-models" role="listbox" aria-label="选择模型">
-          <span className="ai-chat-models-label">
-            <span className="remix ri-robot-2-line"></span>
-            模型{activeModel ? `：${activeModel.modelName || activeModel.model}` : ''}
-          </span>
-          <div className="ai-chat-models-list">
-            {models.map(k => (
-              <label
-                key={k.id}
-                role="option"
-                aria-selected={selectedModelId === k.id}
-                className={`ai-chat-model${selectedModelId === k.id ? ' active' : ''}${k.enabled && k.key ? '' : ' disabled'}`}
-                onClick={() => k.enabled && k.key && setSelectedModelId(k.id)}
-                title={`${k.provider} · ${k.modelName || k.model}`}
-              >
-                <UiSwitch size="sm" checked={k.enabled} onChange={() => toggleApiKey(k.id)} />
-                <span className="ai-chat-model-name">{k.modelName || k.model}</span>
-                <span className="ai-chat-model-provider">{k.provider}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-      {models.length === 0 && (
-        <div className="ai-chat-models ai-chat-models--empty">
-          <span className="ai-chat-models-label">
-            <span className="remix ri-robot-2-line"></span>
-            暂无模型，请到「设置 → 模型管理」添加
-          </span>
-        </div>
-      )}
-
       {/* ── 消息列表 ── */}
       <div className="ai-chat-messages" ref={listRef}>
         {messages.length === 0 && (
@@ -294,6 +257,38 @@ export const AIPanel: React.FC = () => {
             </button>
           )}
         </div>
+
+        {/* #95：模型选择移到输入区左下角下拉框（多个下拉切换、单个直接显示）；
+            顶部模型区块已移除。 */}
+        {models.length > 0 && (
+          <div className="ai-chat-model-picker">
+            <span className="remix ri-robot-2-line"></span>
+            {models.length === 1 ? (
+              <span className="ai-chat-model-picker-name" title={`${models[0].provider} · ${models[0].modelName || models[0].model}`}>
+                {models[0].modelName || models[0].model}
+              </span>
+            ) : (
+              <select
+                className="ai-chat-model-select"
+                aria-label="选择模型"
+                value={selectedModelId}
+                onChange={(e) => setSelectedModelId(e.target.value)}
+              >
+                {models.map(k => (
+                  <option key={k.id} value={k.id} disabled={!k.enabled || !k.key}>
+                    {k.modelName || k.model} · {k.provider}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        )}
+        {models.length === 0 && (
+          <div className="ai-chat-model-picker ai-chat-model-picker--empty">
+            <span className="remix ri-robot-2-line"></span>
+            <span>暂无模型，请到「设置 → 模型管理」添加</span>
+          </div>
+        )}
 
         {panelSelectedText && (
           <div className="ai-chat-context" title={panelSelectedText}>

@@ -358,7 +358,8 @@
 }
 
 .history-preview-doc  {
-  max-width: 680px;
+  /* #92：历史预览按即时预览的内容显示优化，宽度放宽到类似 iPad（更接近即时预览的宽版内容）。 */
+  max-width: 860px;
   margin: 0 auto;
   color: var(--text-secondary);
   font-size: 14px;
@@ -639,7 +640,8 @@
   width: 120px;
   overflow: hidden;
   border-right: 0.6px solid var(--border-subtle);
-  background: var(--chrome-surface);
+  /* #90：主题卡栏背景随内容主题（与 #74/#80 应用级内容主题一致）。 */
+  background: var(--doc-bg, var(--chrome-surface));
   display: flex;
   flex-direction: column;
   transition: width var(--t-slow) var(--ease);
@@ -788,6 +790,8 @@
   flex: 1; min-height: 0;
   display: flex; flex-direction: column;
   overflow: hidden;
+  /* #88：排版模式内容区背景随内容主题。 */
+  background: var(--doc-bg, var(--background));
 }
 .style-main-col .read-mode-body .device-preview-bar  {
   flex-shrink: 0;

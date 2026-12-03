@@ -9,7 +9,8 @@
   align-items: center;
   padding: 3px 10px;
   min-height: 32px;
-  background: var(--bg-code);
+  /* #98：与 read-mode-toolbar 同款卡片，背景随内容主题。 */
+  background: var(--doc-code-bg, var(--bg-code));
   border: 0.7px solid var(--border-subtle);
   border-radius: 12px;
   margin: 8px 12px 2px;

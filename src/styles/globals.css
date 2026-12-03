@@ -3104,7 +3104,8 @@ span.notranslate[data-translate-ignore]  {
   align-items: center;
   gap: 12px;
   padding: 10px 20px;
-  background: var(--bg-code);
+  /* #98：与 device-preview-bar 同款卡片，背景随内容主题。 */
+  background: var(--doc-code-bg, var(--bg-code));
   border-radius: 12px;
   border: 0.7px solid var(--border-subtle);
   margin-bottom: 8px;
@@ -3115,20 +3116,9 @@ span.notranslate[data-translate-ignore]  {
   gap: 6px;
   justify-content: flex-start;
 }
+/* 退出阅读按钮复用 read-tool-btn 的完整样式，这里只负责贴右对齐。 */
 .read-mode-exit-btn  {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   justify-self: end;
-  padding: 6px 14px;
-  border: 0.7px solid var(--border-subtle);
-  border-radius: 8px;
-  background: var(--accent-a5);
-  color: var(--accent-text, var(--accent-primary));
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
 }
 .read-tool-btn  {
   display: flex; align-items: center; gap: 4px;
@@ -3150,6 +3140,8 @@ span.notranslate[data-translate-ignore]  {
 .read-mode-body  {
   display: flex; flex-direction: row;
   flex: 1; min-height: 0; overflow: hidden;
+  /* #88：阅读/排版模式内容区背景随内容主题（与 #74/#80 应用级内容主题一致）。 */
+  background: var(--doc-bg, var(--background));
 }
 .read-mode-body[class*="column"]  { flex-direction: column; }
 .read-tag  {

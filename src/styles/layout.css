@@ -1,5 +1,12 @@
 /* Layout Styles — LZMail warm Oriental design × Apple material depth */
 
+/* #85：侧边 UI（顶栏/左导航/文档库/菜单）默认可被点击选中文字，导致打开文档库时
+   整块侧边「被全选」。这里禁止侧边 UI 的文本选择，输入框仍保留可选中。
+   （文档库的 user-select 并入其原定义块，避免新建块干扰 CSS 断言。） */
+.toolbar, .app-left-toolbar, .rail-nav { user-select: none; -webkit-user-select: none; }
+.toolbar input, .app-left-toolbar input, .sidebar-library input, .sidebar-library textarea,
+.toolbar select, .app-left-toolbar select { user-select: text; -webkit-user-select: text; }
+
 /* ── Toolbar — DESIGN.md §2.1 TopNav: 56px（2026-11-17 收窄，小圆点不被遮挡）, padding 24, 0.7px border ── */
 .toolbar  {
   display: flex; align-items: center; justify-content: space-between;
@@ -99,7 +106,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 
 /* ── Toolbar Button — 76px wide, vertical icon+label ── */
 .toolbar-btn  {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
   width: 76px; height: 49px; gap: 2px; padding: 0 0 10px;
   transition: background var(--t-fast); cursor: pointer;
   border-radius: 8px; border: none; background: transparent; position: relative;
@@ -114,7 +121,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 .toolbar-btn::before  {
   content: '';
   position: absolute;
-  inset: 2px 8px 10px 8px;  /* 底部让出 10px 给小圆点 */
+  inset: 0 8px 10px 8px;  /* #67：顶部覆盖到顶（修复 hover 背景上部缺一块），底部让出 10px 给小圆点 */
   border-radius: 7px;
   background: transparent;
   transition: background var(--t-fast);
@@ -285,7 +292,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 /* ── Document Meta Bar ── */
 .document-meta-bar  {
   display: flex; align-items: center; gap: 12px;
-  padding: 8px 0; background: var(--doc-bg, var(--chrome-surface));
+  padding: 4px 0; background: var(--doc-bg, var(--chrome-surface));
   border-bottom: 0.7px solid var(--chrome-surface-border); flex-shrink: 0;
 }
 .meta-item.path  {
@@ -313,7 +320,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 .meta-tabs::-webkit-scrollbar  { display: none; }
 .meta-tab  {
   display: flex; align-items: center; gap: 6px;
-  padding: 4px 10px 4px 8px;
+  padding: 3px 10px 3px 8px;
   border-radius: 8px 8px 0 0;
   font-size: 12px; color: var(--text-muted);
   background: transparent; border: none; cursor: pointer;
@@ -324,7 +331,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 .meta-tab:hover  { background: var(--bg-hover); color: var(--text-secondary); }
 .meta-tab.active  {
-  background: var(--chrome-surface-hover); color: var(--text-primary);
+  /* #87：选中态背景与文档库其它表面统一到内容主题表面色（随内容主题）。 */
+  background: var(--doc-code-bg, var(--chrome-surface-hover)); color: var(--text-primary);
   border-color: var(--chrome-surface-border); font-weight: 500;
 }
 .meta-tab-icon  { font-size: 12px; flex-shrink: 0; opacity: 0.6; }
@@ -508,8 +516,9 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   justify-content: space-between;
   gap: 8px;
   padding: 8px 8px;
-  border-top: 0.7px solid var(--glass-border);
-  background: var(--chrome-surface);
+  border-top: 0.7px solid var(--doc-border, var(--glass-border));
+  /* 大纲底部与侧栏头部一致，随内容主题底色切换 */
+  background: var(--doc-bg, var(--chrome-surface));
 }
 .sidebar-outline .outline-footer-label  {
   display: inline-flex;
@@ -699,6 +708,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   flex-direction: column;
   overflow: hidden;
   border-right: 0.6px solid var(--glass-border);
+  /* #85：文档库侧边默认不可被点击选中文字，避免打开时整块「被全选」。 */
+  user-select: none; -webkit-user-select: none;
   background: rgba(var(--bg-rgb), 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -925,7 +936,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 .library-add-folder-btn  {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 9px 12px; border-radius: 10px; border: 0.7px solid var(--border-default);
-  background: var(--bg-code); color: var(--text-primary); cursor: pointer;
+  /* #87：与文档库其它表面统一到内容主题表面色（随内容主题）。 */
+  background: var(--doc-code-bg, var(--bg-code)); color: var(--text-primary); cursor: pointer;
 }
 .library-add-folder-btn:hover  { border-color: var(--accent-primary); color: var(--accent-text, var(--accent-primary)); }
 .library-empty-state.compact  { padding: 18px 10px; }
@@ -1231,7 +1243,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   transition: background-color, color, border-color, box-shadow, opacity, transform var(--t-fast);
 }
 .library-tree-item:hover  {
-  background: var(--bg-hover);
+  /* #87：hover 背景与文档库其它表面统一到内容主题表面色（随内容主题）。 */
+  background: var(--doc-code-bg, var(--bg-hover));
   color: var(--text-primary);
 }
 .library-tree-item.active  {
@@ -1392,7 +1405,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   padding: 0 28px 0 32px;
   border: 0.6px solid var(--color-border);
   border-radius: var(--radius-btn);
-  background: var(--color-bg-secondary);
+  /* #87：与文档库其它表面统一到内容主题表面色（随内容主题）。 */
+  background: var(--doc-code-bg, var(--color-bg-secondary));
   color: var(--color-text-primary);
   font-size: 12px;
   outline: none;

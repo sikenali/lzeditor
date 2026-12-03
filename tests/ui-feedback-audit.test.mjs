@@ -218,7 +218,7 @@ test('AI 侧边栏应用/撤销/复制/停止/输入都驱动操作', () => {
   assert.match(aiPanel, /onClick=\{stop\}/, '停止生成 → stop')
   assert.match(aiPanel, /setPanelInput\(e\.target\.value\)/, '输入框 → setPanelInput')
   assert.match(aiPanel, /onClick=\{\(\) => useAIStore\.getState\(\)\.hidePanel\(\)\}/, '关闭 → hidePanel')
-  assert.match(aiPanel, /onChange=\{\(\) => toggleApiKey\(k\.id\)\}/, 'Key 开关 → toggleApiKey')
+  assert.match(aiPanel, /setSelectedModelId\(e\.target\.value\)/, '模型下拉框 → setSelectedModelId（#95）')
 })
 
 // ── 13. 公众号主题面板：标签/强调色/背景/标题选项都有反馈 ────────────────

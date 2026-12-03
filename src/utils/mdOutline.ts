@@ -71,7 +71,9 @@ export function parseMdOutline(md: string): MdOutlineItem[] {
         id: n === 0 ? base : `${base}-${n + 1}`,
         level,
         text,
-        pos: offset,
+        // #86：pos 指向标题「文字」起点（跳过 `#{level} ` 前缀），
+        // 否则大纲点击按 pos+text.length 选区会把 `## ` 前缀一并选中。
+        pos: offset + level + 1,
         line: i + 1,
         number: counters.slice(0, level).join('.'),
       })

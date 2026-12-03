@@ -977,6 +977,8 @@
 }
 .layout-card  {
   position: relative;
+  /* #97：grid 1fr 列默认 min-width:auto，长描述会把该列撑宽导致两卡不等宽；强制等宽。 */
+  min-width: 0;
   border: 1px solid var(--color-border);
   background: var(--color-bg-secondary);
   border-radius: 12px;
