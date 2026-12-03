@@ -66,7 +66,7 @@ function renderEditModeSection(s: any, u: any) {
 
 export const EditorSettingsTab: React.FC<{ s: any; u: any }> = ({ s, u }) => (
   <>
-    {renderKernelSection(s, u)}
     {renderEditModeSection(s, u)}
+    {renderKernelSection(s, u)}
   </>
 )

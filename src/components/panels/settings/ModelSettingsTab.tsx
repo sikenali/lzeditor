@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useSettingsStore } from '../../../store/settingsStore'
 import type { ApiKeyEntry } from '../../../shared/types'
-import { UiSelect, UiSelectCard, UiInput, UiButton, UiTip, UiModal, UiSwitch } from '../../ui'
+import { UiSelect, UiInput, UiButton, UiTip, UiModal, UiSwitch } from '../../ui'
 import { toast } from '../../../utils/toast'
 import { resolveApiUrl } from '../../../utils/apiUrl'
 
@@ -85,12 +85,14 @@ function maskKey(key: string): string {
 
 type ConfigTab = 'provider' | 'custom'
 
-export const ModelSettingsTab: React.FC = () => {
+export const ModelSettingsTab: React.FC<{ subTab: string; setSubTab: (id: string) => void }> = ({ subTab, setSubTab }) => {
   const s = useSettingsStore()
   const u = s.updateSetting
   const apiKeys: ApiKeyEntry[] = s.apiKeys || []
 
-  const [configTab, setConfigTabState] = useState<ConfigTab>(s.modelConfigTab === 'custom' ? 'custom' : 'provider')
+  // #133：模型设置标签化 —— 顶部标签条由 SettingsDialog 的 subTab 驱动，
+  // 这里只把它收敛成 provider/custom，不再维护内部 configTab 副本。
+  const configTab: ConfigTab = subTab === 'custom' ? 'custom' : 'provider'
   const [keyInput, setKeyInput] = useState('')
   const [keyVisible, setKeyVisible] = useState(false)
 
@@ -122,7 +124,7 @@ export const ModelSettingsTab: React.FC = () => {
   const setCustomFormat = (v: 'openai' | 'anthropic') => { setCustomApiFormat(v); u('customApiFormat', v) }
   const setEndpointDraft = (v: string) => { setCustomEndpoint(v); u('customEndpoint', v) }
   const setModelDraft = (v: string) => { setCustomModelId(v); u('customModelId', v) }
-  const setConfigTab = (v: ConfigTab) => { setConfigTabState(v); u('modelConfigTab', v) }
+  const setConfigTab = (v: ConfigTab) => { setSubTab(v); u('modelConfigTab', v) }
 
   useEffect(() => {
     // 每次打开设置面板都从 store 还原草稿，不能只在首次挂载时读一次
@@ -131,7 +133,6 @@ export const ModelSettingsTab: React.FC = () => {
     setCustomModelId(s.customModelId || '')
     setSelectedProvider(s.selectedProvider || '')
     setSelectedModelName(s.selectedModelName || '')
-    setConfigTabState(s.modelConfigTab === 'custom' ? 'custom' : 'provider')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -290,46 +291,14 @@ export const ModelSettingsTab: React.FC = () => {
 
   return (
     <div className="model-view">
-      {/* 页面头部卡片（modal 内已按 bid 隐藏，保留 JSX 供回退） */}
-      <div className="page-header-card">
-        <div className="page-header-content">
-          <div className="page-header-info">
-            <div className="page-breadcrumb">
-              <span>首页</span>
-              <span className="sep">/</span>
-              <span>设置中心</span>
-              <span className="sep">/</span>
-              <span className="current">模型管理</span>
-            </div>
-            <div className="page-header-title">
-              <h1>模型管理</h1>
-              <p>配置 AI 大模型服务商与 API Key 连接</p>
-            </div>
-          </div>
+      {/* 配置面板 */}
+      <div className="settings-section model-card">
+        <div className="settings-section-title settings-section-title--row">
+          <span>API Key</span>
           <button type="button" className="page-reset-button" onClick={resetForm}>
             <span className="remix ri-restart-line"></span>
             清空表单
           </button>
-        </div>
-      </div>
-
-      {/* 配置面板 */}
-      <div className="settings-section model-card">
-        <div className="settings-section-title"><span>API Key</span></div>
-
-        <div className="density-group">
-          <UiSelectCard
-            selected={configTab === 'provider'}
-            title="模型制造商"
-            desc="从内置服务商列表选择模型并填写 API Key"
-            onClick={() => setConfigTab('provider')}
-          />
-          <UiSelectCard
-            selected={configTab === 'custom'}
-            title="自定义配置"
-            desc="手动填写 API 格式、端点地址和模型 ID"
-            onClick={() => setConfigTab('custom')}
-          />
         </div>
 
         <div className="config-form">

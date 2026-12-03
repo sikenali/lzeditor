@@ -173,37 +173,24 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   transform: translate(-50%, -50%);
 }
 .toolbar-icon-only .toolbar-label  { display: none; }
-/* showToolbarLabels 开启（.toolbar-hover-labels）时：hover 在图标下方显示标题（绝对定位，不挤布局） */
+/* showToolbarLabels 关闭（.toolbar-icon-only.toolbar-hover-labels）时：
+   hover / 键盘焦点在图标下方弹出标题。两组选择器共用同一套 chrome 令牌 + blur，
+   与 footer/statusbar 的 [data-title] 提示样式统一，不再各写各的。
+   注：content 只作用于伪元素，.toolbar-label 是真实元素，attr(data-title) 对其无副作用。 */
 .toolbar-icon-only.toolbar-hover-labels .toolbar-btn:hover .toolbar-label,
-.toolbar-icon-only.toolbar-hover-labels .toolbar-btn:focus-visible .toolbar-label  {
+.toolbar-icon-only.toolbar-hover-labels .toolbar-btn:focus-visible .toolbar-label,
+.toolbar-icon-only.toolbar-hover-labels .toolbar-btn[data-title]:hover::after,
+.toolbar-icon-only.toolbar-hover-labels .toolbar-btn[data-title]:focus-visible::after  {
+  content: attr(data-title);
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
   display: block;
   white-space: nowrap;
   padding: 3px 8px;
   border-radius: 5px;
-  font-size: 11px;
-  color: var(--color-text-body);
-  background: var(--color-bg-card);
-  border: 0.7px solid var(--color-border);
-  box-shadow: var(--color-popover-shadow);
-  z-index: 200;
-  pointer-events: none;
-}
-
-/* ── Toolbar button hover tooltip (below icon, no arrow) ── */
-.toolbar-icon-only .toolbar-btn[data-title]:hover::after  {
-  content: attr(data-title);
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 3px 8px;
-  border-radius: 5px;
   font-size: 12px;
-  white-space: nowrap;
   pointer-events: none;
   z-index: 1000;
   background: var(--chrome-tooltip-bg, var(--color-bg-card));

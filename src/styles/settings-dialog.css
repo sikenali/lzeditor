@@ -705,7 +705,7 @@
 .settings-content  {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   padding: 0;
   font-size: 15px;
 }
@@ -717,7 +717,7 @@
 .theme-settings-view  {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 /* Section card chrome (DESIGN.md §5.4 / bid-maker .section-card)
@@ -726,7 +726,7 @@
   background: var(--color-bg-white);
   border: 0.6px solid var(--color-border-soft);
   border-radius: 16px;
-  padding: 24px 28px;
+  padding: 20px 24px;
   margin-bottom: 0;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -760,6 +760,14 @@
   box-shadow: 0 0 6px rgba(var(--tech-cyan-rgb), 0.35);
   margin-right: 8px;
 }
+/* 标题行右侧动作（如「清空表单」）：标题与按钮两端对齐，仍保留发光条 */
+.settings-section-title--row  {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.settings-section-title--row > span:first-child  { display: inline-flex; align-items: center; }
 /* ═══════════════════════════════════════════
    主题设置 — DESIGN.md §4 / bid-maker ThemeSettingsView.vue
 ═════════════════════════════════════════════ */
@@ -829,6 +837,14 @@
 }
 .page-reset-button:hover  { background: var(--color-bg-secondary); }
 .page-reset-button .remix  { font-size: 18px; }
+/* 收进分区标题行（#133）：清空表单按钮缩为小号，不再顶满 48px 高 */
+.settings-section-title--row .page-reset-button  {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.settings-section-title--row .page-reset-button .remix  { font-size: 15px; }
 
 /* 卡片右上角勾选徽标 */
 .theme-card-check,
@@ -1251,13 +1267,6 @@
 .settings-section.model-card  {
   padding: 16px 20px;
 }
-
-.density-group  {
-  display: flex;
-  gap: 24px;
-  margin-top: 20px;
-}
-.density-group > *  { flex: 1; min-width: 0; display: flex; }
 
 .config-form  {
   margin-top: 24px;

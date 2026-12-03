@@ -15,10 +15,21 @@ type SubTab = { id: string; label: string; icon: string }
 
 /* ── 顶层导航（DESIGN.md §3.3 / bid-maker SettingsModal.vue） ── */
 const NAV_GROUPS: { id: SettingsGroup; label: string; icon: string; subs: SubTab[] }[] = [
-  { id: 'theme', label: '主题设置', icon: 'ri-palette-line', subs: [] },
+  {
+    id: 'theme', label: '主题设置', icon: 'ri-palette-line',
+    subs: [
+      { id: 'appearance', label: '外观主题', icon: 'ri-palette-line' },
+      { id: 'content', label: '内容主题', icon: 'ri-article-line' },
+      { id: 'accent', label: '强调色', icon: 'ri-paint-brush-line' },
+      { id: 'nav', label: '导航布局', icon: 'ri-layout-line' },
+    ],
+  },
   {
     id: 'ai', label: '模型管理', icon: 'ri-cpu-line',
-    subs: [],
+    subs: [
+      { id: 'provider', label: '模型制造商', icon: 'ri-server-line' },
+      { id: 'custom', label: '自定义配置', icon: 'ri-settings-4-line' },
+    ],
   },
   {
     id: 'profile', label: '个性设置', icon: 'ri-user-settings-line',
@@ -33,10 +44,10 @@ const NAV_GROUPS: { id: SettingsGroup; label: string; icon: string; subs: SubTab
   { id: 'about', label: '关于', icon: 'ri-information-line', subs: [] },
 ]
 
-/* 面板长宽：紧凑化（优化 #30）—— 更小的窗口，字体/间距在 settings-dialog.css 统一收紧 */
-const PANEL_WIDTH = '74vw'
-const PANEL_HEIGHT = '82vh'
-const PANEL_MAX_WIDTH = 1040
+/* 面板长宽：#134 紧凑化 —— 比旧值（74vw × 82vh / 1040）更小更协调 */
+const PANEL_WIDTH = '66vw'
+const PANEL_HEIGHT = '76vh'
+const PANEL_MAX_WIDTH = 920
 
 export const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const settings = useSettingsStore()
@@ -50,9 +61,12 @@ export const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =
   const group = allGroups.find(g => g.id === activeGroup) ?? allGroups[0]
   const subs = group.subs
 
-  // 分组切换时把子标签复位到第一个
+  // 分组切换时把子标签复位到第一个；ai 组按记忆的 modelConfigTab 恢复（provider/custom）
   useEffect(() => {
-    if (subs.length && !subs.some(t => t.id === subTab)) setSubTab(subs[0].id)
+    if (subs.length && !subs.some(t => t.id === subTab)) {
+      const fallback = group.id === 'ai' && settings.modelConfigTab === 'custom' ? 'custom' : subs[0]?.id
+      setSubTab(fallback ?? '')
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeGroup])
 
@@ -96,8 +110,8 @@ export const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =
 
   const settingsContent = (
     <div className="settings-content">
-      {group.id === 'theme' && <ThemeSettingsView s={settings} u={updateSetting} />}
-      {group.id === 'ai' && <ModelSettingsTab />}
+      {group.id === 'theme' && <ThemeSettingsView s={settings} u={updateSetting} subTab={subTab} />}
+      {group.id === 'ai' && <ModelSettingsTab subTab={subTab} setSubTab={setSubTab} />}
       {group.id === 'profile' && (
         // subTab 可能残留旧值（如已删除的 'content'），归一为第一个子标签（编辑设置）
         subTab === 'layout'
@@ -167,7 +181,7 @@ const CONTENT_THEME_OPTIONS = [
   { id: 'forest', name: '森林 · 低饱和绿', bg: '#f5f7f2', darkBg: '#141a12' },
 ] as const
 
-function ThemeSettingsView({ s, u }: { s: any; u: any }) {
+function ThemeSettingsView({ s, u, subTab }: { s: any; u: any; subTab: string }) {
   const theme = s.theme
   const accent = s.accentColor
   const navMode = s.navMode || 'top'
@@ -187,135 +201,123 @@ function ThemeSettingsView({ s, u }: { s: any; u: any }) {
     toast(`已切换布局：${name}`)
   }
 
+  // #133：主题设置标签化 —— 外观主题 / 内容主题 / 强调色 / 导航布局 4 个标签，
+  // 每个标签只渲染自己的设置区（与「个性设置」的子标签一致）。
   return (
     <div className="theme-settings-view">
-      {/* 页面头部卡片 */}
-      <div className="page-header-card">
-        <div className="page-header-content">
-          <div className="page-header-info">
-            <div className="page-breadcrumb">
-              <span>首页</span>
-              <span className="sep">/</span>
-              <span>设置中心</span>
-              <span className="sep">/</span>
-              <span className="current">主题设置</span>
-            </div>
-            <div className="page-header-title">
-              <h1>主题设置</h1>
-              <p>统一切换外观底色、强调色与导航布局模式，修改即时生效</p>
-            </div>
+      {subTab === 'content' && (
+        <div className="settings-section">
+          <div className="settings-section-title">
+            <span>内容主题</span>
+          </div>
+          <div className="theme-group">
+            {CONTENT_THEME_OPTIONS.map(t => (
+              <div
+                key={t.id}
+                className={`theme-preview-card${contentTheme === t.id ? ' active' : ''}`}
+                onClick={() => u('contentTheme', t.id)}
+              >
+                {contentTheme === t.id && <span className="remix theme-card-check ri-check-line"></span>}
+                <div className="theme-preview-thumb" style={{ backgroundColor: resolvedDark ? t.darkBg : t.bg }} />
+                <div className="theme-preview-info">
+                  <div className="theme-preview-name">{t.name}</div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      )}
 
-      {/* 外观主题 */}
-      <div className="settings-section">
-        <div className="settings-section-title">
-          <span>外观主题</span>
-        </div>
-        <div className="theme-group">
-          {THEME_OPTIONS.map(t => (
-            <div
-              key={t.id}
-              className={`theme-preview-card${theme === t.id ? ' active' : ''}`}
-              onClick={() => u('theme', t.id)}
-            >
-              {theme === t.id && <span className="remix theme-card-check ri-check-line"></span>}
-              <div className="theme-preview-thumb" style={{ backgroundColor: t.previewBg }}>
-                <div className="theme-thumb-topbar" style={{ backgroundColor: t.topbar }}></div>
-                <div className="theme-thumb-content" style={{ backgroundColor: t.content }}></div>
+      {subTab === 'accent' && (
+        <div className="settings-section">
+          <div className="settings-section-title">
+            <span>强调色</span>
+          </div>
+          <div className="accent-group">
+            {ACCENT_PRESETS.map(p => (
+              <div
+                key={p.id}
+                className="accent-item"
+                onClick={() => u('accentColor', p.id)}
+              >
+                <div className={`accent-circle${accent === p.id ? ' current' : ''}`} style={{ backgroundColor: p.color }}>
+                  {accent === p.id && <span className="remix accent-check-icon ri-check-line"></span>}
+                </div>
+                <div className={`accent-name${accent === p.id ? ' current' : ''}`}>{p.name}</div>
               </div>
-              <div className="theme-preview-info">
-                <div className="theme-preview-name">{t.name}</div>
-                {t.desc && <div className="theme-preview-desc">{t.desc}</div>}
+            ))}
+            {/* 自定义色：保留 lzeditor 原有的取色能力，样式与预设色盘统一 */}
+            <label className="accent-item" title="自定义颜色">
+              <div
+                className={`accent-circle accent-circle-custom${isCustomAccent ? ' active' : ''}`}
+                style={isCustomAccent ? { backgroundColor: accent } : undefined}
+              >
+                <input
+                  type="color"
+                  value={getAccentColor(accent)}
+                  onChange={e => u('accentColor', e.target.value)}
+                />
+                <span className={`remix ${isCustomAccent ? 'accent-check-icon ri-check-line' : 'accent-plus-icon ri-add-line'}`}></span>
               </div>
-            </div>
-          ))}
+              <div className={`accent-name${isCustomAccent ? ' current' : ''}`}>自定义</div>
+            </label>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* 内容主题：编辑区/预览/阅读模式共用的文档调色板 */}
-      <div className="settings-section">
-        <div className="settings-section-title">
-          <span>内容主题</span>
-        </div>
-        <div className="theme-group">
-          {CONTENT_THEME_OPTIONS.map(t => (
-            <div
-              key={t.id}
-              className={`theme-preview-card${contentTheme === t.id ? ' active' : ''}`}
-              onClick={() => u('contentTheme', t.id)}
-            >
-              {contentTheme === t.id && <span className="remix theme-card-check ri-check-line"></span>}
-              <div className="theme-preview-thumb" style={{ backgroundColor: resolvedDark ? t.darkBg : t.bg }} />
-              <div className="theme-preview-info">
-                <div className="theme-preview-name">{t.name}</div>
+      {subTab === 'nav' && (
+        <div className="settings-section">
+          <div className="settings-section-title">
+            <span>导航布局</span>
+          </div>
+          <div className="layout-group">
+            {LAYOUT_OPTIONS.map(l => (
+              <div
+                key={l.id}
+                className={`layout-card${navMode === l.id ? ' active' : ''}`}
+                onClick={() => changeLayout(l.id)}
+              >
+                {navMode === l.id && <span className="remix layout-card-check ri-check-line"></span>}
+                <div className="layout-preview">
+                  {l.id === 'top' ? <TopBarMockup /> : <SidebarMockup />}
+                </div>
+                <div className="layout-info">
+                  <div className="layout-name">{l.name}</div>
+                  <div className="layout-desc">{l.desc}</div>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* 强调色 */}
-      <div className="settings-section">
-        <div className="settings-section-title">
-          <span>强调色</span>
-        </div>
-        <div className="accent-group">
-          {ACCENT_PRESETS.map(p => (
-            <div
-              key={p.id}
-              className="accent-item"
-              onClick={() => u('accentColor', p.id)}
-            >
-              <div className={`accent-circle${accent === p.id ? ' current' : ''}`} style={{ backgroundColor: p.color }}>
-                {accent === p.id && <span className="remix accent-check-icon ri-check-line"></span>}
+      {/* 默认 / appearance：外观主题 */}
+      {subTab !== 'content' && subTab !== 'accent' && subTab !== 'nav' && (
+        <div className="settings-section">
+          <div className="settings-section-title">
+            <span>外观主题</span>
+          </div>
+          <div className="theme-group">
+            {THEME_OPTIONS.map(t => (
+              <div
+                key={t.id}
+                className={`theme-preview-card${theme === t.id ? ' active' : ''}`}
+                onClick={() => u('theme', t.id)}
+              >
+                {theme === t.id && <span className="remix theme-card-check ri-check-line"></span>}
+                <div className="theme-preview-thumb" style={{ backgroundColor: t.previewBg }}>
+                  <div className="theme-thumb-topbar" style={{ backgroundColor: t.topbar }}></div>
+                  <div className="theme-thumb-content" style={{ backgroundColor: t.content }}></div>
+                </div>
+                <div className="theme-preview-info">
+                  <div className="theme-preview-name">{t.name}</div>
+                  {t.desc && <div className="theme-preview-desc">{t.desc}</div>}
+                </div>
               </div>
-              <div className={`accent-name${accent === p.id ? ' current' : ''}`}>{p.name}</div>
-            </div>
-          ))}
-          {/* 自定义色：保留 lzeditor 原有的取色能力，样式与预设色盘统一 */}
-          <label className="accent-item" title="自定义颜色">
-            <div
-              className={`accent-circle accent-circle-custom${isCustomAccent ? ' active' : ''}`}
-              style={isCustomAccent ? { backgroundColor: accent } : undefined}
-            >
-              <input
-                type="color"
-                value={getAccentColor(accent)}
-                onChange={e => u('accentColor', e.target.value)}
-              />
-              <span className={`remix ${isCustomAccent ? 'accent-check-icon ri-check-line' : 'accent-plus-icon ri-add-line'}`}></span>
-            </div>
-            <div className={`accent-name${isCustomAccent ? ' current' : ''}`}>自定义</div>
-          </label>
+            ))}
+          </div>
         </div>
-      </div>
-
-      {/* 导航布局 */}
-      <div className="settings-section">
-        <div className="settings-section-title">
-          <span>导航布局</span>
-        </div>
-        <div className="layout-group">
-          {LAYOUT_OPTIONS.map(l => (
-            <div
-              key={l.id}
-              className={`layout-card${navMode === l.id ? ' active' : ''}`}
-              onClick={() => changeLayout(l.id)}
-            >
-              {navMode === l.id && <span className="remix layout-card-check ri-check-line"></span>}
-              <div className="layout-preview">
-                {l.id === 'top' ? <TopBarMockup /> : <SidebarMockup />}
-              </div>
-              <div className="layout-info">
-                <div className="layout-name">{l.name}</div>
-                <div className="layout-desc">{l.desc}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
     </div>
   )
 }
