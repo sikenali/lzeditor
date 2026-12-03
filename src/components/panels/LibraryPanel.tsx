@@ -11,6 +11,9 @@ export const LibraryPanel: React.FC<{ onClose?: () => void; sidebar?: boolean; c
   const setShowLibrary = useEditorStore((s: any) => s.setShowLibrary)
   const docs = useEditorStore((s) => s.docs)
   const docLibraries = useEditorStore((s: any) => s.docLibraries)
+  const activeLibraryId = useEditorStore((s: any) => s.activeLibraryId)
+  // #115：新建文件归属文档库（多库时可选，单库默认当前库）。
+  const [targetLib, setTargetLib] = useState<string>(activeLibraryId || '')
   const createLibrary = useEditorStore((s: any) => s.createLibrary)
   const renameLibrary = useEditorStore((s: any) => s.renameLibrary)
   const [renameTarget, setRenameTarget] = useState<{ key: string; title: string } | null>(null)
@@ -54,6 +57,13 @@ export const LibraryPanel: React.FC<{ onClose?: () => void; sidebar?: boolean; c
     if (category === 'docs') handleNewLibrary()
   }
 
+  // #115：新建文件——归属多库可选，单库默认；创建后打开新文档并关闭弹框。
+  const handleNewFile = () => {
+    const libId = targetLib || activeLibraryId || docLibraries[0]?.id
+    useEditorStore.getState().createDoc('', '', libId)
+    handleClose()
+  }
+
   const toggleFolder = (folderId: string) => {
     setExpandedFolders(prev => ({ ...prev, [folderId]: !prev[folderId] }))
   }
@@ -71,7 +81,17 @@ export const LibraryPanel: React.FC<{ onClose?: () => void; sidebar?: boolean; c
     return visible
   }, [docs, searchText])
 
-  const tree = useMemo(() => buildTree(flatDocs), [flatDocs])
+  const tree = useMemo(() => {
+    const t = buildTree(flatDocs)
+    // #115：空库也显示为文件夹——新建文档库后可见，并可作新建文件的归属目标。
+    const existing = new Set(t.map((n: any) => n.title))
+    for (const lib of docLibraries) {
+      if (!existing.has(lib.name)) {
+        t.push({ id: `folder-lib-${lib.id}`, title: lib.name, path: lib.name, children: [], libraryId: lib.id } as any)
+      }
+    }
+    return t
+  }, [flatDocs, docLibraries])
 
   // 导入后新文件夹默认展开：初始化快照只在挂载时跑一次，新出现的文件夹
   // 不在快照里会被当成折叠，看起来像导入没反应。
@@ -230,6 +250,20 @@ export const LibraryPanel: React.FC<{ onClose?: () => void; sidebar?: boolean; c
   const footer = (
     <div className="ud-actions">
       <button className="ud-btn ud-btn--ghost" onClick={handleClose}>关闭</button>
+      {/* #115：多库时可选新建文件归属的文档库；单库默认当前库（不显示下拉）。 */}
+      {category === 'docs' && docLibraries.length > 1 && (
+        <select
+          className="ud-btn ud-select-lib"
+          value={targetLib}
+          onChange={e => setTargetLib(e.target.value)}
+          aria-label="新建文件归属文档库"
+        >
+          {docLibraries.map((lib: any) => <option key={lib.id} value={lib.id}>{lib.name}</option>)}
+        </select>
+      )}
+      {category === 'docs' && (
+        <button className="ud-btn ud-btn--primary" onClick={handleNewFile}>新建文件</button>
+      )}
       {category === 'docs' && (
         <button className="ud-btn ud-btn--primary" onClick={handlePrimaryAction}>新建文档库</button>
       )}

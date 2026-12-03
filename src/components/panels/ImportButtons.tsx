@@ -62,7 +62,7 @@ export const ImportButtons = forwardRef<ImportButtonsHandle, ImportButtonsProps>
           <div className="library-empty-state">
             <span className="remix ri-link library-empty-icon"></span>
             <div className="library-empty-title">在线导入</div>
-            <div className="library-empty-desc">粘贴 .md 文件直链（raw.githubusercontent.com / gist 等）导入文档库</div>
+            <div className="library-empty-desc">拷贝在线Markdown文件地址到文档库</div>
             <input
               className="library-url-input"
               placeholder="https://raw.githubusercontent.com/.../README.md"

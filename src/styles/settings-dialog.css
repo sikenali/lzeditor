@@ -433,6 +433,12 @@
 }
 .ud-hint .remix  { color: var(--accent-text, var(--accent-primary)); font-size: 14px; }
 .ud-actions  { display: flex; gap: 8px; flex-shrink: 0; }
+/* #115：新建文件归属库下拉（多库时显示），复用按钮外形。 */
+.ud-select-lib  {
+  height: auto; padding: 6px 10px; border-radius: 8px;
+  font-size: 12px; color: var(--color-text-primary); background: var(--color-bg-secondary);
+  border: 0.7px solid var(--color-border); cursor: pointer; outline: none;
+}
 
 /* ── Buttons ── */
 .ud-btn  {

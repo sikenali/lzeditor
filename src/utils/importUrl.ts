@@ -51,12 +51,29 @@ export function deriveTitleFromUrl(url: string): string {
  * - 返回 HTML：throw「请提供 .md 直链」
  * - 成功：返回 { title, md }，由调用方 openMarkdownDoc
  */
+/** #114：github.com/…/blob/… 网页链接没有 CORS/返回 HTML，转成 raw.githubusercontent.com 直链。 */
+function normalizeGithubBlobUrl(url: string): string {
+  try {
+    const u = new URL(url)
+    if (u.hostname === 'github.com' && u.pathname.includes('/blob/')) {
+      const seg = u.pathname.split('/').filter(Boolean) // [owner, repo, blob, branch, ...path]
+      if (seg.length >= 5 && seg[2] === 'blob') {
+        const [owner, repo, , branch, ...rest] = seg
+        return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${rest.join('/')}`
+      }
+    }
+    return url
+  } catch {
+    return url
+  }
+}
+
 export async function fetchMarkdownFromUrl(url: string): Promise<{ title: string; md: string }> {
   const err = validateImportUrl(url)
   if (err) throw new Error(err)
   let res: Response
   try {
-    res = await fetch(url.trim())
+    res = await fetch(normalizeGithubBlobUrl(url.trim()))
   } catch {
     throw new Error('网络请求失败，请检查 URL 或网络（部分站点有跨域限制）')
   }
