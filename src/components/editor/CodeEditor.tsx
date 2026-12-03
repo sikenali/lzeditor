@@ -227,6 +227,34 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
 
     return (
       <div className="code-editor-shell" ref={shellRef}>
+        {/* #138：代码模式专属组件——顶栏标识 + 全部折叠/展开。内容列对齐，
+            不占用全文宽度；右侧导航 rail 落在 shell 最右，不与其重叠。 */}
+        <div className="code-mode-strip">
+          <span className="code-mode-strip-label">
+            <span className="remix ri-code-s-line" aria-hidden="true"></span>
+            Markdown 源码
+          </span>
+          <div className="code-mode-strip-actions">
+            <button
+              type="button"
+              className="code-mode-strip-btn"
+              data-title="全部折叠"
+              aria-label="全部折叠"
+              onClick={() => handleRef.current?.facade.execCommand("view.fold-all")}
+            >
+              <span className="remix ri-menu-fold-line" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              className="code-mode-strip-btn"
+              data-title="全部展开"
+              aria-label="全部展开"
+              onClick={() => handleRef.current?.facade.execCommand("view.unfold-all")}
+            >
+              <span className="remix ri-menu-unfold-line" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
         {!hideRail && (
           <ScrollRail
             getScroller={getScroller}

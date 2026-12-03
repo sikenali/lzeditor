@@ -11,14 +11,76 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  /* #138：代码模式专属顶栏 + 正文（CM6）纵向排布，顶栏固定、正文撑满剩余高度 */
+  display: flex;
+  flex-direction: column;
   /* 优化 #74/#80：代码模式背景随内容主题 */
   background: var(--doc-bg, var(--background));
   --document-gutter: 96px;
   --document-width: 1024px;
 }
 
+/* #138：代码模式顶栏——内容列对齐（与正文同宽），左模式标识 + 右全部折叠/展开 */
+.code-mode-strip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 var(--document-gutter);
+  /* 与正文列同宽、水平居中（正文 .cm-content 用 max-width+auto margin） */
+  width: min(100%, var(--document-width));
+  margin: 0 auto;
+  border-bottom: 1px solid var(--color-border-soft, var(--color-border));
+  color: var(--color-text-muted);
+}
+.code-mode-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+}
+.code-mode-strip-label .remix { font-size: 14px; }
+.code-mode-strip-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.code-mode-strip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.code-mode-strip-btn:hover {
+  color: var(--accent-text, var(--accent-primary));
+  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 12%, transparent));
+}
+.code-mode-strip-btn .remix { font-size: 15px; }
+
+/* #138：导航 rail 锚定在 shell（position:relative）顶 10px；顶栏 36px 后，
+   把 rail 下移到顶栏之下，避免与「全部折叠/展开」按钮重叠。
+   选择器用 .scroll-rail.scroll-rail--preview 提高特异性，压过
+   scroll-rail.css 的 .code-editor-shell .scroll-rail--preview { top:10px }。 */
+.code-editor-shell .scroll-rail.scroll-rail--preview  {
+  top: calc(36px + 10px);
+}
+
 .code-editor-shell .cm-editor {
-  height: 100%;
+  /* #138：shell 改纵向 flex 后，正文撑满顶栏之外的剩余高度 */
+  flex: 1;
+  min-height: 0;
   background: transparent;
   color: var(--color-text-primary);
 }

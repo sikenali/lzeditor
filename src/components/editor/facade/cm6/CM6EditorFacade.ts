@@ -1,6 +1,7 @@
 import { EditorView, Decoration, type DecorationSet } from "@codemirror/view";
 import { EditorSelection, EditorState, StateEffect, StateField, type Extension } from "@codemirror/state";
 import { redo, undo } from "@codemirror/commands";
+import { foldAll, unfoldAll, toggleFold } from "@codemirror/language";
 import type {
   EditorFacade,
   FacadeSelection,
@@ -264,6 +265,11 @@ export function createCM6EditorFacade(
     },
 
     execCommand(name: string, args?: Record<string, unknown>): unknown {
+      // #138：代码模式专属动作——全部折叠/展开、折叠当前块。
+      // 折叠/展开必须走 EditorView（不是纯文档改写），故在门面内分派。
+      if (name === "view.fold-all") return foldAll(view);
+      if (name === "view.unfold-all") return unfoldAll(view);
+      if (name === "view.toggle-fold") return toggleFold(view);
       return applyEditorCommand(facade, name, args);
     },
 
