@@ -554,20 +554,20 @@ function App() {
   const topLayout = (
     <>
       <Toolbar />
-      {(appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
+      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
       <div className="app-main" style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
-        {/* 文档库最左侧：大纲与文档库同时显示时，文档库在左、大纲在右。 */}
-        {showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
-        {showOutline && <SidebarOutline />}
+        {/* 欢迎页只保留顶栏/底栏，左右侧栏和编辑区让位给欢迎页。 */}
+        {!showWelcome && showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
+        {!showWelcome && showOutline && <SidebarOutline />}
         {/* 排版模式：centerContent 返回 null（源码编辑器不渲染），样式面板独占全宽 */}
         {centerContent}
         {/* 顶部布局同样要给排版面板留右栏：showRightPreview 已排除 style，
             没有这一段的话点「样式」只会把预览藏掉，面板不出现，看起来像没反应 */}
-        {appMode === 'style' ? (
+        {!showWelcome && (appMode === 'style' ? (
           <div className={`app-right-panel app-right-panel--style${stylePanelAnimating ? ` ${stylePanelAnimating}` : ''}`}>
             <div className="style-mode-stack"><StyleMainPanel /></div>
           </div>
-        ) : showRightPreview && <SidebarPreview />}
+        ) : showRightPreview && <SidebarPreview />)}
       </div>
       <Footer />
     </>
@@ -577,7 +577,7 @@ function App() {
   const leftLayout = (
     <div className="app-left-layout">
       {/* 文档标签栏：横跨全宽，所有侧栏（rail/库/纲/编辑区/右栏）统一贴合其下（#82） */}
-      {(appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
+      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
       <div className="app-left-body">
       {/* 左导航 */}
       <div className="app-left-nav">
@@ -585,10 +585,10 @@ function App() {
       </div>
 
       {/* 文档库（rail 右侧，与顶栏一致靠左） */}
-      {showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
+      {!showWelcome && showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
 
       {/* 大纲面板（rail 右侧） */}
-      {showOutline && (
+      {!showWelcome && showOutline && (
         <div className="app-outline-panel">
           <SidebarOutline />
         </div>
@@ -608,7 +608,7 @@ function App() {
           会与中心内容的 history 分支重复渲染同一份 HistoryPanel。
           showRightPanel 是只在 LeftNav 进入样式/历史时置 true 的冗余状态，其它入口退出
           样式后残留 true 会渲染空面板，故不再参与条件（见 modeLayout.shouldShowRightPanel）。 */}
-      {shouldShowRightPanel({ appMode, showRightPreview }) && (
+      {!showWelcome && shouldShowRightPanel({ appMode, showRightPreview }) && (
         <div className={`app-right-panel${appMode === 'style' ? ' app-right-panel--style' : ''}${appMode === 'style' && stylePanelAnimating ? ` ${stylePanelAnimating}` : ''}`}>
           {appMode === 'style' ? <div className="style-mode-stack"><StyleMainPanel /></div>
           : <SidebarPreview />}
@@ -621,36 +621,30 @@ function App() {
 
   return (
     <div className={`app${navMode === 'left' ? ' nav-mode-left' : ''}`} data-content-theme={contentTheme} style={{ display: 'flex', flexDirection: navMode === 'left' ? 'row' : 'column', height: '100vh', overflow: 'hidden' }}>
-      {showWelcome ? (
-        <WelcomeScreen />
-      ) : (
-        <>
-          {navMode === 'left' ? leftLayout : topLayout}
-          {showSearch && (
-            <div className={`search-panel-bar${searchPanelAnimating === 'search-panel-exit' ? ' search-panel-exiting' : ''}`}>
-              <SearchPanel onClose={() => useEditorStore.getState().setShowSearch(false)} />
-            </div>
-          )}
-
-          {openPanel === 'settings' && <SettingsDialog onClose={closePanel} />}
-          {openPanel === 'export' && <ExportDialog onClose={closePanel} />}
-          {openPanel === 'history' && <HistoryPanel onClose={closePanel} />}
-          {openPanel === 'library' && <LibraryPanel onClose={closePanel} />}
-          <AIPanel />
-
-          {insertPanel === 'image' && <ImageDialog onClose={closeInsert} onInsert={insertImage} onUpload={uploadImage} codeModeCursor={codeModeCursor} onInsertMarkdown={insertMarkdown} />}
-          {insertPanel === 'link' && <LinkDialog onClose={closeInsert} onInsert={insertLink} codeModeCursor={codeModeCursor} onInsertMarkdown={insertMarkdown} />}
-          {insertPanel === 'code' && <CodeDialog onClose={closeInsert} onInsert={insertCode} />}
-          {insertPanel === 'formula' && <FormulaDialog onClose={closeInsert} onInsert={insertFormula} />}
-          {insertPanel === 'table' && (
-            <TableDropdown open={true} onToggle={() => closeInsert()} onInsert={insertTable} />
-          )}
-          <Suspense fallback={null}>
-            {insertPanel === 'emoji' && <EmojiDialog onClose={closeInsert} onInsert={insertEmoji} />}
-            {insertPanel === 'chart' && <ChartDialog onClose={closeInsert} onInsert={insertChart} />}
-          </Suspense>
-        </>
+      {navMode === 'left' ? leftLayout : topLayout}
+      {showSearch && (
+        <div className={`search-panel-bar${searchPanelAnimating === 'search-panel-exit' ? ' search-panel-exiting' : ''}`}>
+          <SearchPanel onClose={() => useEditorStore.getState().setShowSearch(false)} />
+        </div>
       )}
+
+      {openPanel === 'settings' && <SettingsDialog onClose={closePanel} />}
+      {openPanel === 'export' && <ExportDialog onClose={closePanel} />}
+      {openPanel === 'history' && <HistoryPanel onClose={closePanel} />}
+      {openPanel === 'library' && <LibraryPanel onClose={closePanel} />}
+      <AIPanel />
+
+      {insertPanel === 'image' && <ImageDialog onClose={closeInsert} onInsert={insertImage} onUpload={uploadImage} codeModeCursor={codeModeCursor} onInsertMarkdown={insertMarkdown} />}
+      {insertPanel === 'link' && <LinkDialog onClose={closeInsert} onInsert={insertLink} codeModeCursor={codeModeCursor} onInsertMarkdown={insertMarkdown} />}
+      {insertPanel === 'code' && <CodeDialog onClose={closeInsert} onInsert={insertCode} />}
+      {insertPanel === 'formula' && <FormulaDialog onClose={closeInsert} onInsert={insertFormula} />}
+      {insertPanel === 'table' && (
+        <TableDropdown open={true} onToggle={() => closeInsert()} onInsert={insertTable} />
+      )}
+      <Suspense fallback={null}>
+        {insertPanel === 'emoji' && <EmojiDialog onClose={closeInsert} onInsert={insertEmoji} />}
+        {insertPanel === 'chart' && <ChartDialog onClose={closeInsert} onInsert={insertChart} />}
+      </Suspense>
     </div>
   )
 }
