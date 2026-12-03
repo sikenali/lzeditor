@@ -68,7 +68,6 @@ export const DocumentMetaBar: React.FC = () => {
               ) : (
                 <span
                   className="meta-tab-title"
-                  title={`${doc.title}（双击重命名）`}
                   onDoubleClick={e => { e.stopPropagation(); beginRename(doc) }}
                 >
                   {doc.title}

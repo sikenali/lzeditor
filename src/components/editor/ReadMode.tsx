@@ -308,17 +308,17 @@ export const ReadMode: React.FC = () => {
     <div className="read-mode-inline read-mode-book">
       <div className="read-mode-toolbar">
         <div className="read-mode-controls">
-          <button className="read-tool-btn" title="布局宽度"
+          <button className="read-tool-btn"
             onClick={() => setReadLayout(LAYOUTS[(LAYOUTS.indexOf(readLayout) + 1) % LAYOUTS.length])}>
             <span className="remix ri-layout-2-line"></span>
             <span>{LAYOUT_LABELS[readLayout]}</span>
           </button>
-          <button className="read-tool-btn" title="缩小字体"
+          <button className="read-tool-btn" aria-label="缩小字体"
             onClick={() => setReadFontSize(Math.max(MIN_FONT, readFontSize - 1))}>
             <span className="remix ri-subtract-line"></span>
           </button>
           <span className="read-font-size-value">{readFontSize}</span>
-          <button className="read-tool-btn" title="放大字体"
+          <button className="read-tool-btn" aria-label="放大字体"
             onClick={() => setReadFontSize(Math.min(MAX_FONT, readFontSize + 1))}>
             <span className="remix ri-add-line"></span>
           </button>
@@ -335,7 +335,7 @@ export const ReadMode: React.FC = () => {
             <span className="remix ri-arrow-right-line"></span>
           </button>
         </div>
-        <button className="read-mode-exit-btn" onClick={() => setAppMode('edit')}>
+        <button className="read-tool-btn read-mode-exit-btn" onClick={() => setAppMode('edit')}>
           <span className="remix ri-edit-line"></span>
           <span>编辑模式</span>
         </button>

@@ -292,7 +292,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 /* ── Document Meta Bar ── */
 .document-meta-bar  {
   display: flex; align-items: center; gap: 12px;
-  padding: 4px 0; background: var(--doc-bg, var(--chrome-surface));
+  padding: 2px 0; background: var(--doc-bg, var(--chrome-surface));
   border-bottom: 0.7px solid var(--chrome-surface-border); flex-shrink: 0;
 }
 .meta-item.path  {
@@ -320,7 +320,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 .meta-tabs::-webkit-scrollbar  { display: none; }
 .meta-tab  {
   display: flex; align-items: center; gap: 6px;
-  padding: 3px 10px 3px 8px;
+  padding: 2px 10px 2px 8px;
   border-radius: 8px 8px 0 0;
   font-size: 12px; color: var(--text-muted);
   background: transparent; border: none; cursor: pointer;

@@ -140,6 +140,7 @@ export const SidebarPreview: React.FC = () => {
       <div className="sidebar-preview preview-pane">
         <div className="sidebar-header">
           <span className="remix sidebar-header-icon ri-eye-2-fill"></span>
+          <span className="sidebar-header-title">即时预览</span>
           <button className="sidebar-close-btn" onClick={() => setShowPreview(false)}>
             <span className="remix ri-close-line"></span>
           </button>

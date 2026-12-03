@@ -122,7 +122,7 @@ export const LibraryPanel: React.FC<{ onClose?: () => void; sidebar?: boolean; c
               <span className="remix ri-folder-fill"></span>
               <span>文档库</span>
             </div>
-            <button className="sidebar-close-btn" onClick={handleClose} title="隐藏文档库">
+            <button className="sidebar-close-btn" onClick={handleClose}>
               <span className="remix ri-close-line"></span>
             </button>
           </div>

@@ -471,8 +471,7 @@ export function createMarkdownIt(flavor: FlavorId): MarkdownItType {
   }
 
   // 标题锚点：LinkDialog 与预览内的 # 链接靠 id 跳转，格式沿用 headingId
-  const headingIdGen = makeHeadingIdGen()
-  md.renderer.rules.heading_open = (tokens, idx, options, _env, self) => {
+  md.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
     const token = tokens[idx]
     const inline = tokens[idx + 1]
     let text = inline ? inline.content : ''
@@ -482,7 +481,12 @@ export function createMarkdownIt(flavor: FlavorId): MarkdownItType {
       explicit = m[1]
       text = text.slice(0, m.index).trim()
     }
-    token.attrSet('id', explicit || headingIdGen(text))
+    // 每个 render env 用独立的 id 生成器：markdown-it 实例是缓存的，
+    // 生成器若挂在实例上会在多次渲染之间累计计数，导致渲染出的
+    // heading id（如 第一章-3）和大纲解析的 id（第一章）对不上。
+    const envAny = env as any
+    const gen: (text: string) => string = envAny.headingIdGen ?? (envAny.headingIdGen = makeHeadingIdGen())
+    token.attrSet('id', explicit || gen(text))
     if (explicit && inline) {
       // inline 渲染走 children，光改 content 不生效，末尾的 ` {#id}` 也要从 text 节点删掉
       inline.content = text
