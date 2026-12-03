@@ -343,27 +343,30 @@
 /* ── #79：左导航模式下，排版预览工具条改为右侧竖排，避免横向挤压/换行 ── */
 .app.nav-mode-left .style-main-col {
   position: relative;
-  padding-right: 132px;
+  padding-right: 104px;
 }
 .app.nav-mode-left .style-main-col .device-preview-bar {
   position: absolute;
   right: 8px;
   top: 8px;
   bottom: 8px;
-  width: 116px;
+  width: 88px;
   margin: 0;
-  padding: 8px 6px;
+  padding: 8px 4px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   min-height: 0;
   white-space: normal;
 }
+/* 3 段式：头（公众号/主题）在上、平台/尺寸在中、显示/导出/关闭在下 */
 .app.nav-mode-left .device-preview-bar-controls {
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 6px;
   width: 100%;
+  height: 100%;
 }
 .app.nav-mode-left .device-preview-bar-head,
 .app.nav-mode-left .device-preview-bar-middle,
@@ -380,15 +383,25 @@
 .app.nav-mode-left .device-platform-tab {
   width: 100%;
   text-align: center;
-  padding: 3px 4px;
+  padding: 3px 2px;
+  font-size: 10px;
 }
 .app.nav-mode-left .device-fit-scale {
   flex-wrap: wrap;
-  padding: 3px 4px;
+  padding: 3px 2px;
+  font-size: 10px;
 }
 .app.nav-mode-left .device-fit-scale input[type='range'] { width: 100%; }
+/* 竖排按钮：图标在上、文字在下 */
 .app.nav-mode-left .device-preview-bar .style-action-btn,
 .app.nav-mode-left .device-preview-bar .sidebar-wechat-btn {
   width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 2px;
+  font-size: 10px;
+  line-height: 1.2;
   justify-content: center;
 }
+.app.nav-mode-left .device-preview-bar .style-action-btn .remix,
+.app.nav-mode-left .device-preview-bar .sidebar-wechat-btn .remix { font-size: 16px; }

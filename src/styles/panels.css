@@ -1005,7 +1005,7 @@
 .history-preview-doc h1,
 .history-preview-doc h2,
 .history-preview-doc h3  { color: var(--text-heading); margin: 16px 0 8px; }
-.history-preview-doc h1  { text-align: center; font-size: 1.5em; }
+.history-preview-doc h1  { text-align: center !important; font-size: 1.5em; }
 .history-preview-doc p  { margin: 0 0 12px; }
 .history-preview-doc ul, .history-preview-doc ol  { padding-left: 20px; margin: 8px 0; }
 .history-preview-doc blockquote  {

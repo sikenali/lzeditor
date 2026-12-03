@@ -108,6 +108,7 @@ export interface EditorStoreState {
   setCodeMode: (codeMode: boolean) => void
   setAppMode: (mode: 'edit' | 'code' | 'style' | 'history' | 'read') => void
   createLibrary: (name: string) => string
+  deleteLibrary: (id: string) => void
   setActiveLibrary: (id: string) => void
   setPreviewWidth: (width: number) => void
   setPreviewMode: (previewMode: "render" | "code") => void

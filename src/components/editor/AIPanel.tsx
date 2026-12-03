@@ -173,7 +173,6 @@ export const AIPanel: React.FC = () => {
         <button
           className="ai-chat-close"
           onClick={() => useAIStore.getState().hidePanel()}
-          title="关闭"
           aria-label="关闭 AI 面板"
         >
           <span className="remix ri-close-line"></span>

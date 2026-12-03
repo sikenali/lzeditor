@@ -40,7 +40,6 @@ export const WelcomeScreen: React.FC = () => {
                 type="button"
                 className="welcome-recent-clear"
                 onClick={handleClearRecent}
-                title="清除最近文档"
                 aria-label="清除最近文档"
               >
                 <span className="remix ri-delete-bin-line"></span>

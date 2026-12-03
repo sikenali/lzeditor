@@ -933,6 +933,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   margin-right: 8px;
 }
 .library-sidebar-footer  { padding: 10px; border-top: 0.7px solid var(--border-subtle); }
+.library-sidebar-footer-row  { display: flex; gap: 6px; }
+.library-sidebar-footer-row .library-add-folder-btn  { flex: 1; width: auto; padding-left: 6px; padding-right: 6px; }
 .library-add-folder-btn  {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 9px 12px; border-radius: 10px; border: 0.7px solid var(--border-default);
@@ -1337,8 +1339,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   opacity: 0;
   transition: opacity var(--t-fast), color var(--t-fast), background var(--t-fast);
 }
-.library-tree-item:hover .tree-rename-btn,
-.library-tree-item.doc-item.active .tree-rename-btn  { opacity: 1; }
+.library-tree-item:hover .tree-rename-btn  { opacity: 1; }
 .tree-rename-btn:hover  {
   color: var(--accent-text, var(--accent-primary));
   background: var(--accent-a10);
@@ -1352,8 +1353,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   opacity: 0;
   transition: opacity var(--t-fast);
 }
-.library-tree-item:hover .tree-actions,
-.library-tree-item.doc-item.active .tree-actions  { opacity: 1; }
+.library-tree-item:hover .tree-actions  { opacity: 1; }
 /* 操作组内的按钮不再各自 margin-left/opacity（容器统一控制显隐） */
 .tree-actions .tree-delete-btn,
 .tree-actions .tree-rename-btn  {
@@ -1667,7 +1667,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 
 /* 左导航 rail（bid-typesetting SideNav 版式：76px 全高 / 顶 logo / 中 3 组 / 底版本号） */
 .app-left-nav  {
-  width: 76px;
+  width: 64px;
   flex-shrink: 0;
   background: rgba(var(--bg-rgb), 0.72);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -1679,8 +1679,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   z-index: 120;
 }
 .rail-nav  {
-  --rail-btn-size: 40px;
-  --rail-btn-radius: 11px;
+  --rail-btn-size: 36px;
+  --rail-btn-radius: 10px;
   --rail-group-gap: 2px;
   --rail-body-gap: 6px;
   display: flex;
@@ -1810,9 +1810,9 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 /* 文字不渲染，仅作 aria-label 来源；hover 文字由右侧 UiTip 承载 */
 .rail-label  { display: none; }
 
-/* 侧边栏保持 76px 纯图标，不在 hover 时撑宽；对应名称在右侧气泡里显示。 */
+/* 侧边栏保持 64px 纯图标，不在 hover 时撑宽；对应名称在右侧气泡里显示。 */
 .rail-nav  {
-  width: 76px;
+  width: 64px;
 }
 .rail-nav .rail-btn  { transition: background var(--transition-fast), color var(--transition-fast); }
 

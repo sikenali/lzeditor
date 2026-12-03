@@ -502,20 +502,21 @@
 /* ── #79：左导航模式下，阅读工具条改为右侧竖排，避免横向挤压/换行 ── */
 .app.nav-mode-left .read-mode-inline {
   position: relative;
-  padding-right: 124px;
+  padding-right: 104px;
 }
 .app.nav-mode-left .read-mode-toolbar {
   position: absolute;
   right: 8px;
   top: 8px;
   bottom: 8px;
-  width: 108px;
+  width: 88px;
   margin: 0;
-  padding: 8px 6px;
+  padding: 8px 4px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 6px;
   min-height: 0;
   white-space: normal;
 }
@@ -525,8 +526,15 @@
   align-items: stretch;
   gap: 6px;
 }
+/* 左导航竖排：按钮图标在上、文字在下，窄栏也不挤成一行 */
 .app.nav-mode-left .read-mode-toolbar .read-tool-btn {
   width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 2px;
+  font-size: 10px;
+  line-height: 1.2;
   justify-content: center;
 }
+.app.nav-mode-left .read-mode-toolbar .read-tool-btn .remix { font-size: 16px; }
 .app.nav-mode-left .read-mode-exit-btn { justify-self: auto; }

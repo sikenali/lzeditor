@@ -31,8 +31,8 @@ const exportFontStack = (editorFont?: string): string =>
 
 
 const EXPORT_FORMATS = [
-   { id: 'pdf',   name: 'PDF',   icon: 'ri-file-pdf-fill',    desc: '可打印',   color: 'var(--color-error)' },
-   { id: 'docx',  name: 'DOCX',  icon: 'ri-file-word-fill',   desc: 'Word（HTML 编码，Word 可打开）', color: 'var(--color-info)' },
+   { id: 'pdf',   name: 'PDF',   icon: 'ri-file-pdf-fill',    desc: 'PDF',      color: 'var(--color-error)' },
+   { id: 'docx',  name: 'DOCX',  icon: 'ri-file-word-fill',   desc: 'Word格式', color: 'var(--color-info)' },
    { id: 'html',  name: 'HTML',  icon: 'ri-html5-fill',       desc: '网页',     color: 'var(--color-warning)' },
    { id: 'epub',  name: 'EPUB',  icon: 'ri-book-open-fill',   desc: '电子书',   color: 'var(--color-primary-deep)' },
    { id: 'md',    name: 'MD',    icon: 'ri-markdown-fill',    desc: '源码',     color: 'var(--color-success)' },

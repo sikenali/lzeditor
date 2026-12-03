@@ -223,6 +223,28 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     saveCatalog()
     return id
   },
+  deleteLibrary: (id: string) => {
+    const s = get()
+    // Default 是兜底库，不删；其它库删除后其文档归到 Default，避免丢数据。
+    if (id === 'default') return
+    const lib = s.docLibraries.find((l: any) => l.id === id)
+    if (!lib) return
+    const docLibraries = s.docLibraries.filter((l: any) => l.id !== id)
+    const docs = s.docs.map((d: any) => {
+      if (d.libraryId !== id) return d
+      const p = d.path || ''
+      const nextPath = p === lib.name ? 'Default'
+        : p.startsWith(lib.name + '/') ? 'Default' + p.slice(lib.name.length)
+          : 'Default'
+      return { ...d, libraryId: 'default', path: nextPath }
+    })
+    set({
+      docLibraries,
+      docs,
+      activeLibraryId: s.activeLibraryId === id ? 'default' : s.activeLibraryId,
+    })
+    saveCatalog()
+  },
   setActiveLibrary: (id: string) => set({ activeLibraryId: id }),
   renameLibrary: (id: string, name: string) => {
     // 树文件夹名取自 doc.path 首段——库改名必须同步改写该库下所有文档的 path

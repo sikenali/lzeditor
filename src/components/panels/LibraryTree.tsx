@@ -28,7 +28,13 @@ function buildTree(docs: any[]): DocNode[] {
       const key = i === 0 ? part : `${currentKey}/${part}`
       let node = root[key]
       if (!node) {
-        node = { id: `folder-${key.replace(/\//g, '-')}`, title: part, path: parts.slice(0, i + 1).join('/'), children: [] }
+        node = {
+          id: `folder-${key.replace(/\//g, '-')}`,
+          title: part,
+          path: parts.slice(0, i + 1).join('/'),
+          libraryId: doc.libraryId,
+          children: [],
+        }
         root[key] = node
         currentArr.push(node)
       }
@@ -55,11 +61,15 @@ export const LibraryTree: React.FC<{
   onRenameCommit?: (key: string, newName: string) => void
   renameableTitles?: string[]
   searchActive?: boolean
-}> = ({ nodes, expandedFolders, onToggleFolder, onSelectDoc, renameTargetKey, onRenameFolder, onRenameCommit, renameableTitles, searchActive }) => {
+  activeLibraryId?: string
+  onFocusLibrary?: (id: string) => void
+  onDeleteLibrary?: (id: string) => void
+}> = ({ nodes, expandedFolders, onToggleFolder, onSelectDoc, renameTargetKey, onRenameFolder, onRenameCommit, renameableTitles, searchActive, activeLibraryId, onFocusLibrary, onDeleteLibrary }) => {
   const activeDocId = useEditorStore((s) => s.activeDocId)
   const renameDoc = useEditorStore((s) => s.renameDoc)
   const [renamingDocId, setRenamingDocId] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<{ id: string; title: string } | null>(null)
+  const [confirmDeleteLibrary, setConfirmDeleteLibrary] = useState<{ id: string; title: string } | null>(null)
 
   const renderNode = (node: DocNode, depth: number): React.ReactNode => {
     // 不能只靠 id 前缀判断：内置文档（readme）的 id 不是 doc- 开头，
@@ -75,12 +85,19 @@ export const LibraryTree: React.FC<{
       // 文件夹条目镜像文档条目的 div 结构——里面要嵌重命名按钮，
       // button 里不能再套 button
       const isRenaming = renameTargetKey === node.id
+      const isLibrary = depth === 0 && !!node.libraryId
+      const isActiveLibrary = isLibrary && node.libraryId === activeLibraryId
+      const canRename = !!onRenameFolder && !!renameableTitles?.includes(node.title)
+      const canDeleteLibrary = isLibrary && node.title !== 'Default' && !!onDeleteLibrary
       return (
         <div key={node.id}>
           <div
-            className={`library-tree-item ${isExpanded ? 'expanded' : ''}`}
+            className={`library-tree-item${isExpanded ? ' expanded' : ''}${isActiveLibrary ? ' active' : ''}`}
             style={{ paddingLeft: `${depth * 16 + 12}px` }}
-            onClick={() => onToggleFolder(node.id)}
+            onClick={() => {
+              onToggleFolder(node.id)
+              if (isLibrary && node.libraryId) onFocusLibrary?.(node.libraryId)
+            }}
           >
             <span className={`remix ${isExpanded ? 'ri-arrow-down-s-line' : 'ri-arrow-right-s-line'} tree-arrow`}></span>
             <span className={`remix ${isExpanded ? 'ri-folder-open-fill' : 'ri-folder-fill'} tree-icon`}></span>
@@ -99,17 +116,30 @@ export const LibraryTree: React.FC<{
             ) : (
               <>
                 <span className="tree-label">{node.title}</span>
-                {/* 只有标题能映射到文档库的文件夹（顶层路径分组）才可重命名——
-                    嵌套子文件夹不显示按钮，否则点了没反应 */}
-                {onRenameFolder && renameableTitles?.includes(node.title) && (
-                  <button
-                    type="button"
-                    className="tree-rename-btn"
-                    title="重命名"
-                    onClick={(e) => { e.stopPropagation(); onRenameFolder(node) }}
-                  >
-                    <span className="remix ri-edit-line"></span>
-                  </button>
+                {/* 文档库/文件夹操作组：hover 才显示；默认库不允许删除 */}
+                {(canRename || canDeleteLibrary) && (
+                  <span className="tree-actions">
+                    {canDeleteLibrary && (
+                      <button
+                        type="button"
+                        className="tree-delete-btn"
+                        title="删除文档库"
+                        onClick={(e) => { e.stopPropagation(); setConfirmDeleteLibrary({ id: node.libraryId!, title: node.title }) }}
+                      >
+                        <span className="remix ri-delete-bin-line"></span>
+                      </button>
+                    )}
+                    {canRename && (
+                      <button
+                        type="button"
+                        className="tree-rename-btn"
+                        title="重命名"
+                        onClick={(e) => { e.stopPropagation(); onRenameFolder!(node) }}
+                      >
+                        <span className="remix ri-edit-line"></span>
+                      </button>
+                    )}
+                  </span>
                 )}
               </>
             )}
@@ -217,6 +247,31 @@ export const LibraryTree: React.FC<{
         }
       >
         <p className="confirm-text">确定删除「{confirmDelete?.title}」？</p>
+      </UiModal>
+      <UiModal
+        open={!!confirmDeleteLibrary}
+        onClose={() => setConfirmDeleteLibrary(null)}
+        title="删除文档库"
+        subtitle="库内文档会移到 Default 文档库"
+        icon="ri-folder-reduce-line"
+        width={480}
+        footer={
+          <div className="confirm-actions">
+            <UiButton variant="outline" size="sm" onClick={() => setConfirmDeleteLibrary(null)}>取消</UiButton>
+            <UiButton
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                if (confirmDeleteLibrary) onDeleteLibrary?.(confirmDeleteLibrary.id)
+                setConfirmDeleteLibrary(null)
+              }}
+            >
+              确认删除
+            </UiButton>
+          </div>
+        }
+      >
+        <p className="confirm-text">确定删除文档库「{confirmDeleteLibrary?.title}」？</p>
       </UiModal>
     </>
   )
