@@ -109,9 +109,11 @@ if ! command -v python3 >/dev/null 2>&1; then
   echo "ERROR: python3 不在容器里，无法启动后端" >&2
   exit 1
 fi
-PY_MAJOR="$(python3 -c 'import sys; print(sys.version_info[0])' 2>/dev/null)"
-if [ "$PY_MAJOR" != "3" ]; then
-  echo "ERROR: 需要 python3（找到 python${PY_MAJOR:-?}）" >&2
+PY_VER="$(python3 -c 'import sys; print("%d.%d" % (sys.version_info[0], sys.version_info[1]))' 2>/dev/null)"
+PY_MAJOR="${PY_VER%%.*}"
+PY_MINOR="${PY_VER#*.}"
+if [ "$PY_MAJOR" != "3" ] || [ "${PY_MINOR:-0}" -lt 8 ]; then
+  echo "ERROR: 需要 python3 >= 3.8（找到 ${PY_VER:-?}）" >&2
   exit 1
 fi
 

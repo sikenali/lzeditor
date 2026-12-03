@@ -176,6 +176,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
             raise ValueError("body too large")
         return self.rfile.read(length)
 
+    def _read_json_body(self, limit):
+        # 返回 (body, err)：body 为解析后的值；err 为 (status, payload) 错误元组。
+        # 对齐 Node readBody：body 过大 → 'body too large'；坏 JSON → 'bad json'。
+        try:
+            raw = self._read_body(limit)
+        except ValueError as e:
+            return None, (400, {"ok": False, "error": str(e)})
+        try:
+            return json.loads(raw or b"{}"), None
+        except ValueError:
+            return None, (400, {"ok": False, "error": "bad json"})
+
     def _handle(self, method):
         parsed = urlparse(self.path)
         p = parsed.path
@@ -191,10 +203,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return self._send_json(400, {"ok": False, "error": "docId required"})
                 return self._send_json(200, {"ok": True, "versions": _list_versions(doc_id)})
             if method == "POST":
-                try:
-                    body = json.loads(self._read_body(2 * 1024 * 1024) or b"{}")
-                except Exception as e:
-                    return self._send_json(400, {"ok": False, "error": str(e)})
+                body, err = self._read_json_body(2 * 1024 * 1024)
+                if err:
+                    return self._send_json(err[0], err[1])
+                if not isinstance(body, dict):
+                    return self._send_json(400, {"ok": False, "error": "docId required"})
                 doc_id = str(body.get("docId", ""))
                 if not doc_id:
                     return self._send_json(400, {"ok": False, "error": "docId required"})
@@ -204,10 +217,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if method == "GET":
                 return self._send_json(200, {"ok": True, "keys": app_state})
             if method == "POST":
-                try:
-                    body = json.loads(self._read_body(16 * 1024 * 1024) or b"{}")
-                except Exception as e:
-                    return self._send_json(400, {"ok": False, "error": str(e)})
+                body, err = self._read_json_body(16 * 1024 * 1024)
+                if err:
+                    return self._send_json(err[0], err[1])
+                if not isinstance(body, dict):
+                    return self._send_json(400, {"ok": False, "error": "keys required"})
                 keys = body.get("keys")
                 if not isinstance(keys, dict):
                     return self._send_json(400, {"ok": False, "error": "keys required"})
@@ -232,7 +246,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = http.server.ThreadingHTTPServer((HOST, PORT), Handler)
+    # 单线程 HTTPServer：与旧 Node 后端的请求模型一致（一次一个），
+    # 避免多线程下 store/app_state 读改写竞态丢条目。
+    server = http.server.HTTPServer((HOST, PORT), Handler)
     print("lzeditor health/version server running on http://%s:%d" % (HOST, PORT), flush=True)
     try:
         server.serve_forever()
