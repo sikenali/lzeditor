@@ -63,13 +63,14 @@ export const LibraryTree: React.FC<{
   searchActive?: boolean
   activeLibraryId?: string
   onFocusLibrary?: (id: string) => void
-  onDeleteLibrary?: (id: string) => void
+  onDeleteLibrary?: (id: string, deleteDocs?: boolean) => void
 }> = ({ nodes, expandedFolders, onToggleFolder, onSelectDoc, renameTargetKey, onRenameFolder, onRenameCommit, renameableTitles, searchActive, activeLibraryId, onFocusLibrary, onDeleteLibrary }) => {
   const activeDocId = useEditorStore((s) => s.activeDocId)
   const renameDoc = useEditorStore((s) => s.renameDoc)
   const [renamingDocId, setRenamingDocId] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<{ id: string; title: string } | null>(null)
   const [confirmDeleteLibrary, setConfirmDeleteLibrary] = useState<{ id: string; title: string } | null>(null)
+  const [deleteLibDocs, setDeleteLibDocs] = useState(false)
 
   const renderNode = (node: DocNode, depth: number): React.ReactNode => {
     // 不能只靠 id 前缀判断：内置文档（readme）的 id 不是 doc- 开头，
@@ -124,7 +125,7 @@ export const LibraryTree: React.FC<{
                         type="button"
                         className="tree-delete-btn"
                         title="删除文档库"
-                        onClick={(e) => { e.stopPropagation(); setConfirmDeleteLibrary({ id: node.libraryId!, title: node.title }) }}
+                        onClick={(e) => { e.stopPropagation(); setDeleteLibDocs(false); setConfirmDeleteLibrary({ id: node.libraryId!, title: node.title }) }}
                       >
                         <span className="remix ri-delete-bin-line"></span>
                       </button>
@@ -262,7 +263,7 @@ export const LibraryTree: React.FC<{
               variant="primary"
               size="sm"
               onClick={() => {
-                if (confirmDeleteLibrary) onDeleteLibrary?.(confirmDeleteLibrary.id)
+                if (confirmDeleteLibrary) onDeleteLibrary?.(confirmDeleteLibrary.id, deleteLibDocs)
                 setConfirmDeleteLibrary(null)
               }}
             >
@@ -272,6 +273,14 @@ export const LibraryTree: React.FC<{
         }
       >
         <p className="confirm-text">确定删除文档库「{confirmDeleteLibrary?.title}」？</p>
+        <label className="confirm-checkbox">
+          <input
+            type="checkbox"
+            checked={deleteLibDocs}
+            onChange={(e) => setDeleteLibDocs(e.target.checked)}
+          />
+          <span>同时删除该库下的 md 文件</span>
+        </label>
       </UiModal>
     </>
   )

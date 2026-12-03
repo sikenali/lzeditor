@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { UiSwitch, UDSettingRow } from '../../ui'
-import { getStoragePath } from '../../../utils/storagePath'
+import { UiInput, UiSwitch, UDSettingRow } from '../../ui'
+import { getDefaultStoragePath } from '../../../utils/storagePath'
 
 function renderAppSettings(s: any, u: any) {
 
@@ -35,19 +35,29 @@ function renderAppSettings(s: any, u: any) {
 }
 
 export const BehaviorSettingsTab: React.FC<{ s: any; u: any }> = ({ s, u }) => {
-  const [storagePath, setStoragePath] = useState<string>('')
+  // #130：不再显示「未设置」，改成可编辑输入框；空值时展示当前平台默认路径
+  // （Electron 系统文档目录 / lpk 持久卷挂载路径），用户可改成自己的目录。
+  const [defaultPath, setDefaultPath] = useState<string>('')
 
   useEffect(() => {
-    void getStoragePath().then(setStoragePath)
+    void getDefaultStoragePath().then(setDefaultPath)
   }, [])
+
+  const storagePath = (typeof s.storagePath === 'string' && s.storagePath) || defaultPath
 
   return (
     <>
       {renderAppSettings(s, u)}
       <div className="settings-section">
         <div className="settings-section-title"><span>数据存储</span></div>
-        <UDSettingRow icon="ri-hard-drive-2-line" label="存储路径" desc="默认保存到懒猫网盘下">
-          <span className="storage-path-value">{storagePath || '未设置'}</span>
+        <UDSettingRow icon="ri-hard-drive-2-line" label="存储路径" desc="设置、文档与大模型配置会保存在这里，升级/重装后自动恢复">
+          <UiInput
+            value={storagePath}
+            onChange={v => u('storagePath', v)}
+            size="sm"
+            placeholder="默认存储路径"
+            className="storage-path-input"
+          />
         </UDSettingRow>
       </div>
     </>

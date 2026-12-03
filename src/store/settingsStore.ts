@@ -62,12 +62,15 @@ export const DEFAULT_SETTINGS: SettingsState = {
   typewriterMode: false,
   focusMode: false,
   previewModeEnabled: true,
+  editCodeSplit: false,
   navMode: 'top' as 'top' | 'left',
   codeSplitRatio: 0.5,
   // ── Toolbar defaults ──
   quickFormatButtons: true,
   showToolbarLabels: true,
   // ── Startup / app behavior defaults ──
+  // 空字符串表示跟随平台默认目录（Electron 系统文档目录 / lpk 持久卷挂载路径）。
+  storagePath: '',
   enableTabs: true,
   showTrayIcon: false, // 优化 #29：托盘图标默认关闭；lpk（网页端无主进程托盘）不显示该设置行
   reopenLastDoc: true,

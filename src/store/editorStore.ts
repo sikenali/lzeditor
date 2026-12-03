@@ -223,24 +223,47 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     saveCatalog()
     return id
   },
-  deleteLibrary: (id: string) => {
+  deleteLibrary: (id: string, deleteDocs = false) => {
     const s = get()
-    // Default 是兜底库，不删；其它库删除后其文档归到 Default，避免丢数据。
+    // Default 是兜底库，不删；其它库删除时由调用方决定文档移走还是连同删除。
     if (id === 'default') return
     const lib = s.docLibraries.find((l: any) => l.id === id)
     if (!lib) return
     const docLibraries = s.docLibraries.filter((l: any) => l.id !== id)
-    const docs = s.docs.map((d: any) => {
-      if (d.libraryId !== id) return d
-      const p = d.path || ''
-      const nextPath = p === lib.name ? 'Default'
-        : p.startsWith(lib.name + '/') ? 'Default' + p.slice(lib.name.length)
-          : 'Default'
-      return { ...d, libraryId: 'default', path: nextPath }
-    })
+    const libDocs = s.docs.filter((d: any) => d.libraryId === id)
+    const deletedIds = new Set(libDocs.map((d: any) => d.id))
+    const docs = deleteDocs
+      ? s.docs.filter((d: any) => !deletedIds.has(d.id))
+      : s.docs.map((d: any) => {
+        if (d.libraryId !== id) return d
+        const p = d.path || ''
+        const nextPath = p === lib.name ? 'Default'
+          : p.startsWith(lib.name + '/') ? 'Default' + p.slice(lib.name.length)
+            : 'Default'
+        return { ...d, libraryId: 'default', path: nextPath }
+      })
+    const docsMd = { ...(s.docsMd || {}) }
+    for (const docId of deletedIds) {
+      delete docsMd[String(docId)]
+      try { localStorage.removeItem('lzeditor-doc-' + docId) } catch {}
+    }
+    let activeDocId = s.activeDocId
+    let docTitle = s.docTitle
+    let docPath = s.docPath
+    if (deleteDocs && deletedIds.has(s.activeDocId)) {
+      const next = docs[0] || null
+      activeDocId = next?.id ?? null
+      docTitle = next?.title ?? ''
+      docPath = next?.path ?? ''
+      if (activeDocId) getEditorFacade()?.setText(getDocMd(activeDocId) || '')
+    }
     set({
       docLibraries,
       docs,
+      docsMd,
+      activeDocId,
+      docTitle,
+      docPath,
       activeLibraryId: s.activeLibraryId === id ? 'default' : s.activeLibraryId,
     })
     saveCatalog()
@@ -464,3 +487,28 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     savedMdByDoc: { ...(s.savedMdByDoc || {}), [docId]: md },
   })),
 }))
+
+/**
+ * #130：持久化镜像在启动时异步恢复，store 模块早已按「本机 localStorage 为空」
+ * 初始化。镜像恢复完成后，用同一套 restoreSession / loadLayoutState 逻辑把
+ * 文档目录、当前文档与布局重新载入，保证升级/重装后能看到原来的文档和设置。
+ */
+export function rehydrateEditorStoreFromStorage(): void {
+  const restored = restoreSession(DEFAULT_DOCS)
+  const layout = loadLayoutState()
+  const saved: Record<string, string> = {}
+  if (restored.activeDocId) {
+    try { saved[restored.activeDocId] = getDocMd(restored.activeDocId) || '' } catch { /* 读取失败按无基线 */ }
+  }
+  useEditorStore.setState({
+    docs: restored.docs as any,
+    docLibraries: restored.docLibraries,
+    activeDocId: restored.activeDocId as any,
+    nextUntitledIdx: restored.nextUntitledIdx,
+    savedMdByDoc: saved,
+    showOutline: layout.showOutline,
+    showPreview: layout.showPreview,
+    showLibrary: layout.showLibrary,
+    statusbarCollapsed: layout.statusbarCollapsed,
+  })
+}

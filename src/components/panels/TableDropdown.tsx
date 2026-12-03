@@ -157,6 +157,14 @@ export const TableDropdown: React.FC<TableDropdownProps> = ({ open, onToggle, on
     setTableType(type)
     // 保留已填的单元格内容，只切换首行是否按标题渲染；之前这里重建整个
     // 表格，用户输入的内容会被清空。
+    //
+    // #129：首行占位文字也要跟着类型切换——「无标题」仍显示「标题」会让
+    // 两种表格看起来一样。只替换仍是占位文字的单元格，用户手填的内容保留。
+    setCells(prev => prev.map((row, r) => {
+      if (r !== 0) return row
+      const placeholder = type === 'with-header' ? '标题' : '内容'
+      return row.map(cell => (cell === '标题' || cell === '内容') ? placeholder : cell)
+    }))
   }, [])
 
   if (!open) return null

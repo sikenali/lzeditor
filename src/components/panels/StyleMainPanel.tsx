@@ -291,14 +291,14 @@ export const StyleMainPanel: React.FC = () => {
         </div>
 
         {/* ── 中/右：阅读区（真机预览）＋ 底部样式面板 ── */}
-        <div className="style-main-col">
+        <div className="style-main-col preview-pane">
           <div className="read-mode-body">
             {/* 设备外框宿主：确定高度（flex:1），.device-frame{height:100%} 由此充满；
                 框内 .style-read-scroll 即滚动容器（bodyRef 透传给 DeviceFrame） */}
             <div className="device-frame-host" style={{ position: 'relative' }}>
               <DeviceFrame scrollRef={bodyRef}>
                 <div className="style-read-article">
-                  <div ref={articleBodyRef} className="style-read-acks" />
+                  <div ref={articleBodyRef} className="style-read-acks preview-doc" />
                 </div>
               </DeviceFrame>
             </div>

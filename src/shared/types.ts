@@ -108,7 +108,7 @@ export interface EditorStoreState {
   setCodeMode: (codeMode: boolean) => void
   setAppMode: (mode: 'edit' | 'code' | 'style' | 'history' | 'read') => void
   createLibrary: (name: string) => string
-  deleteLibrary: (id: string) => void
+  deleteLibrary: (id: string, deleteDocs?: boolean) => void
   setActiveLibrary: (id: string) => void
   setPreviewWidth: (width: number) => void
   setPreviewMode: (previewMode: "render" | "code") => void
@@ -134,6 +134,8 @@ export interface EditorStoreState {
   // multi-tab
   docs: Array<{ id: string; title: string; path: string; libraryId?: string; diskPath?: string }>
   activeDocId: string | null
+  /** 下一份「未命名文档」的编号（持久化在目录里）。 */
+  nextUntitledIdx: number
   createDoc: (title?: string, path?: string, libraryId?: string, diskPath?: string) => string
   renameDoc: (id: string, title: string) => void
   setDocDiskPath: (id: string, diskPath: string) => void
@@ -171,6 +173,8 @@ export interface SettingsState {
   typewriterMode?: boolean
   focusMode?: boolean
   previewModeEnabled?: boolean
+  /** 显示模式：编辑区与代码区左右分屏（默认关闭）。 */
+  editCodeSplit?: boolean
   // ── Navigation layout ──
   navMode?: 'top' | 'left'
   /** 代码模式分栏：左栏（源码）占整宽的比重，0..1 */
@@ -179,6 +183,8 @@ export interface SettingsState {
   quickFormatButtons?: boolean
   showToolbarLabels?: boolean
   // ── Startup / app behavior ──
+  /** 数据存储路径（空 = 使用当前平台默认目录）。 */
+  storagePath?: string
   enableTabs?: boolean
   showTrayIcon?: boolean
   reopenLastDoc?: boolean

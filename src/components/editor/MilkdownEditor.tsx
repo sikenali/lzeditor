@@ -44,6 +44,8 @@ interface MilkdownEditorProps {
   onReady?: (facade: EditorFacade) => void
   /** 预览分屏时隐藏编辑区导航 rail（避免与预览 rail 重复，优化 #6）。 */
   hideRail?: boolean
+  /** 即时预览打开时触发 rail 靠拢/辐射动画（#124）。 */
+  splitPreview?: boolean
 }
 
 function EditableEditor({ md, onChange, onReady, shellRef }: MilkdownEditorProps & { shellRef: React.RefObject<HTMLDivElement | null> }) {
@@ -314,6 +316,7 @@ export const MilkdownEditor: React.FC<MilkdownEditorProps> = (props) => {
           version={props.md}
           ariaLabel="编辑区文档导航"
           className="scroll-rail--preview"
+          split={props.splitPreview}
         />
       )}
     </div>

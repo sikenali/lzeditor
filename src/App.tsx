@@ -92,6 +92,7 @@ function App() {
   // data-content-theme 挂在 .app 根上，content-theme-sync.css 据此把 --doc-bg/--bg-rgb
   // 提升到全局，让 chrome 与模式视图随内容主题一起变（暗色由 html[data-theme="dark"] 判定）。
   const contentTheme = useSettingsStore(s => s.contentTheme || 'paper')
+  const editCodeSplit = useSettingsStore(s => s.editCodeSplit === true)
   const showSearch = useEditorStore(s => s.showSearch)
 
   // 面板打开时让编辑器失去焦点
@@ -522,6 +523,11 @@ function App() {
   // 仅靠其 .rail-scroller 压制 .sidebar-scroll 的原生滚动条。
   const hideEditorRail = false
 
+  // 右侧预览只在编辑模式下显示：代码/排版/历史/阅读模式都有自己独立的右栏或全宽内容
+  // WYSIWYG 模式本身就是整篇渲染视图，再显示预览会同一篇文档渲染两次，故一并排除（见 modeLayout）。
+  // 优化 #53：未打开任何文档时也不渲染预览（否则会回落到 readme 内容）。
+  const showRightPreview = shouldShowRightPreview({ showPreview, appMode }) && !!activeDocId
+
   // ── 中心内容 ──
   const centerContent = (() => {
     // 首次启动：欢迎页替代编辑区，不再默认展开 welcome/README 文档
@@ -540,15 +546,19 @@ function App() {
     // 编辑 / 代码 两种模式挂编辑器：edit（默认）→ Milkdown WYSIWYG，
     // code → CM6 源码视图。切换经 store.setAppMode 保真（不丢 markdown）。
     if (appMode === 'code') {
-      return <CodeEditor md={editorMd} onChange={handleEditorChange} hideRail={hideEditorRail} />
+      return <CodeEditor md={editorMd} onChange={handleEditorChange} hideRail={hideEditorRail} splitPreview={showRightPreview} />
     }
-    return <MilkdownEditor md={editorMd} onChange={handleEditorChange} hideRail={hideEditorRail} />
+    if (editCodeSplit) {
+      // #125：编辑模式开启「显示模式」后，所见即所得编辑与代码左右分屏。
+      return (
+        <div className="edit-code-split">
+          <MilkdownEditor md={editorMd} onChange={handleEditorChange} hideRail={hideEditorRail} splitPreview={showRightPreview} />
+          <CodeEditor md={editorMd} onChange={handleEditorChange} hideRail={true} />
+        </div>
+      )
+    }
+    return <MilkdownEditor md={editorMd} onChange={handleEditorChange} hideRail={hideEditorRail} splitPreview={showRightPreview} />
   })()
-
-  // 右侧预览只在编辑模式下显示：代码/排版/历史/阅读模式都有自己独立的右栏或全宽内容
-  // WYSIWYG 模式本身就是整篇渲染视图，再显示预览会同一篇文档渲染两次，故一并排除（见 modeLayout）。
-  // 优化 #53：未打开任何文档时也不渲染预览（否则会回落到 readme 内容）。
-  const showRightPreview = shouldShowRightPreview({ showPreview, appMode }) && !!activeDocId
 
   // ── 顶部布局 ──
   const topLayout = (

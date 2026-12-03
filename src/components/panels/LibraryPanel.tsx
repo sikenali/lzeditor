@@ -183,7 +183,7 @@ export const LibraryPanel: React.FC<{ onClose?: () => void; sidebar?: boolean; c
                 searchActive={!!searchText}
                 activeLibraryId={activeLibraryId}
                 onFocusLibrary={handleFocusLibrary}
-                onDeleteLibrary={(id) => deleteLibrary(id)}
+                onDeleteLibrary={(id, deleteDocs) => deleteLibrary(id, deleteDocs)}
               />
             </div>
           </div>
@@ -241,7 +241,7 @@ export const LibraryPanel: React.FC<{ onClose?: () => void; sidebar?: boolean; c
                 searchActive={!!searchText}
                 activeLibraryId={activeLibraryId}
                 onFocusLibrary={handleFocusLibrary}
-                onDeleteLibrary={(id) => deleteLibrary(id)}
+                onDeleteLibrary={(id, deleteDocs) => deleteLibrary(id, deleteDocs)}
               />
             </div>
           )}

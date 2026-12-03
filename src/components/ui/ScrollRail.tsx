@@ -24,6 +24,8 @@ interface ScrollRailProps {
   ariaLabel: string
   /** 额外定位类名，用于区分编辑器 / 预览的边距。 */
   className?: string
+  /** 即时预览打开/关闭时，轨道做靠拢/辐射动画（#124）。 */
+  split?: boolean
 }
 
 interface RailMarkerView extends RailMarkerSpec {
@@ -43,6 +45,7 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
   version,
   ariaLabel,
   className,
+  split = false,
 }) => {
   const railRef = useRef<HTMLDivElement | null>(null)
   const scrollerRef = useRef<HTMLElement | null>(null)
@@ -56,6 +59,8 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
   const [viewport, setViewport] = useState<{ top: number; height: number } | null>(null)
   const [dragging, setDragging] = useState(false)
   const [active, setActive] = useState(false)
+  const [railAnim, setRailAnim] = useState<'in' | 'out' | null>(null)
+  const prevSplitRef = useRef(split)
   const dragRef = useRef<{ startY: number; startScroll: number } | null>(null)
   const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -81,6 +86,15 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
       cancelAnimationFrame(raf)
     }
   }, [])
+
+  // 即时预览开/关时播放一次靠拢/辐射动画；动画结束清掉类名，避免后续重算重播。
+  useEffect(() => {
+    if (prevSplitRef.current === split) return
+    prevSplitRef.current = split
+    setRailAnim(split ? 'in' : 'out')
+    const t = setTimeout(() => setRailAnim(null), 680)
+    return () => clearTimeout(t)
+  }, [split])
 
   const flashActive = useCallback(() => {
     setActive(true)
@@ -272,7 +286,7 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
   return (
     <div
       ref={railRef}
-      className={`scroll-rail${className ? ` ${className}` : ''}${active ? ' is-active' : ''}${dragging ? ' is-dragging' : ''}`}
+      className={`scroll-rail${className ? ` ${className}` : ''}${active ? ' is-active' : ''}${dragging ? ' is-dragging' : ''}${railAnim ? ` scroll-rail--anim-${railAnim}` : ''}`}
       role="scrollbar"
       aria-label={ariaLabel}
       aria-orientation="vertical"
@@ -295,8 +309,7 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
           key={`${marker.kind}-${index}-${marker.ratio}`}
           type="button"
           className={`scroll-rail__marker scroll-rail__marker--${marker.kind}`}
-          style={{ top: `${marker.ratio * 100}%` }}
-          title={marker.label}
+          style={{ top: `${marker.ratio * 100}%`, ['--marker-i' as any]: Math.round(Math.abs(marker.ratio - 0.5) * 100) }}
           aria-label={marker.label}
           tabIndex={-1}
           onPointerDown={(e) => e.stopPropagation()}

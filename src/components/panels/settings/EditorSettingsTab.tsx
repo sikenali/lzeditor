@@ -54,6 +54,10 @@ function renderEditModeSection(s: any, u: any) {
               useEditorStore.getState().setShowPreview(v)
             }} />
            </UDSettingRow>
+          <div className="setting-divider" />
+          <UDSettingRow icon="ri-layout-left-2-line" label="显示模式" desc="编辑和代码左右分屏显示">
+            <UiSwitch size="sm" checked={s.editCodeSplit === true} onChange={v => u('editCodeSplit', v)} />
+          </UDSettingRow>
         </div>
     </>
   )

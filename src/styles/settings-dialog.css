@@ -1437,6 +1437,21 @@
   justify-content: flex-end;
   gap: 10px;
 }
+.confirm-checkbox  {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.confirm-checkbox input  {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+}
 
 /* 模型设置页头卡：照抄 bid-typesetting 的 SettingsModal 行为，modal 内不显示页头卡 */
 .settings-panel-content .page-header-card  {
@@ -1452,4 +1467,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* #130：存储路径改成可编辑输入框，保持设置行宽度不撑破面板 */
+.storage-path-input  {
+  width: min(340px, 34vw);
+  min-width: 220px;
+}
+.storage-path-input input  {
+  font-family: var(--font-mono);
+  font-size: 12px;
 }

@@ -343,14 +343,14 @@
 /* ── #79：左导航模式下，排版预览工具条改为右侧竖排，避免横向挤压/换行 ── */
 .app.nav-mode-left .style-main-col {
   position: relative;
-  padding-right: 104px;
+  padding-right: 80px;
 }
 .app.nav-mode-left .style-main-col .device-preview-bar {
   position: absolute;
   right: 8px;
   top: 8px;
   bottom: 8px;
-  width: 88px;
+  width: 64px;
   margin: 0;
   padding: 8px 4px;
   display: flex;
@@ -405,3 +405,47 @@
 }
 .app.nav-mode-left .device-preview-bar .style-action-btn .remix,
 .app.nav-mode-left .device-preview-bar .sidebar-wechat-btn .remix { font-size: 16px; }
+
+/* ── #79 细化：左导航竖排工具条 icon-only + 左侧 hover 文字 ── */
+.app.nav-mode-left .device-preview-bar .sidebar-wechat-btn > span:not(.remix),
+.app.nav-mode-left .device-preview-bar .style-action-btn > span:not(.remix),
+.app.nav-mode-left .device-preview-bar .device-platform-tab > span:not(.remix) {
+  display: none;
+}
+.app.nav-mode-left .device-preview-bar [data-tip] {
+  position: relative;
+}
+.app.nav-mode-left .device-preview-bar [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: var(--z-tooltip);
+  background: var(--color-bg-card);
+  color: var(--color-text-body);
+  border: 0.7px solid var(--color-border);
+  box-shadow: var(--color-popover-shadow);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+.app.nav-mode-left .device-preview-bar [data-tip]:hover::after {
+  opacity: 1;
+}
+/* 尺寸例外：竖向滑块调节 */
+.app.nav-mode-left .device-fit-scale {
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.app.nav-mode-left .device-fit-scale input[type='range'] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 18px;
+  height: 74px;
+}

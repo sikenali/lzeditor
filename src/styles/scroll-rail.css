@@ -207,3 +207,26 @@
     transition: none;
   }
 }
+
+/* ── #124：即时预览打开/关闭时，轨道靠拢收缩/辐射展开 ── */
+.scroll-rail--anim-in  { animation: rail-merge-in 620ms var(--ease) both; }
+.scroll-rail--anim-out  { animation: rail-merge-out 620ms var(--ease) both; }
+@keyframes rail-merge-in  {
+  0%   { transform: translateX(18px) scale(0.86); opacity: 0.35; }
+  45%  { transform: translateX(0) scale(0.94); opacity: 0.85; }
+  100% { transform: translateX(0) scale(1); opacity: 0.72; }
+}
+@keyframes rail-merge-out  {
+  0%   { transform: translateX(0) scale(1); opacity: 0.72; }
+  55%  { transform: translateX(0) scale(0.92); opacity: 0.55; }
+  100% { transform: translateX(18px) scale(0.86); opacity: 0; }
+}
+/* 标记从中间向上下辐射出现；--marker-i 越大越晚 */
+.scroll-rail--anim-in .scroll-rail__marker  {
+  animation: rail-marker-radiate 420ms var(--ease) both;
+  animation-delay: calc(var(--marker-i, 0) * 5ms);
+}
+@keyframes rail-marker-radiate  {
+  from { transform: translate(-50%, -50%) scaleX(0); opacity: 0; }
+  to   { transform: translate(-50%, -50%) scaleX(1); opacity: 0.9; }
+}

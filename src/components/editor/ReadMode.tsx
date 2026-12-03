@@ -315,7 +315,7 @@ export const ReadMode: React.FC = () => {
       <div key={i} className={`read-spread ${cls}`}>
         <div className="read-page read-page--left">
           <div
-            className="read-article-body"
+            className="read-article-body preview-doc"
             data-content-theme={contentTheme}
             data-theme={resolveTheme(appTheme) === 'dark' ? 'dark' : 'light'}
             dangerouslySetInnerHTML={{ __html: left }}
@@ -324,7 +324,7 @@ export const ReadMode: React.FC = () => {
         <div className="read-spine" aria-hidden="true" />
         <div className="read-page read-page--right">
           <div
-            className="read-article-body"
+            className="read-article-body preview-doc"
             data-content-theme={contentTheme}
             data-theme={resolveTheme(appTheme) === 'dark' ? 'dark' : 'light'}
             dangerouslySetInnerHTML={{ __html: right }}
@@ -335,7 +335,7 @@ export const ReadMode: React.FC = () => {
   }
 
   return (
-    <div className="read-mode-inline read-mode-book">
+    <div className="read-mode-inline read-mode-book preview-pane">
       <div className="read-mode-body" style={{ flex: 1, minHeight: 0, display: 'flex' }}>
         <div className="read-book" ref={bookRef} onClick={onBookClick}
           /* 写 --read-font-size 而不是 fontSize：正文和测量探针都用 var() 取值，
@@ -355,33 +355,33 @@ export const ReadMode: React.FC = () => {
       </div>
       <div className="read-mode-toolbar">
         <div className="read-mode-controls">
-          <button className="read-tool-btn"
+          <button className="read-tool-btn" data-tip="布局宽度"
             onClick={() => setReadLayout(LAYOUTS[(LAYOUTS.indexOf(readLayout) + 1) % LAYOUTS.length])}>
             <span className="remix ri-layout-2-line"></span>
             <span>{LAYOUT_LABELS[readLayout]}</span>
           </button>
-          <button className="read-tool-btn" aria-label="缩小字体"
+          <button className="read-tool-btn" aria-label="缩小字体" data-tip="缩小字体"
             onClick={() => setReadFontSize(Math.max(MIN_FONT, readFontSize - 1))}>
             <span className="remix ri-subtract-line"></span>
           </button>
           <span className="read-font-size-value">{readFontSize}</span>
-          <button className="read-tool-btn" aria-label="放大字体"
+          <button className="read-tool-btn" aria-label="放大字体" data-tip="放大字体"
             onClick={() => setReadFontSize(Math.min(MAX_FONT, readFontSize + 1))}>
             <span className="remix ri-add-line"></span>
           </button>
         </div>
         <div className="read-book-footer">
-          <button className="read-tool-btn" disabled={spread <= 0} onClick={() => go(-1)} aria-label="上一页">
+          <button className="read-tool-btn" disabled={spread <= 0} onClick={() => go(-1)} aria-label="上一页" data-tip="上一页">
             <span className="remix ri-arrow-left-line"></span>
             <span>上一页</span>
           </button>
           <span className="read-footer-sep" aria-hidden="true" />
-          <button className="read-tool-btn" disabled={spread >= maxSpread} onClick={() => go(1)} aria-label="下一页">
+          <button className="read-tool-btn" disabled={spread >= maxSpread} onClick={() => go(1)} aria-label="下一页" data-tip="下一页">
             <span>下一页</span>
             <span className="remix ri-arrow-right-line"></span>
           </button>
         </div>
-        <button className="read-tool-btn read-mode-exit-btn" onClick={() => setAppMode('edit')}>
+        <button className="read-tool-btn read-mode-exit-btn" onClick={() => setAppMode('edit')} data-tip="编辑模式">
           <span className="remix ri-edit-line"></span>
           <span>编辑模式</span>
         </button>

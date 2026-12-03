@@ -39,10 +39,12 @@ interface CodeEditorProps {
   onChange: (markdown: string) => void;
   /** 预览分屏时隐藏编辑区导航 rail（避免与预览 rail 重复，优化 #6）。 */
   hideRail?: boolean;
+  /** 即时预览打开时触发 rail 靠拢/辐射动画（#124）。 */
+  splitPreview?: boolean;
 }
 
 export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
-  function CodeEditor({ md, onChange, hideRail }, ref) {
+  function CodeEditor({ md, onChange, hideRail, splitPreview }, ref) {
     const shellRef = useRef<HTMLDivElement>(null);
     const handleRef = useRef<{ facade: EditorFacade; view: EditorView; destroy: () => void } | null>(null);
     const onChangeRef = useRef(onChange);
@@ -214,6 +216,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             version={md}
             ariaLabel="编辑区文档导航"
             className="scroll-rail--preview"
+            split={splitPreview}
           />
         )}
       </div>

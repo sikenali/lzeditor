@@ -1666,7 +1666,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 
 /* 左导航 rail（bid-typesetting SideNav 版式：76px 全高 / 顶 logo / 中 3 组 / 底版本号） */
 .app-left-nav  {
-  width: 64px;
+  width: 56px;
   flex-shrink: 0;
   background: rgba(var(--bg-rgb), 0.72);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -1678,8 +1678,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   z-index: 120;
 }
 .rail-nav  {
-  --rail-btn-size: 36px;
-  --rail-btn-radius: 10px;
+  --rail-btn-size: 32px;
+  --rail-btn-radius: 8px;
   --rail-group-gap: 2px;
   --rail-body-gap: 6px;
   display: flex;
@@ -1697,8 +1697,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
    刻意不改成纵向滚动：rail-body 一旦出现裁剪盒，向右弹出的 tooltip 就被拦在 rail 内。 */
 @media (max-height: 830px)  {
   .rail-nav {
-    --rail-btn-size: 36px;
-    --rail-btn-radius: 10px;
+    --rail-btn-size: 32px;
+    --rail-btn-radius: 8px;
     --rail-group-gap: 0;
     --rail-body-gap: 0;
   }
@@ -1706,7 +1706,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 }
 @media (max-height: 700px)  {
 
-  .rail-nav  { --rail-btn-size: 32px; --rail-btn-radius: 8px; }
+  .rail-nav  { --rail-btn-size: 30px; --rail-btn-radius: 8px; }
 
 }
 
@@ -1772,11 +1772,11 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   content: '';
   position: absolute;
   top: 50%; left: 50%;
-  /* 片随按钮尺寸档缩放：比按钮小 10px（40→30 / 36→26 / 32→22），仍以图标为中心 */
-  width: calc(var(--rail-btn-size) - 10px);
-  height: calc(var(--rail-btn-size) - 10px);
+  /* #123：胶囊形 hover 背景（横向 40×26，全圆角），仍以图标为中心 */
+  width: 40px;
+  height: 26px;
   transform: translate(-50%, -50%);
-  border-radius: var(--rail-btn-radius);
+  border-radius: 999px;
   background: transparent;
   transition: background var(--transition-fast);
   z-index: -1;
@@ -1816,9 +1816,9 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 /* 文字不渲染，仅作 aria-label 来源；hover 文字由右侧 UiTip 承载 */
 .rail-label  { display: none; }
 
-/* 侧边栏保持 64px 纯图标，不在 hover 时撑宽；对应名称在右侧气泡里显示。 */
+/* 侧边栏保持 56px 纯图标，不在 hover 时撑宽；对应名称在右侧气泡里显示。 */
 .rail-nav  {
-  width: 64px;
+  width: 56px;
 }
 .rail-nav .rail-btn  { transition: background var(--transition-fast), color var(--transition-fast); }
 
