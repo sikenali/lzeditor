@@ -557,7 +557,8 @@ function App() {
       {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
       <div className="app-main" style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
         {/* 欢迎页只保留顶栏/底栏，左右侧栏和编辑区让位给欢迎页。 */}
-        {!showWelcome && showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
+        {/* 欢迎页允许打开文档库：其余侧栏仍隐藏 */}
+        {showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
         {!showWelcome && showOutline && <SidebarOutline />}
         {/* 排版模式：centerContent 返回 null（源码编辑器不渲染），样式面板独占全宽 */}
         {centerContent}
@@ -585,7 +586,7 @@ function App() {
       </div>
 
       {/* 文档库（rail 右侧，与顶栏一致靠左） */}
-      {!showWelcome && showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
+      {showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
 
       {/* 大纲面板（rail 右侧） */}
       {!showWelcome && showOutline && (
@@ -620,7 +621,7 @@ function App() {
   )
 
   return (
-    <div className={`app${navMode === 'left' ? ' nav-mode-left' : ''}`} data-content-theme={contentTheme} style={{ display: 'flex', flexDirection: navMode === 'left' ? 'row' : 'column', height: '100vh', overflow: 'hidden' }}>
+    <div className={`app${navMode === 'left' ? ' nav-mode-left' : ''}${showWelcome ? ' welcome-mode' : ''}`} data-content-theme={contentTheme} style={{ display: 'flex', flexDirection: navMode === 'left' ? 'row' : 'column', height: '100vh', overflow: 'hidden' }}>
       {navMode === 'left' ? leftLayout : topLayout}
       {showSearch && (
         <div className={`search-panel-bar${searchPanelAnimating === 'search-panel-exit' ? ' search-panel-exiting' : ''}`}>

@@ -933,8 +933,6 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   margin-right: 8px;
 }
 .library-sidebar-footer  { padding: 10px; border-top: 0.7px solid var(--border-subtle); }
-.library-sidebar-footer-row  { display: flex; gap: 6px; }
-.library-sidebar-footer-row .library-add-folder-btn  { flex: 1; width: auto; padding-left: 6px; padding-right: 6px; }
 .library-add-folder-btn  {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 9px 12px; border-radius: 10px; border: 0.7px solid var(--border-default);
@@ -1514,8 +1512,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 
 /* ── Footer (DESIGN.md PageFooter) ── */
 .app-footer  {
-  /* #106：页脚高度调小（58→48），仍保证品牌/版权/控件文字完整居中显示。 */
-  height: 48px;
+  /* #122：页脚高度再收一档（48→42），品牌字号同步缩小。 */
+  height: 42px;
   padding: 0 24px;
   /* 左：品牌 / 中：大纲·预览·样式（居中） / 右：状态信息 + 版权（挨着） */
   display: grid;
@@ -1560,6 +1558,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   margin: 0;
   color: inherit;
   font: inherit;
+  font-size: 12px;
   cursor: pointer;
 }
 .app-footer-brand:hover  {
@@ -1784,7 +1783,14 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   pointer-events: none;
 }
 .rail-btn:hover:not(.active)::before,
-.rail-btn.active::before  { background: var(--color-primary); }
+.rail-btn.active::before  {
+  /* #123：颜色保持主色不变，只加内高光/外发光让 hover 片更有质感 */
+  background: var(--color-primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.35),
+    inset 0 -1px 0 rgba(0,0,0,0.10),
+    0 4px 14px var(--accent-a30);
+}
 .rail-btn:hover:not(.active) .rail-icon,
 .rail-btn.active .rail-icon  { color: var(--color-on-primary); }
 .rail-btn:disabled  {
@@ -1946,3 +1952,10 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 .app-footer  { z-index: 999; }
 .app-footer-center  { overflow: visible; }
 .app-footer-btn[data-title]:hover::after  { z-index: 1000; }
+
+/* ── #107：欢迎页只放行文档库入口，其余顶栏/rail 控件不响应点击 ── */
+.app.welcome-mode .toolbar-btn:not([aria-label="文档库"]),
+.app.welcome-mode .toolbar-menu-btn,
+.app.welcome-mode .rail-btn:not([aria-label="文档库"]) {
+  pointer-events: none;
+}

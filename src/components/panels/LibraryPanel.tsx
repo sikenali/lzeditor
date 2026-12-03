@@ -188,16 +188,10 @@ export const LibraryPanel: React.FC<{ onClose?: () => void; sidebar?: boolean; c
             </div>
           </div>
           <div className="library-sidebar-footer">
-            <div className="library-sidebar-footer-row">
-              <button className="library-add-folder-btn" onClick={handleNewFile}>
-                <span className="remix ri-file-add-line"></span>
-                <span>新建文件</span>
-              </button>
-              <button className="library-add-folder-btn" onClick={handleOpenLibraryDialog}>
-                <span className="remix ri-folder-add-line"></span>
-                <span>添加文档库</span>
-              </button>
-            </div>
+            <button className="library-add-folder-btn" onClick={handleOpenLibraryDialog}>
+              <span className="remix ri-folder-add-line"></span>
+              <span>添加文档库</span>
+            </button>
           </div>
         </div>
       </div>
