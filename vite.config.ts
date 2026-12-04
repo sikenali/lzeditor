@@ -34,7 +34,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // Ctrl+S 保存历史走后端（server/src/server.py 的 /api/versions）：
+    // Ctrl+S 保存历史走后端（server/src/index.ts 的 /api/versions）：
     // dev 经 vite 代理转发到本机 3001；LPK 里 /api/ 由 lzcinit 直接 exec://3001。
     proxy: {
       '/api': {

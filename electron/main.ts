@@ -374,7 +374,7 @@ ipcMain.handle('git:show', async (_event, filePath: string, oid: string) => {
 /* ── Ctrl+S 保存历史 ──────────────────────────────────────────────
  * 打包态窗口用 file:// 加载，相对 `/api/versions` 解析成 file:///api/versions，
  * 永远打不到本地服务。所以 Electron 下改走 IPC，把快照存到 userData；
- * 浏览器 / LPK 仍走 HTTP。两者字段与 server/src/server.py 的 StoredVersion 一致。 */
+ * 浏览器 / LPK 仍走 HTTP。两者字段与 server 的 StoredVersion 一致。 */
 interface StoredVersion {
   id: string
   docId: string

@@ -244,13 +244,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         self._handle("POST")
 
-    def __getattr__(self, name):
-        # 未实现的 HTTP 方法（PUT/DELETE/PATCH/HEAD/OPTIONS...）落到 404 JSON，
-        # 对齐契约「其余 → 404 {error:'not found'}」，而非基类默认 501 HTML。
-        if name.startswith("do_"):
-            return lambda: self._handle(self.command)
-        raise AttributeError(name)
-
 
 if __name__ == "__main__":
     # 单线程 HTTPServer：与旧 Node 后端的请求模型一致（一次一个），

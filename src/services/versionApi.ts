@@ -3,7 +3,7 @@ import type { DocVersion } from '../shared/types'
 /**
  * 后端 Ctrl+S 保存历史的客户端封装。
  *
- * 保存时间由后端记录（server/src/server.py 的 /api/versions），历史面板的
+ * 保存时间由后端记录（server/src/index.ts 的 /api/versions），历史面板的
  * 非 git 时间线读取最近 10 次 Ctrl+S 保存。dev 经 vite /api 代理到本机 3001，
  * LPK 里 /api/ 由 lzcinit 直接 exec://3001。
  */
