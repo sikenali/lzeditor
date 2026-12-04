@@ -1004,12 +1004,16 @@
 }
 /* #142：历史预览表格补出完整网格线。部分内容主题的 data-table="minimal"
    会把 th/td 边框置 none，只剩底边、没有竖线；这里强制四边边框，
-   让历史预览的表格始终能看到竖线分隔。 */
-.history-preview-doc .md-doc .md-table  {
+   让历史预览的表格始终能看到竖线分隔。普通主题（.md-doc）与里程碑主题
+   （.ms-doc）都覆盖，避免里程碑主题下表格仍无竖线。 */
+.history-preview-doc .md-doc .md-table,
+.history-preview-doc .ms-doc .md-table  {
   border-collapse: collapse;
 }
 .history-preview-doc .md-doc .md-table th,
-.history-preview-doc .md-doc .md-table td  {
+.history-preview-doc .md-doc .md-table td,
+.history-preview-doc .ms-doc .md-table th,
+.history-preview-doc .ms-doc .md-table td  {
   border: 1px solid var(--doc-border, var(--border)) !important;
 }
 .history-preview-doc h1,
