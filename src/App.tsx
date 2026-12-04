@@ -96,7 +96,8 @@ function App() {
   const contentTheme = useSettingsStore(s => s.contentTheme || 'paper')
   const editCodeSplit = useSettingsStore(s => s.editCodeSplit === true)
   // #125：编辑/代码左右分屏开启时，两侧按滚动比例同步（滚动任一侧另一侧随动）。
-  useEditCodeScrollSync(editCodeSplit)
+  // 传入 appMode：切到历史/阅读等页面再切回编辑时编辑区会重建，需重新绑定滚动容器。
+  useEditCodeScrollSync(editCodeSplit, appMode)
   const showSearch = useEditorStore(s => s.showSearch)
 
   // 面板打开时让编辑器失去焦点
@@ -156,7 +157,6 @@ function App() {
     return () => setAIDocCreator(() => false)
   }, [])
 
-  // 内部链接：点击跳转到对应文档与章节
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null
@@ -356,6 +356,19 @@ function App() {
     setLibraryClosing(false)
     prevShowLibrary.current = showLibrary
   }, [showLibrary])
+
+  // 大纲侧栏开闭动画追踪（与文档库同模式）
+  const prevShowOutline = useRef(showOutline)
+  const [outlineClosing, setOutlineClosing] = useState(false)
+  useEffect(() => {
+    if (!showOutline && prevShowOutline.current) {
+      setOutlineClosing(true)
+      const t = setTimeout(() => setOutlineClosing(false), 200)
+      return () => clearTimeout(t)
+    }
+    setOutlineClosing(false)
+    prevShowOutline.current = showOutline
+  }, [showOutline])
 
   // 样式面板开闭动画追踪
   const prevAppMode = useRef(appMode)
@@ -587,7 +600,7 @@ function App() {
         {/* 欢迎页只保留顶栏/底栏，左右侧栏和编辑区让位给欢迎页。 */}
         {/* 欢迎页允许打开文档库：其余侧栏仍隐藏 */}
         {showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
-        {!showWelcome && showOutline && <SidebarOutline />}
+        {!showWelcome && showOutline && <SidebarOutline className={outlineClosing ? 'closing' : ''} />}
         {/* 排版模式：centerContent 返回 null（源码编辑器不渲染），样式面板独占全宽 */}
         {centerContent}
         {/* 顶部布局同样要给排版面板留右栏：showRightPreview 已排除 style，
@@ -619,7 +632,7 @@ function App() {
       {/* 大纲面板（rail 右侧） */}
       {!showWelcome && showOutline && (
         <div className="app-outline-panel">
-          <SidebarOutline />
+          <SidebarOutline className={outlineClosing ? 'closing' : ''} />
         </div>
       )}
 

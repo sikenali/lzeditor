@@ -92,7 +92,9 @@ export const ScrollRail: React.FC<ScrollRailProps> = ({
     if (prevSplitRef.current === split) return
     prevSplitRef.current = split
     setRailAnim(split ? 'in' : 'out')
-    const t = setTimeout(() => setRailAnim(null), 680)
+    // 动画类必须在整段动画（含标记错峰延迟）结束后才清除，否则长尾标记会被硬截断，
+    // 表现为「僵硬/跳一下」。打开约 940ms，关闭约 420ms，留足余量。
+    const t = setTimeout(() => setRailAnim(null), split ? 1100 : 650)
     return () => clearTimeout(t)
   }, [split])
 

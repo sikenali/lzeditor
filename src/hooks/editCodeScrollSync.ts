@@ -9,7 +9,7 @@ import { useEffect } from 'react'
  * 映射到另一侧。用短时锁抑制回环（同步写入会异步触发对方 scroll 事件）。
  * 编辑与源码内容同源，按比例同步即可对齐；Milkdown 异步挂载，用 MutationObserver 等待。
  */
-export function useEditCodeScrollSync(enabled: boolean): void {
+export function useEditCodeScrollSync(enabled: boolean, remountKey?: unknown): void {
   useEffect(() => {
     if (!enabled) return
     const split = document.querySelector<HTMLElement>('.edit-code-split')
@@ -66,5 +66,7 @@ export function useEditCodeScrollSync(enabled: boolean): void {
       if (attached && milkdown) milkdown.removeEventListener('scroll', onMdScroll)
       if (attached && cm) cm.removeEventListener('scroll', onCmScroll)
     }
-  }, [enabled])
+    // remountKey 变化（例如切到历史/阅读再切回编辑）时编辑区会重建 DOM，
+    // 旧监听落在已被移除的节点上；依赖它让 effect 重新绑定新容器。
+  }, [enabled, remountKey])
 }

@@ -25,6 +25,11 @@
   --wt-accent: var(--accent-primary);
 }
 
+/* #140：左导航模式没有 56px 顶栏，抽屉上沿贴顶对齐，不再在顶部留一段空档。 */
+.app.nav-mode-left .wechat-theme-panel {
+  top: 0;
+}
+
 /* ── 头部：标题 + 徽标 + 关闭 ── */
 .wechat-theme-header {
   display: flex;

@@ -103,7 +103,9 @@ function buildTable(args?: Record<string, unknown>): string {
     String((args?.headers as string[] | undefined)?.[i] ?? `列${i + 1}`),
   );
   const lines: string[] = [
-    `| ${headerCells.join(" | ")} |`,
+    // #141：带标题/无标题必须可区分。无标题写空表头行（GFM 首行恒为表头，
+    // 但内容落到数据行、不再冒充「列1…N」标题），与 buildTableMd 一致。
+    `| ${header ? headerCells.join(" | ") : Array.from({ length: cols }, () => "").join(" | ")} |`,
     `| ${Array.from({ length: cols }, () => "---").join(" | ")} |`,
   ];
   const bodyRows = header ? Math.max(1, rows - 1) : rows;

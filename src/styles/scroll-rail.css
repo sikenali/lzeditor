@@ -208,31 +208,43 @@
   }
 }
 
-/* ── #124：即时预览打开/关闭时，轨道靠拢收缩/辐射展开（平滑两段式） ──
-   「靠拢收缩」= 轨道从右缘向左滑入并收窄（scaleX<1），落位后轻微回弹；
-   「辐射展开」= 标记自中轴向上下以柔和的缩放+淡入+轻微回弹浮现（--marker-i 越大越晚）。
-   用 cubic-bezier 软曲线替代线性，避免生硬跳变。 */
+/* ── #124：即时预览打开/关闭时，轨道与标记的两段式动画 ──
+   打开：轨道自右缘向内滑入淡现（靠拢），随后标记自中轴向上下错峰辐射浮现；
+   关闭：标记先向中轴收拢淡出，轨道再向外滑出。
+   要点：轨道只做 translateX + opacity（不缩放），避免把子标记横向压扁；
+   标记用错峰延迟 + 轻微过冲，动作有先后、有缓入缓出，不再整块瞬跳。
+   动画类由 JS 在整段动画结束后才清除，避免长尾标记被硬截断。 */
 .scroll-rail  { will-change: transform, opacity; }
 .scroll-rail__marker  { will-change: transform, opacity; }
-.scroll-rail--anim-in  { animation: rail-merge-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.scroll-rail--anim-out  { animation: rail-merge-out 640ms cubic-bezier(0.55, 0, 0.55, 0.2) both; }
+.scroll-rail--anim-in  { animation: rail-merge-in 640ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.scroll-rail--anim-out  { animation: rail-merge-out 520ms cubic-bezier(0.4, 0, 0.2, 1) both; }
 @keyframes rail-merge-in  {
-  0%   { transform: translateX(26px) scale(0.7); opacity: 0.08; }
-  62%  { transform: translateX(0) scale(0.96); opacity: 0.9; }
-  100% { transform: translateX(0) scale(1); opacity: 0.72; }
+  0%   { transform: translateX(22px); opacity: 0; }
+  55%  { transform: translateX(0); opacity: 0.6; }
+  100% { transform: translateX(0); opacity: 0.72; }
 }
 @keyframes rail-merge-out  {
-  0%   { transform: translateX(0) scale(1); opacity: 0.72; }
-  42%  { transform: translateX(0) scale(0.94); opacity: 0.5; }
-  100% { transform: translateX(22px) scale(0.7); opacity: 0; }
+  0%   { transform: translateX(0); opacity: 0.72; }
+  40%  { transform: translateX(14px); opacity: 0.35; }
+  100% { transform: translateX(0); opacity: 0.72; }
 }
 /* 标记辐射：--marker-i 越大越晚；轻微过冲回弹让出现更「活」 */
 .scroll-rail--anim-in .scroll-rail__marker  {
-  animation: rail-marker-radiate 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(var(--marker-i, 0) * 6ms);
+  animation: rail-marker-radiate 560ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  animation-delay: calc(var(--marker-i, 0) * 4ms + 180ms);
 }
 @keyframes rail-marker-radiate  {
   0%   { transform: translate(-50%, -50%) scaleX(0); opacity: 0; }
-  72%  { transform: translate(-50%, -50%) scaleX(1.08); opacity: 0.95; }
+  70%  { transform: translate(-50%, -50%) scaleX(1.08); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scaleX(1); opacity: 0.9; }
+}
+/* 关闭：标记向中轴收拢淡出 */
+.scroll-rail--anim-out .scroll-rail__marker  {
+  animation: rail-marker-collapse 340ms cubic-bezier(0.4, 0, 0.6, 1) both;
+  animation-delay: calc(var(--marker-i, 0) * 1.5ms);
+}
+@keyframes rail-marker-collapse  {
+  0%   { transform: translate(-50%, -50%) scaleX(1); opacity: 0.9; }
+  45%  { transform: translate(-50%, -50%) scaleX(0.1); opacity: 0.3; }
   100% { transform: translate(-50%, -50%) scaleX(1); opacity: 0.9; }
 }

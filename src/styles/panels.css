@@ -1002,6 +1002,16 @@
   width: 100%;
   max-width: 100%;
 }
+/* #142：历史预览表格补出完整网格线。部分内容主题的 data-table="minimal"
+   会把 th/td 边框置 none，只剩底边、没有竖线；这里强制四边边框，
+   让历史预览的表格始终能看到竖线分隔。 */
+.history-preview-doc .md-doc .md-table  {
+  border-collapse: collapse;
+}
+.history-preview-doc .md-doc .md-table th,
+.history-preview-doc .md-doc .md-table td  {
+  border: 1px solid var(--doc-border, var(--border)) !important;
+}
 .history-preview-doc h1,
 .history-preview-doc h2,
 .history-preview-doc h3  { color: var(--text-heading); margin: 16px 0 8px; }
@@ -1032,7 +1042,8 @@
 .history-timeline-bar  {
   flex-shrink: 0;
   border-top: 0.6px solid var(--border-subtle);
-  background: var(--chrome-surface);
+  /* #142：背景随内容主题切换（与历史预览正文同源），不再固定 chrome 表面色。 */
+  background: var(--doc-bg, var(--chrome-surface));
   display: flex;
   flex-direction: column;
   /* 优化 #23：时间线从底部向上滑入 */

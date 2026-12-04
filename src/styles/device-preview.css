@@ -345,7 +345,7 @@
 /* ── #79：左导航模式下，排版预览工具条改为右侧竖排，避免横向挤压/换行 ── */
 .app.nav-mode-left .style-main-col {
   position: relative;
-  padding-right: 80px;
+  padding-right: 48px;
 }
 .app.nav-mode-left .style-main-col .device-preview-bar {
   position: absolute;
@@ -353,9 +353,9 @@
   top: 8px;
   bottom: 8px;
   /* #79：竖排工具条再收窄到略宽于图标（图标 16px + 内边距），不挤压内容区 */
-  width: 40px;
+  width: 26px;
   margin: 0;
-  padding: 6px 3px;
+  padding: 4px 2px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -383,7 +383,7 @@
   flex-direction: column;
   width: 100%;
   /* #79：3 个平台图标拉开间距，不再挤在一起 */
-  gap: 5px;
+  gap: 8px;
 }
 .app.nav-mode-left .device-platform-tab {
   width: 100%;

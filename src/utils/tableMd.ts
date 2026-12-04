@@ -16,11 +16,15 @@ export function buildTableMd(rows: number, cols: number, data?: string[][], with
   const separator = `| ${Array.from({ length: c }, () => '---').join(' | ')} |`
 
   if (!withHeader) {
-    // 无标题：仍写分隔行（否则整块退化成纯竖线文本），首行充当表头。
+    // 无标题：GFM 没有真正的无表头表格，首行必然被渲染成表头。
+    // 为了让「无标题」与「带标题」在视觉上真正区分开，这里写一个空表头行，
+    // 让用户填的内容全部落到普通数据行（不再是粗体表头），而带标题版本
+    // 首行仍是「表头1…N」。空表头行也保证分隔行存在，否则整块退化成纯竖线文本。
+    const blankHeader = `| ${Array.from({ length: c }, () => '').join(' | ')} |`
     return [
-      body(0),
+      blankHeader,
       separator,
-      ...Array.from({ length: r - 1 }, (_, i) => body(i + 1)),
+      ...Array.from({ length: r }, (_, i) => body(i)),
     ].join('\n')
   }
 

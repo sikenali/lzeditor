@@ -116,7 +116,7 @@ export const WechatThemePanel: React.FC = () => {
           <span className="remix ri-palette-line" />
           <span>自定义主题</span>
         </div>
-        <button type="button" className="wechat-theme-close" title="关闭" onClick={() => setWechatThemeOpen(false)}>
+        <button type="button" className="wechat-theme-close" aria-label="关闭" onClick={() => setWechatThemeOpen(false)}>
           <span className="remix ri-close-line" />
         </button>
       </div>

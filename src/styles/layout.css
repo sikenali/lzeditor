@@ -6,6 +6,7 @@
 .toolbar, .app-left-toolbar, .rail-nav { user-select: none; -webkit-user-select: none; }
 .toolbar input, .app-left-toolbar input, .sidebar-library input, .sidebar-library textarea,
 .toolbar select, .app-left-toolbar select { user-select: text; -webkit-user-select: text; }
+/* #139：大纲侧栏与模式菜单的 user-select 已并入各自原定义块（见下方 .toolbar-submenu / .sidebar-outline）。 */
 
 /* ── Toolbar — DESIGN.md §2.1 TopNav: 56px（2026-11-17 收窄，小圆点不被遮挡）, padding 24, 0.7px border ── */
 .toolbar  {
@@ -256,6 +257,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   transform-origin: top center;
   animation: dd-in 200ms var(--ease-out);
   will-change: transform, opacity;
+  /* #139：模式/格式等子菜单禁止拖拽选中文字，消除偶发整段高亮。 */
+  user-select: none; -webkit-user-select: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .toolbar-submenu { animation: dd-fade-in 180ms var(--ease-out); }
@@ -559,6 +562,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   border-top: 0.7px solid var(--glass-border);
   position: relative; z-index: 50;
   box-shadow: var(--color-popover-shadow);
+  /* #139：大纲侧栏禁止拖拽选中文字，消除偶发整段高亮。 */
+  user-select: none; -webkit-user-select: none;
 }
 .sidebar-header  {
   display: flex; align-items: center; gap: 8px;

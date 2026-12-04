@@ -502,16 +502,17 @@
 /* ── #79：左导航模式下，阅读工具条改为右侧竖排，避免横向挤压/换行 ── */
 .app.nav-mode-left .read-mode-inline {
   position: relative;
-  padding-right: 80px;
+  padding-right: 48px;
 }
 .app.nav-mode-left .read-mode-toolbar {
   position: absolute;
   right: 8px;
   top: 8px;
   bottom: 8px;
-  width: 64px;
+  /* #79：与 device-preview-bar 同宽——略宽于图标即可，不再占 64px */
+  width: 26px;
   margin: 0;
-  padding: 8px 4px;
+  padding: 4px 2px;
   display: flex;
   flex-direction: column;
   align-items: stretch;

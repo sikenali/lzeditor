@@ -44,7 +44,7 @@ function headingByIndex(index: number): HTMLElement | null {
   return heads[index] ?? null
 }
 
-export const SidebarOutline: React.FC = () => {
+export const SidebarOutline: React.FC<{ className?: string }> = ({ className }) => {
   const activeDocId = useEditorStore((s: any) => s.activeDocId)
   const docsMd = useEditorStore((s: any) => s.docsMd || {})
   const mdContent = useEditorStore((s: any) => s.mdContent || '')
@@ -149,7 +149,7 @@ export const SidebarOutline: React.FC = () => {
   }, [])
 
   return (
-    <div className="sidebar-outline">
+    <div className={`sidebar-outline${className ? ` ${className}` : ''}`}>
       <div className="sidebar-header">
         <span className="remix sidebar-header-icon ri-list-unordered"></span>
         <span className="sidebar-header-title">目录</span>
