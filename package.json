@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently npm:dev:web npm:dev:server",
     "dev:web": "vite",
-    "dev:server": "python3 server/src/server.py",
+    "dev:server": "tsx watch server/src/index.ts",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "node --import tsx --test tests/*.test.mjs",
@@ -14,7 +14,7 @@
     "check": "npm run typecheck && npm run test",
     "test:e2e": "npm run build && node --import tsx --test tests/e2e/e2e.test.mjs tests/e2e/editor-interactions.spec.ts tests/e2e/milkdown-smoke.test.mjs tests/e2e/ui-surface.spec.ts",
     "e2e:run": "node --test tests/e2e/e2e.test.mjs",
-    "server:start": "python3 server/src/server.py",
+    "server:start": "tsx server/src/index.ts",
     "electron:dev": "concurrently \"npm run dev:web\" \"npm run dev:server\" \"wait-on http://localhost:5173 && tsc -p electron/tsconfig.json && electron .\"",
     "electron:build": "npm run build && tsc -p electron/tsconfig.json && electron-builder",
     "electron:build:mac": "npm run build && tsc -p electron/tsconfig.json && electron-builder --mac",

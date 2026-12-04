@@ -1,6 +1,11 @@
 {
   "name": "lzeditor-server",
+  "type": "module",
   "scripts": {
-    "dev": "python3 src/server.py"
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "tsx": "^4.19.0"
   }
 }
