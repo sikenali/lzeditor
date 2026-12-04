@@ -119,24 +119,32 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 /* #67（复调）：hover 背景改为 ::before 圆角片，只盖图标+文字、不含底部小圆点，
    图标+文字在片内居中，背景统一为强调色（--color-primary）。
    激活/菜单展开仍保留原「整钮淡强调色 + 强调色图标」的选中态（含小圆点），不随 hover 变化。 */
+/* #144（再次优化）：hover 无胶囊背景——改用圆角片（非全圆角药丸），
+   片内只盖图标+文字、底部让出小圆点；hover 时铺一片随强调色的淡底。 */
 .toolbar-btn::before  {
   content: '';
   position: absolute;
-  inset: 0 8px 10px 8px;  /* #67：顶部覆盖到顶（修复 hover 背景上部缺一块），底部让出 10px 给小圆点 */
+  left: 50%;
+  top: 0;
+  bottom: 6px;
+  width: 48px;
+  transform: translateX(-50%);
   border-radius: 7px;
   background: transparent;
   transition: background var(--t-fast);
   z-index: -1;
   pointer-events: none;
 }
-.toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open)::before  { background: var(--color-primary); }
-/* 悬停抬升微交互（原 #67 保留）：整钮连同圆角片一起上移 1px */
-.toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open)  { transform: translateY(-1px); }
-/* #67：hover 时图标/标签文字须落到强调色文字（--color-on-primary），否则仍灰黑 */
+/* #144（再次优化）：hover 用一片随强调色的淡底（非竖向胶囊），图标/文字同转强调色。 */
+.toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open)::before  {
+  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 12%, transparent));
+}
 .toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open) .toolbar-icon,
 .toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open) .toolbar-label  {
-  color: var(--color-on-primary);
+  color: var(--accent-text, var(--accent-primary));
 }
+/* 悬停抬升微交互保留 */
+.toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open)  { transform: translateY(-1px); }
 /* 无文档时只锁点击，不置灰：禁用态外观与可用态一致（与导出弹框/页脚/rail 统一） */
 .toolbar-btn:disabled  {
   cursor: not-allowed;
@@ -167,10 +175,10 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   padding: 0; gap: 0;
   flex-direction: row;
 }
-/* #67（复调）：仅图标模式 hover 片改为以图标为中心的方形，小圆点仍在底部之外 */
+/* #144（再次优化）：仅图标模式用以图标为中心的圆角片（非胶囊），hover 淡底同上。 */
 .toolbar-icon-only .toolbar-btn::before  {
   inset: 50% auto auto 50%;
-  width: 30px; height: 30px;
+  width: 34px; height: 34px;
   transform: translate(-50%, -50%);
 }
 .toolbar-icon-only .toolbar-label  { display: none; }
