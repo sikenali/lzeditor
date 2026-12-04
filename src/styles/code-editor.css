@@ -108,6 +108,10 @@
   font-family: var(--cm-font-family, var(--font-mono, ui-monospace, monospace));
   font-size: var(--cm-font-size, 14px);
   line-height: var(--cm-line-height, 1.7);
+  /* Firefox 滚动条：globals.css 的 ::-webkit-scrollbar 只作用于 Chromium，
+     这里补 scrollbar-color/width（与 read-mode.css 的 .lz-page-scroll 一致） */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-default) transparent;
 }
 
 .code-editor-shell .cm-content {
