@@ -207,7 +207,12 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         // 否则关行号时整个 gutter 会多左移一个行号位，折叠箭头不再贴齐正文列。
         const lineNumW =
           shell.querySelector<HTMLElement>(".cm-lineNumbers")?.getBoundingClientRect().width ?? 0;
-        const shift = Math.max(0, (w - widthNum) / 2 + 96 - lineNumW - foldW);
+        // 正文列左缘：宽容器时居中（(w-widthNum)/2 + 96px 内边距）；窄容器（分屏）
+        // 时 .cm-content 撑满、左缘就是 96px 内边距。居中项不能是负值——
+        // (w-widthNum)/2 为负时 clamp 到 0，否则窄面板里 gutter 会多左移、
+        // 折叠箭头不再贴齐正文列（#138 窄分屏错位）。
+        const contentLeft = 96 + Math.max(0, (w - widthNum) / 2);
+        const shift = Math.max(0, contentLeft - lineNumW - foldW);
         style.setProperty("--cm-gutter-shift", `${shift}px`);
       };
       applyGutterShift();
