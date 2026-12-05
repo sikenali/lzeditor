@@ -51,10 +51,10 @@ export function openMarkdownDoc(title: string, md: string, path = '', diskPath?:
   return id
 }
 
-/** 新建空白文档（和工具栏「新建文档」一致）。 */
+/** 新建空白文档（和工具栏「新建文档」一致，默认标题走 Untitled-N.md 编号）。 */
 export function newBlankDoc(): string {
   const store = useEditorStore.getState()
-  const id = store.createDoc('untitled.md')
+  const id = store.createDoc()
   store.setLastEditTime(Date.now())
   return id
 }

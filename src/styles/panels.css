@@ -859,10 +859,10 @@
 .search-panel-inner  {
   margin: 0 auto;
   max-width: 720px;
+  /* #147：与侧边栏/即时预览一致——直角、无边框，底色随内容主题。 */
   background: var(--doc-bg, #fff);
-  border: 0.6px solid rgba(216, 216, 216, 1);
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
+  border: none;
+  border-radius: 0;
   box-shadow: var(--color-popover-shadow);
   padding: 14px 18px 16px;
   display: flex;
@@ -889,7 +889,7 @@
   width: 20px; height: 20px;
   display: flex; align-items: center; justify-content: center;
   border: none; background: transparent;
-  color: rgba(138, 138, 138, 1);
+  color: var(--text-muted);
   font-size: 15px; cursor: pointer; border-radius: 4px;
   transition: background var(--t-fast), color var(--t-fast);
   line-height: 1; padding: 0;
@@ -1208,7 +1208,7 @@
 }
 
 .search-panel-inner  {
-  background: var(--t-bg-19); border-color: var(--t-bd-8); box-shadow: var(--t-sh-5);
+  background: var(--doc-bg, var(--t-bg-19)); border-color: transparent; box-shadow: var(--t-sh-5);
 }
 
 .search-panel-close:hover  {

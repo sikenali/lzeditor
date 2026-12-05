@@ -48,10 +48,12 @@ interface CodeEditorProps {
   hideRail?: boolean;
   /** 即时预览打开时触发 rail 靠拢/辐射动画（#124）。 */
   splitPreview?: boolean;
+  /** 编辑/代码分屏（显示模式）时，代码区右上角的关闭按钮：关闭分屏回到编辑单栏（#149）。 */
+  onCloseSplit?: () => void;
 }
 
 export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
-  function CodeEditor({ md, onChange, hideRail, splitPreview }, ref) {
+  function CodeEditor({ md, onChange, hideRail, splitPreview, onCloseSplit }, ref) {
     const shellRef = useRef<HTMLDivElement>(null);
     const handleRef = useRef<{ facade: EditorFacade; view: EditorView; destroy: () => void } | null>(null);
     const onChangeRef = useRef(onChange);
@@ -294,6 +296,17 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             >
               <span className="remix ri-menu-unfold-line" aria-hidden="true"></span>
             </button>
+            {onCloseSplit && (
+              <button
+                type="button"
+                className="code-mode-strip-btn code-mode-strip-btn--close"
+                data-title="关闭代码分屏"
+                aria-label="关闭代码分屏"
+                onClick={onCloseSplit}
+              >
+                <span className="remix ri-close-line" aria-hidden="true"></span>
+              </button>
+            )}
           </div>
         </div>
         {!hideRail && (

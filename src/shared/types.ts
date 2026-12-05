@@ -78,7 +78,7 @@ export interface EditorStoreState {
    showSearch: boolean
    searchFocus: 'query' | 'replace'
   codeMode: boolean
-  appMode: 'edit' | 'code' | 'style' | 'history' | 'read'
+  appMode: 'edit' | 'code' | 'style' | 'history' | 'read' | 'slide'
   codeModeCursor: number
   docLibraries: Array<{ id: string; name: string }>
   activeLibraryId: string
@@ -106,7 +106,7 @@ export interface EditorStoreState {
   setSearchFocus: (searchFocus: 'query' | 'replace') => void
   setStatusbarCollapsed: (statusbarCollapsed: boolean) => void
   setCodeMode: (codeMode: boolean) => void
-  setAppMode: (mode: 'edit' | 'code' | 'style' | 'history' | 'read') => void
+  setAppMode: (mode: 'edit' | 'code' | 'style' | 'history' | 'read' | 'slide') => void
   createLibrary: (name: string) => string
   deleteLibrary: (id: string, deleteDocs?: boolean) => void
   setActiveLibrary: (id: string) => void
@@ -175,6 +175,8 @@ export interface SettingsState {
   previewModeEnabled?: boolean
   /** 显示模式：编辑区与代码区左右分屏（默认关闭）。 */
   editCodeSplit?: boolean
+  /** 分屏模式：编辑内容与即时预览左右分屏，每次打开都显示（默认关闭）。 */
+  editPreviewSplit?: boolean
   // ── Navigation layout ──
   navMode?: 'top' | 'left'
   /** 代码模式分栏：左栏（源码）占整宽的比重，0..1 */

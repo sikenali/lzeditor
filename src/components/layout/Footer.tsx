@@ -5,6 +5,8 @@ import { useSettingsStore } from '../../store/settingsStore'
 export const Footer: React.FC = () => {
   const showOutline = useEditorStore(s => s.showOutline)
   const showPreview = useEditorStore(s => s.showPreview)
+  const editPreviewSplit = useSettingsStore(s => s.editPreviewSplit === true)
+  const previewShown = showPreview || editPreviewSplit
   const appMode = useEditorStore(s => s.appMode)
   const setShowOutline = useEditorStore(s => s.setShowOutline)
   const setShowPreview = useEditorStore(s => s.setShowPreview)
@@ -47,10 +49,10 @@ export const Footer: React.FC = () => {
           <span className="remix ri-list-unordered"></span>
         </button>
         <button className="app-footer-btn" data-title="即时预览"
-          onClick={() => { if (noDoc) return; const n = !showPreview; setShowPreview(n); updateSetting('previewModeEnabled', n) }}>
+          onClick={() => { if (noDoc) return; const n = !previewShown; setShowPreview(n); updateSetting('previewModeEnabled', n); if (!n) updateSetting('editPreviewSplit', false) }}>
           <span className="remix ri-eye-line"></span>
         </button>
-        <button className="app-footer-btn" data-title="样式预览"
+        <button className="app-footer-btn" data-title="排版预览"
           onClick={() => { if (noDoc) return; setAppMode(appMode === 'style' ? 'edit' : 'style') }}>
           <span className="remix ri-palette-fill"></span>
         </button>

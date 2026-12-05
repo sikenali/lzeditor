@@ -187,7 +187,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({ onClose }) => {
             {matchCount > 0 ? `找到 ${matchCount} 个结果` : '未找到匹配项'}
           </div>
         )}
-        <button className="search-panel-close" onClick={onClose} title="关闭">
+        <button className="search-panel-close" onClick={onClose} aria-label="关闭">
           <span className="remix ri-close-line"></span>
         </button>
       </div>

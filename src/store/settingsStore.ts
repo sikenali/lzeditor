@@ -63,6 +63,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   focusMode: false,
   previewModeEnabled: true,
   editCodeSplit: false,
+  editPreviewSplit: false,
   navMode: 'top' as 'top' | 'left',
   codeSplitRatio: 0.5,
   // ── Toolbar defaults ──

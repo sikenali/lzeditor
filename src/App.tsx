@@ -3,7 +3,7 @@ import { mdToHtml } from './utils/mdToHtml'
 import { shouldShowRightPreview, shouldShowRightPanel, shouldShowCenterColumn } from './utils/modeLayout'
 import { countWords, countChars } from './utils/textStats'
 import { saveCurrentDoc as saveDoc } from './utils/saveCurrentDoc'
-import { unsavedOpenDocIds, markBaselinePending, consumeBaselinePending } from './utils/unsaved'
+import { unsavedOpenDocIds, consumeBaselinePending } from './utils/unsaved'
 import { Toolbar } from './components/layout/Toolbar'
 import { LeftNav } from './components/layout/LeftNav'
 import { DocumentMetaBar } from './components/layout/DocumentMetaBar'
@@ -16,6 +16,7 @@ import { CodeEditor } from './components/editor/CodeEditor'
 import { MilkdownEditor } from './components/editor/MilkdownEditor'
 import { getDocMd } from './utils/docSource'
 import { useEditCodeScrollSync } from './hooks/editCodeScrollSync'
+import { SlideMode } from './components/editor/SlideMode'
 import { ReadMode } from './components/editor/ReadMode'
 import { SearchPanel } from './components/panels/SearchPanel'
 import { LibraryPanel } from './components/panels/LibraryPanel'
@@ -37,21 +38,17 @@ import { getEditorFacade } from './components/editor/facade/registry'
 import { useAIStore } from './store/aiStore'
 import { setAIDocCreator } from './hooks/useAI'
 import { useTheme } from './hooks/useTheme'
+import { usePresence } from './hooks/usePresence'
+import { useElectronBridge } from './hooks/useElectronBridge'
 import { useTypographyOverrides } from './hooks/useTypographyOverrides'
 import { WelcomeScreen } from './components/layout/WelcomeScreen'
 import { pickFolderFiles, importFolderFiles, pickFile, importSingleFile, openMarkdownDoc } from './utils/docImport'
 import { buildTableMd } from './utils/tableMd'
 import { silentError } from './utils/silentError'
-import { toast } from './utils/toast'
+import { safeSetItem } from './utils/safeStorage'
 
 /** HTML 属性值转义（对齐图片、新标签页链接走 HTML 输出时用）。 */
 const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-
-// 主进程只读这四个开关（托盘、关窗即退、新窗口、标签页），
-// 全量 settings 里带明文 API Key，没必要发进主进程。
-// 只推主进程真正会读的键。enableTabs 是渲染进程自己消费的（DocumentMetaBar），
-// 混进来只是多一次 IPC 往返，还会让人误以为主进程在读它。
-const APP_SETTING_KEYS = ['showTrayIcon', 'openInNewWindow', 'quitWhenAllWindowsClosed'] as const
 
 const buildImageMd = (url: string, alt: string, align: 'top' | 'left' | 'right' | undefined) => {
   // 左右浮动只能用 HTML（markdown 没有对齐语法）。居中用标准 markdown 图片：
@@ -95,6 +92,9 @@ function App() {
   // 提升到全局，让 chrome 与模式视图随内容主题一起变（暗色由 html[data-theme="dark"] 判定）。
   const contentTheme = useSettingsStore(s => s.contentTheme || 'paper')
   const editCodeSplit = useSettingsStore(s => s.editCodeSplit === true)
+  // #148：分屏模式——设置开启后编辑内容与即时预览常驻左右分屏；预览关闭按钮会同时关掉它。
+  const editPreviewSplit = useSettingsStore(s => s.editPreviewSplit === true)
+  const updateSetting = useSettingsStore(s => s.updateSetting)
   // #125：编辑/代码左右分屏开启时，两侧按滚动比例同步（滚动任一侧另一侧随动）。
   // 传入 appMode：切到历史/阅读等页面再切回编辑时编辑区会重建，需重新绑定滚动容器。
   useEditCodeScrollSync(editCodeSplit, appMode)
@@ -250,7 +250,7 @@ function App() {
       } else if (key === 'r' && e.shiftKey) {
         e.preventDefault(); es.setAppMode(es.appMode === 'read' ? 'edit' : 'read'); es.setShowPreview(false)
       } else if (key === 'n') {
-        e.preventDefault(); dismissWelcome(); es.createDoc('untitled.md')
+        e.preventDefault(); dismissWelcome(); es.createDoc()
       } else if (key === 'o') {
         e.preventDefault(); dismissWelcome(); void pickFile().then(file => { if (file) importSingleFile(file) })
       } else if (key === 's') {
@@ -287,7 +287,7 @@ function App() {
     document.addEventListener('keydown', onKey)
     const api = window.electronAPI
     // onMenu* 是 ipcRenderer.on 的包装，必须成对解绑，否则 StrictMode 重挂会叠出重复监听
-    const onNew = () => { dismissWelcome(); useEditorStore.getState().createDoc('untitled.md') }
+    const onNew = () => { dismissWelcome(); useEditorStore.getState().createDoc() }
     const onOpen = () => { dismissWelcome(); void pickFile().then(file => { if (file) importSingleFile(file) }) }
     const onExport = () => { dismissWelcome(); useEditorStore.getState().setOpenPanel('export') }
     api?.onMenuNew?.(onNew)
@@ -301,74 +301,12 @@ function App() {
     }
   }, [])
 
-  // Electron：同步行为设置给主进程，并处理「从资源管理器打开文档」
-  useEffect(() => {
-    const api = window.electronAPI
-    if (!api) return
-    const pushSettings = () => {
-      const s = useSettingsStore.getState()
-      api.sendSettings?.(Object.fromEntries(APP_SETTING_KEYS.map(k => [k, s[k]])))
-    }
-    pushSettings()
-    const unsub = useSettingsStore.subscribe(pushSettings)
+  // Electron：同步行为设置给主进程，并处理「从资源管理器打开文档」。
+  // 逻辑已抽到 hooks/useElectronBridge（#6 可维护性）。
+  useElectronBridge()
 
-    const onLocalFile = async (filePath: string) => {
-      try {
-        dismissWelcome()
-        const res = await api.readLocalFile(filePath)
-        if (!res?.ok || !res.text) {
-          // 主进程会拒绝未授权的路径（file:read 只放行文件关联发放的授权）。
-          // 这里原本静默 return，配合欢迎页已经 dismissWelcome()，用户双击文件只会看到欢迎页
-          // 消失然后什么都没有——失败必须说出来
-          toast(`打开文件失败：${res?.error || filePath}`, { type: 'error', duration: 4000 })
-          return
-        }
-        const name = String(res.name || filePath.split(/[\\/]/).pop() || 'untitled.md')
-        const es = useEditorStore.getState()
-        const id = es.createDoc(name, '', undefined, filePath)
-        const html = mdToHtml(res.text)
-        es.updateDoc({ md: res.text, html, docsMd: { [id]: res.text } })
-        es.setSavedMd(id, res.text)
-        try { localStorage.setItem(`lzeditor-doc-${id}`, JSON.stringify({ md: res.text, html, savedAt: Date.now() })) } catch {}
-        const facade = getEditorFacade()
-        if (facade && facade.getText() !== res.text) {
-          // 加载回显会重新序列化内容：标记待定基线，让回显成为已保存基线（#70）。
-          markBaselinePending(id)
-          facade.setText(res.text)
-        }
-      } catch (e) { silentError('导入文件写入编辑器失败', e) }
-    }
-    const offLocalFile = api.onMenuOpenFile?.(onLocalFile)
-    return () => {
-      unsub()
-      offLocalFile?.()
-    }
-  }, [])
-
-  const [libraryClosing, setLibraryClosing] = useState(false)
-  const prevShowLibrary = useRef(showLibrary)
-  useEffect(() => {
-    if (!showLibrary && prevShowLibrary.current) {
-      setLibraryClosing(true)
-      const t = setTimeout(() => setLibraryClosing(false), 200)
-      return () => clearTimeout(t)
-    }
-    setLibraryClosing(false)
-    prevShowLibrary.current = showLibrary
-  }, [showLibrary])
-
-  // 大纲侧栏开闭动画追踪（与文档库同模式）
-  const prevShowOutline = useRef(showOutline)
-  const [outlineClosing, setOutlineClosing] = useState(false)
-  useEffect(() => {
-    if (!showOutline && prevShowOutline.current) {
-      setOutlineClosing(true)
-      const t = setTimeout(() => setOutlineClosing(false), 200)
-      return () => clearTimeout(t)
-    }
-    setOutlineClosing(false)
-    prevShowOutline.current = showOutline
-  }, [showOutline])
+  // ── 侧边栏/底部面板的展开与回收过渡（presence 模式：离场动画播完再卸载）──
+  // 见下方 showRightPreview 定义后统一声明。
 
   // 样式面板开闭动画追踪
   const prevAppMode = useRef(appMode)
@@ -388,23 +326,6 @@ function App() {
     prevAppMode.current = appMode
   }, [appMode])
 
-  // 搜索面板开闭动画追踪
-  const prevShowSearch = useRef(showSearch)
-  const [searchPanelAnimating, setSearchPanelAnimating] = useState<string | null>(null)
-  useEffect(() => {
-    if (showSearch && !prevShowSearch.current) {
-      setSearchPanelAnimating('search-panel-in')
-      const t = setTimeout(() => setSearchPanelAnimating(null), 300)
-      return () => clearTimeout(t)
-    }
-    if (!showSearch && prevShowSearch.current) {
-      setSearchPanelAnimating('search-panel-exit')
-      const t = setTimeout(() => setSearchPanelAnimating(null), 200)
-      return () => clearTimeout(t)
-    }
-    setSearchPanelAnimating(null)
-    prevShowSearch.current = showSearch
-  }, [showSearch])
   // markdown 源码：左右对齐没有 markdown 语法，落 HTML 的 float；渲染管线放行 img/style
   const insertImage = (url: string, alt: string, align?: 'top' | 'left' | 'right') => {
     insertMarkdown(buildImageMd(url, alt, align))
@@ -426,11 +347,11 @@ function App() {
     const cur = useEditorStore.getState()
     // #107：插入弹框在欢迎页也可以操作——新建一篇文档承载内容（相当于新建 md）。
     if (cur.showWelcome || cur.activeDocId == null) {
-      const id = cur.createDoc('untitled.md')
+      const id = cur.createDoc()
       const html = mdToHtml(md)
       cur.updateDoc({ md, html, docsMd: { [id]: md } })
       cur.setSavedMd(id, md)
-      try { localStorage.setItem(`lzeditor-doc-${id}`, JSON.stringify({ md, html, savedAt: Date.now() })) } catch { /* 忽略 */ }
+      safeSetItem(`lzeditor-doc-${id}`, JSON.stringify({ md, html, savedAt: Date.now() }))
       closeInsert()
       return
     }
@@ -443,7 +364,7 @@ function App() {
       try {
         const html = mdToHtml(newContent)
         cur.updateDoc({ md: newContent, html, docsMd: { [docId]: newContent } })
-        localStorage.setItem(`lzeditor-doc-${docId}`, JSON.stringify({ md: newContent, html, savedAt: Date.now() }))
+        safeSetItem(`lzeditor-doc-${docId}`, JSON.stringify({ md: newContent, html, savedAt: Date.now() }))
       } catch (e) { silentError('AI 内容回写文档失败', e) }
     }
     closeInsert()
@@ -543,7 +464,7 @@ function App() {
         const html = mdToHtml(md)
         const st = useEditorStore.getState()
         if (st.activeDocId === docId) st.updateDoc({ html })
-        localStorage.setItem(`lzeditor-doc-${docId}`, JSON.stringify({ md, html, savedAt: Date.now() }))
+        safeSetItem(`lzeditor-doc-${docId}`, JSON.stringify({ md, html, savedAt: Date.now() }))
       } catch (e) { silentError('编辑器内容回写文档失败', e) }
     }, 180)
   }, [])
@@ -557,7 +478,13 @@ function App() {
   // 右侧预览只在编辑模式下显示：代码/排版/历史/阅读模式都有自己独立的右栏或全宽内容
   // WYSIWYG 模式本身就是整篇渲染视图，再显示预览会同一篇文档渲染两次，故一并排除（见 modeLayout）。
   // 优化 #53：未打开任何文档时也不渲染预览（否则会回落到 readme 内容）。
-  const showRightPreview = shouldShowRightPreview({ showPreview, appMode }) && !!activeDocId
+  const showRightPreview = shouldShowRightPreview({ showPreview: showPreview || editPreviewSplit, appMode }) && !!activeDocId
+
+  // ── 侧边栏/底部面板的展开与回收过渡（presence 模式：离场动画播完再卸载）──
+  const libraryPresence = usePresence(showLibrary)
+  const outlinePresence = usePresence(showOutline)
+  const previewPresence = usePresence(showRightPreview)
+  const searchPresence = usePresence(showSearch)
 
   // ── 中心内容 ──
   const centerContent = (() => {
@@ -569,6 +496,10 @@ function App() {
     // 阅读模式整块替换编辑区，双联页书本翻页
     if (appMode === 'read') {
       return <ReadMode />
+    }
+    // 幻灯片模式：按标题分页逐张展示
+    if (appMode === 'slide') {
+      return <SlideMode />
     }
     // 排版模式不挂源码编辑器：样式面板独占全宽，左侧源码应隐藏（见 modeLayout）。
     if (appMode === 'style') {
@@ -584,7 +515,7 @@ function App() {
       return (
         <div className="edit-code-split">
           <MilkdownEditor md={editorMd} onChange={handleEditorChange} hideRail={hideEditorRail} splitPreview={showRightPreview} />
-          <CodeEditor md={editorMd} onChange={handleEditorChange} hideRail={true} />
+          <CodeEditor md={editorMd} onChange={handleEditorChange} hideRail={true} onCloseSplit={() => updateSetting('editCodeSplit', false)} />
         </div>
       )
     }
@@ -595,12 +526,12 @@ function App() {
   const topLayout = (
     <>
       <Toolbar />
-      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
+      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'read' && appMode !== 'slide') && <DocumentMetaBar />}
       <div className="app-main" style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
         {/* 欢迎页只保留顶栏/底栏，左右侧栏和编辑区让位给欢迎页。 */}
         {/* 欢迎页允许打开文档库：其余侧栏仍隐藏 */}
-        {showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
-        {!showWelcome && showOutline && <SidebarOutline className={outlineClosing ? 'closing' : ''} />}
+        {libraryPresence.mounted && <LibraryPanel sidebar className={libraryPresence.closing ? 'closing' : ''} />}
+        {!showWelcome && outlinePresence.mounted && <SidebarOutline className={outlinePresence.closing ? 'closing' : ''} />}
         {/* 排版模式：centerContent 返回 null（源码编辑器不渲染），样式面板独占全宽 */}
         {centerContent}
         {/* 顶部布局同样要给排版面板留右栏：showRightPreview 已排除 style，
@@ -609,7 +540,7 @@ function App() {
           <div className={`app-right-panel app-right-panel--style${stylePanelAnimating ? ` ${stylePanelAnimating}` : ''}`}>
             <div className="style-mode-stack"><StyleMainPanel /></div>
           </div>
-        ) : showRightPreview && <SidebarPreview />)}
+        ) : previewPresence.mounted && (appMode === 'edit' || appMode === 'code') && <SidebarPreview className={previewPresence.closing ? 'closing' : ''} />)}
       </div>
       <Footer />
     </>
@@ -619,7 +550,7 @@ function App() {
   const leftLayout = (
     <div className="app-left-layout">
       {/* 文档标签栏：横跨全宽，所有侧栏（rail/库/纲/编辑区/右栏）统一贴合其下（#82） */}
-      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'read') && <DocumentMetaBar />}
+      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'read' && appMode !== 'slide') && <DocumentMetaBar />}
       <div className="app-left-body">
       {/* 左导航 */}
       <div className="app-left-nav">
@@ -627,12 +558,12 @@ function App() {
       </div>
 
       {/* 文档库（rail 右侧，与顶栏一致靠左） */}
-      {showLibrary && <LibraryPanel sidebar className={libraryClosing ? 'closing' : ''} />}
+      {libraryPresence.mounted && <LibraryPanel sidebar className={libraryPresence.closing ? 'closing' : ''} />}
 
-      {/* 大纲面板（rail 右侧） */}
-      {!showWelcome && showOutline && (
-        <div className="app-outline-panel">
-          <SidebarOutline className={outlineClosing ? 'closing' : ''} />
+      {/* 大纲面板（rail 右侧）：关闭时给外层容器挂离场类，让整块宽度收起 */}
+      {!showWelcome && outlinePresence.mounted && (
+        <div className={`app-outline-panel${outlinePresence.closing ? ' closing' : ''}`}>
+          <SidebarOutline />
         </div>
       )}
 
@@ -650,8 +581,8 @@ function App() {
           会与中心内容的 history 分支重复渲染同一份 HistoryPanel。
           showRightPanel 是只在 LeftNav 进入样式/历史时置 true 的冗余状态，其它入口退出
           样式后残留 true 会渲染空面板，故不再参与条件（见 modeLayout.shouldShowRightPanel）。 */}
-      {!showWelcome && shouldShowRightPanel({ appMode, showRightPreview }) && (
-        <div className={`app-right-panel${appMode === 'style' ? ' app-right-panel--style' : ''}${appMode === 'style' && stylePanelAnimating ? ` ${stylePanelAnimating}` : ''}`}>
+      {!showWelcome && (shouldShowRightPanel({ appMode, showRightPreview }) || (appMode !== 'slide' && appMode !== 'read' && appMode !== 'history' && previewPresence.mounted)) && (
+        <div className={`app-right-panel${appMode === 'style' ? ' app-right-panel--style' : ' app-right-panel--preview'}${appMode === 'style' && stylePanelAnimating ? ` ${stylePanelAnimating}` : ''}${appMode !== 'style' && previewPresence.closing ? ' closing' : ''}`}>
           {appMode === 'style' ? <div className="style-mode-stack"><StyleMainPanel /></div>
           : <SidebarPreview />}
         </div>
@@ -664,8 +595,8 @@ function App() {
   return (
     <div className={`app${navMode === 'left' ? ' nav-mode-left' : ''}${showWelcome ? ' welcome-mode' : ''}`} data-content-theme={contentTheme} style={{ display: 'flex', flexDirection: navMode === 'left' ? 'row' : 'column', height: '100vh', overflow: 'hidden' }}>
       {navMode === 'left' ? leftLayout : topLayout}
-      {showSearch && (
-        <div className={`search-panel-bar${searchPanelAnimating === 'search-panel-exit' ? ' search-panel-exiting' : ''}`}>
+      {searchPresence.mounted && (
+        <div className={`search-panel-bar${searchPresence.closing ? ' search-panel-exiting' : ''}`}>
           <SearchPanel onClose={() => useEditorStore.getState().setShowSearch(false)} />
         </div>
       )}

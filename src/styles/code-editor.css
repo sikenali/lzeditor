@@ -74,6 +74,10 @@
   background: transparent;
 }
 .code-mode-strip-btn .remix { font-size: 15px; }
+/* #149：分屏代码区右上角的关闭按钮，与折叠/展开按钮留出间距。 */
+.code-mode-strip-btn--close {
+  margin-left: 6px;
+}
 
 /* #138：已折叠处数反馈——折叠后顶栏显示「N 处已折叠」，柔和强调色胶囊 */
 .code-mode-strip-count {

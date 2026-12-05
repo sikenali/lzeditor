@@ -135,9 +135,11 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   z-index: -1;
   pointer-events: none;
 }
-/* #144（再次优化）：hover 用一片随强调色的淡底（非竖向胶囊），图标/文字同转强调色。 */
+/* #144（继续优化）：hover 淡底再加重一档并补一圈强调色内描边，
+   让「图标+文字」的背景在浅色/深色主题下都能清楚辨认（仍非竖向胶囊）。 */
 .toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open)::before  {
-  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 12%, transparent));
+  background: var(--accent-a20);
+  box-shadow: inset 0 0 0 1px var(--accent-a30);
 }
 .toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open) .toolbar-icon,
 .toolbar-btn:hover:not(:disabled):not(.active):not(.menu-open) .toolbar-label  {
@@ -874,7 +876,7 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   font-size: 12px; padding: 0;
   transition: background var(--transition-fast), color var(--transition-fast);
 }
-.statusbar-action:hover  { background: var(--color-bg-secondary); color: var(--color-text-primary); }
+.statusbar-action:hover  { background: var(--color-primary); color: var(--color-on-primary); }
 .statusbar-action.active  { background: var(--color-primary-soft); color: var(--accent-text, var(--color-primary)); }
 .statusbar-action .remix  { font-size: 14px; }
 
@@ -1157,6 +1159,26 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   from { transform: translateY(0); opacity: 1; max-height: 600px; }
   to   { transform: translateY(20px); opacity: 0; max-height: 0; }
 }
+/* 左侧布局：容器宽度展开（入场），与离场的宽度收起对称 */
+@keyframes panelExpandLeft  {
+  from { width: 0; opacity: 0.6; }
+  to   { width: 240px; opacity: 1; }
+}
+@keyframes panelExpandRight  {
+  from { width: 0; opacity: 0.6; }
+  to   { width: 360px; opacity: 1; }
+}
+.app-outline-panel  {
+  animation: panelExpandLeft var(--t-base) var(--ease);
+}
+.app-right-panel--preview  {
+  animation: panelExpandRight var(--t-base) var(--ease);
+}
+/* 容器已负责宽度展开，抑制内部组件重复滑入 */
+.app-outline-panel .sidebar-outline,
+.app-right-panel--preview .sidebar-preview-wrapper  {
+  animation: none;
+}
 
 .sidebar-outline  {
   animation: slideInLeft var(--t-base) var(--ease);
@@ -1164,14 +1186,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 .sidebar-library  {
   animation: slideInLeft var(--t-base) var(--ease);
 }
-.sidebar-outline.closing, .sidebar-library.closing  {
-  animation: slideOutLeft var(--t-base) var(--ease) forwards;
-}
 .sidebar-preview-wrapper  {
   animation: slideInRight var(--t-base) var(--ease);
-}
-.sidebar-preview-wrapper.closing  {
-  animation: slideOutRight var(--t-base) var(--ease) forwards;
 }
 .history-inline-panel.closing  {
   animation: slideOutDown var(--t-base) var(--ease) forwards;
@@ -1472,15 +1488,34 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Smooth sidebar transitions ── */
-.sidebar-outline, .sidebar-library, .sidebar-preview-wrapper  {
-  transition: opacity var(--t-base) var(--ease),
+/* ── 侧边栏/底部面板 展开与回收过渡（presence 模式：离场动画播完再卸载）── */
+.sidebar-outline, .sidebar-library, .sidebar-preview-wrapper,
+.app-outline-panel, .app-right-panel  {
+  transition: width var(--t-base) var(--ease),
+              opacity var(--t-base) var(--ease),
               transform var(--t-base) var(--ease);
 }
-.sidebar-outline.closing, .sidebar-library.closing, .sidebar-preview-wrapper.closing  {
+.sidebar-outline.closing, .sidebar-library.closing, .app-outline-panel.closing  {
+  width: 0 !important;
+  min-width: 0 !important;
   opacity: 0;
-  transform: translateX(-8px);
+  transform: translateX(-16px);
   pointer-events: none;
+  overflow: hidden;
+}
+.sidebar-preview-wrapper.closing, .app-right-panel.closing  {
+  width: 0 !important;
+  min-width: 0 !important;
+  opacity: 0;
+  transform: translateX(16px);
+  pointer-events: none;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-outline, .sidebar-library, .sidebar-preview-wrapper,
+  .app-outline-panel, .app-right-panel  {
+    transition-duration: 1ms;
+  }
 }
 
 @keyframes readModeSlideIn  {
@@ -1768,13 +1803,13 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   /* 让 ::before 的 z-index:-1 停留在按钮内 */
   isolation: isolate;
 }
-/* #67（复调）：hover/active 背景改为 ::before 圆角片，以图标为中心，不含右侧小圆点；
-   图标在片内居中，背景统一为强调色（--color-primary）。 */
+/* #67/#123：选中态（active）使用 ::before 胶囊底，以图标为中心，不含右侧小圆点；
+   hover 不再显示胶囊，仅图标变强调色。 */
 .rail-btn::before  {
   content: '';
   position: absolute;
   top: 50%; left: 50%;
-  /* #123：胶囊形 hover 背景（横向 40×26，全圆角），仍以图标为中心 */
+  /* #123：胶囊形选中背景（横向 40×26，全圆角），以图标为中心 */
   width: 40px;
   height: 26px;
   transform: translate(-50%, -50%);
@@ -1784,16 +1819,15 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   z-index: -1;
   pointer-events: none;
 }
-.rail-btn:hover:not(.active)::before,
+/* #123：hover 不显示胶囊背景，仅图标随强调色变化；选中态保留胶囊底。 */
 .rail-btn.active::before  {
-  /* #123：颜色保持主色不变，只加内高光/外发光让 hover 片更有质感 */
   background: var(--color-primary);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.35),
     inset 0 -1px 0 rgba(0,0,0,0.10),
     0 4px 14px var(--accent-a30);
 }
-.rail-btn:hover:not(.active) .rail-icon,
+.rail-btn:hover:not(.active) .rail-icon  { color: var(--accent-text, var(--accent-primary)); }
 .rail-btn.active .rail-icon  { color: var(--color-on-primary); }
 .rail-btn:disabled  {
   cursor: not-allowed;
@@ -1955,3 +1989,109 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
 .app-footer-center  { overflow: visible; }
 .app-footer-btn[data-title]:hover::after  { z-index: 1000; }
 
+
+/* ═══════════════════════════════════════════════════════════════
+   #153：移动端基础适配（≤768px）
+   目标只是「不挤压、不截断、图标都能显示」，不改变桌面布局。
+   · 顶栏按钮改为可换行，20 个入口在窄屏分成多行完整展示
+   · 侧栏改为浮层覆盖，避免把编辑区挤到不可用
+   · 页脚隐藏非必要文字，保留品牌、3 个视图入口和字数/查找
+   · 正文 gutter 收窄，隐藏行号栏避免遮挡正文
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .navtop.toolbar {
+    height: auto;
+    min-height: 52px;
+    padding: 6px 8px;
+    gap: 4px;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 2px;
+  }
+  .navtop .toolbar-group {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1px;
+  }
+  .navtop .toolbar-group--middle {
+    flex: 1 1 100%;
+    margin: 0;
+    justify-content: center;
+  }
+  .navtop .toolbar-btn {
+    width: 42px;
+    height: 42px;
+    padding: 0 0 6px;
+  }
+  .navtop .toolbar-icon { font-size: 19px; }
+  .navtop .toolbar-label { font-size: 10px; }
+  .navtop .toolbar-menu-dot { bottom: 0; }
+  .win-controls {
+    margin-left: auto;
+    padding-left: 6px;
+    gap: 0;
+  }
+  .win-ctrl { width: 28px; height: 28px; }
+  .win-ctrl span { font-size: 15px; }
+
+  .document-meta-bar { padding: 0 8px; gap: 6px; }
+  .meta-tab { max-width: 140px; }
+
+  /* 编辑区：收窄正文 gutter，隐藏行号栏，避免移动端遮挡/截断 */
+  .lzeditor-editor-shell { --document-gutter: 16px; }
+  .lzeditor-editor-shell .milkdown .ProseMirror { padding: 14px var(--document-gutter); }
+  .milkdown-line-gutter { display: none; }
+  .code-editor-shell { --document-gutter: 14px; }
+  .code-mode-strip { padding: 0 var(--document-gutter); }
+  .app-center { min-width: 0; }
+
+  /* 侧栏改成覆盖层：打开时不再把编辑区挤到没有宽度 */
+  .app-main, .app-left-body { position: relative; }
+  .sidebar-library {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: min(280px, 82vw);
+    z-index: 60;
+  }
+  .app-outline-panel {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: min(240px, 72vw);
+    z-index: 60;
+  }
+  .app-right-panel {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: min(360px, 86vw);
+    z-index: 60;
+  }
+  .app-right-panel--style { left: 0; width: auto; }
+  .app-right-panel.closing { width: 0 !important; }
+
+  /* 页脚：保留品牌、3 个视图按钮、字数与查找，其余文字让位 */
+  .app-footer {
+    height: auto;
+    min-height: 48px;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .app-footer-left { flex-direction: row; align-items: center; gap: 6px; }
+  .app-footer-copy { display: none; }
+  .app-footer-center { gap: 4px; }
+  .app-footer-btn { width: 30px; height: 30px; }
+  .app-footer-right { gap: 2px; }
+  .app-footer-right .statusbar-divider { display: none; }
+  .app-footer-right .statusbar-item ~ .statusbar-item { display: none; }
+  .app-footer-right .statusbar-action { width: 26px; height: 26px; }
+}
+
+@media (max-width: 480px) {
+  .navtop .toolbar-btn {
+    width: 36px;
+    height: 40px;
+  }
+  .navtop .toolbar-icon { font-size: 18px; }
+  .navtop .toolbar-label { font-size: 9px; }
+  .win-controls { margin-left: 0; }
+}

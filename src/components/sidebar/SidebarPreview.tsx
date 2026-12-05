@@ -32,7 +32,7 @@ function mdToPreviewHtml(mdContent: string): string {
   }
 }
 
-export const SidebarPreview: React.FC = () => {
+export const SidebarPreview: React.FC<{ className?: string }> = ({ className }) => {
   const editorContentRef = useEditorStore((s) => s.editorContentRef)
   const mdContent = useEditorStore((s) => s.mdContent || '')
   const docsMd = useEditorStore((s) => s.docsMd || {})
@@ -42,6 +42,7 @@ export const SidebarPreview: React.FC = () => {
   const contentTheme = useSettingsStore((s) => s.contentTheme || 'paper')
   const appTheme = useSettingsStore((s) => s.theme)
   const setShowPreview = useEditorStore((s) => s.setShowPreview)
+  const updateSetting = useSettingsStore((s) => s.updateSetting)
   const previewWidth = useEditorStore((s) => s.previewWidth || DEFAULT_WIDTH)
   const setPreviewWidth = useEditorStore((s) => s.setPreviewWidth)
   const previewElRef = useRef<HTMLDivElement>(null)
@@ -50,10 +51,22 @@ export const SidebarPreview: React.FC = () => {
 
   const effectiveMd = useMemo(() => getEffectiveMd(activeDocId, mdContent, docsMd), [activeDocId, mdContent, docsMd])
 
-  // ── Render Markdown via remark into the preview container
-  // 始终用 mdToHtml({ lines: true })：docHTML 是防抖后的无行号版本，拿它渲染
-  // 会让滚动同步的 data-line 映射表为空。这里重渲一次，预览与源码行号一致。
-  const previewHtml = useMemo(() => mdToPreviewHtml(effectiveMd), [effectiveMd])
+  // 性能：预览全量渲染（markdown-it + KaTeX + hljs + DOMPurify）在大文档下很重，
+  // 输入时 mdContent/docsMd 每次变化都重渲会直接卡住输入。这里对渲染输入做
+  // 250ms 防抖：换文档立即渲染，同一文档内输入停顿后再渲染。
+  const [renderMd, setRenderMd] = useState(effectiveMd)
+  const prevDocRef = useRef(activeDocId)
+  useEffect(() => {
+    if (prevDocRef.current !== activeDocId) {
+      prevDocRef.current = activeDocId
+      setRenderMd(effectiveMd)
+      return
+    }
+    const t = setTimeout(() => setRenderMd(effectiveMd), 250)
+    return () => clearTimeout(t)
+  }, [effectiveMd, activeDocId])
+
+  const previewHtml = useMemo(() => mdToPreviewHtml(renderMd), [renderMd])
 
   useEffect(() => {
     const previewEl = previewElRef.current
@@ -136,12 +149,16 @@ export const SidebarPreview: React.FC = () => {
   }, [dragging, setPreviewWidth])
 
   return (
-    <div className="sidebar-preview-wrapper" style={{ width: previewWidth }}>
+    <div className={`sidebar-preview-wrapper${className ? ` ${className}` : ''}`} style={{ width: previewWidth }}>
       <div className="sidebar-preview preview-pane">
         <div className="sidebar-header">
           <span className="remix sidebar-header-icon ri-eye-2-fill"></span>
           <span className="sidebar-header-title">即时预览</span>
-          <button className="sidebar-close-btn" onClick={() => setShowPreview(false)}>
+          <button className="sidebar-close-btn" onClick={() => {
+            // #148：关闭预览即退出分屏模式，回归编辑单栏显示。
+            setShowPreview(false)
+            updateSetting('editPreviewSplit', false)
+          }}>
             <span className="remix ri-close-line"></span>
           </button>
         </div>

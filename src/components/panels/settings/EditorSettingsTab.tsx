@@ -58,6 +58,13 @@ function renderEditModeSection(s: any, u: any) {
           <UDSettingRow icon="ri-layout-left-2-line" label="显示模式" desc="编辑和代码左右分屏显示">
             <UiSwitch size="sm" checked={s.editCodeSplit === true} onChange={v => u('editCodeSplit', v)} />
           </UDSettingRow>
+          <div className="setting-divider" />
+          <UDSettingRow icon="ri-layout-column-line" label="分屏模式" desc="编辑内容与即时预览内容左右分屏显示">
+            <UiSwitch size="sm" checked={s.editPreviewSplit === true} onChange={v => {
+              u('editPreviewSplit', v)
+              if (v) useEditorStore.getState().setShowPreview(true)
+            }} />
+          </UDSettingRow>
         </div>
     </>
   )

@@ -4,6 +4,7 @@ import { DEFAULT_DOC_TITLE } from '../components/editor/constants'
 import { getDocMd } from '../utils/docSource'
 import { getEditorFacade } from '../components/editor/facade/registry'
 import { lineColFromSource } from '../utils/textStats'
+import { nextUntitledIndex } from '../utils/untitledName'
 import { persistCatalog, restoreSession, markBuiltinDeleted, clearBuiltinDeleted, type CatalogEntry } from '../utils/docCatalog'
 import { loadVersions, saveVersions } from '../utils/versionPersistence'
 
@@ -128,7 +129,7 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
   previewWidth: 400,
   mdContent: '',
   readLayout: 'normal' as const,
-  readFontSize: 18,
+  readFontSize: 24,
   activeTocId: '' as string,
   editorRef: null,
   editorContentRef: null,
@@ -189,7 +190,7 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     saveLayoutState({ statusbarCollapsed })
   },
   setCodeMode: (codeMode: boolean) => set({ codeMode }),
-  setAppMode: (appMode: 'edit' | 'code' | 'style' | 'history' | 'read') => {
+  setAppMode: (appMode: 'edit' | 'code' | 'style' | 'history' | 'read' | 'slide') => {
     // 切换编辑器模式（Milkdown ↔ CM6）前，把当前活跃 facade 的保真文本同步
     // 回 docsMd：markdownUpdated 是 200ms 防抖，末次编辑可能还没流出，
     // getText() 同步序列化兜底，保证切换不丢内容（fidelity）。
@@ -328,9 +329,12 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
 
   // ── Tab actions ──
   createDoc: (title?: string, path = '', libraryId?: string, diskPath?: string) => {
-    const { docs, nextUntitledIdx: idx, activeLibraryId, docLibraries } = get()
+    const { docs, activeLibraryId, docLibraries } = get()
     const targetLibraryId = libraryId || activeLibraryId || 'default'
     const library = docLibraries.find((lib: any) => lib.id === targetLibraryId) || docLibraries[0]
+    // #150：默认标题按当前打开标签里最小的未占用编号生成，关闭/删除/重命名后编号可回收。
+    // 不再依赖递增的 nextUntitledIdx（它会记住「曾经用到几」，回收不了空号）。
+    const idx = nextUntitledIndex(docs)
     const name = title || `Untitled-${idx}.md`
     const id = String(Date.now())
     const newDoc = { id, title: name, path: path || library?.name || 'Default', libraryId: targetLibraryId, diskPath, open: true }
