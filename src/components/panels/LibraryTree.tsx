@@ -182,7 +182,7 @@ export const LibraryTree: React.FC<{
               <button
                 type="button"
                 className="tree-delete-btn"
-                title="删除文档"
+                aria-label="删除文档"
                 onClick={(e) => { e.stopPropagation(); setConfirmDelete({ id: node.id, title: node.title }) }}
               >
                 <span className="remix ri-delete-bin-line"></span>

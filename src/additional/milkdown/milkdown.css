@@ -77,6 +77,9 @@
   caret-color: var(--color-text-primary);
   outline: none;
   min-height: 100%;
+  /* #152：懒猫编辑器正文鼠标指针改为羽毛笔小光标（仅 WYSIWYG 编辑器生效，
+     源码模式仍用系统工字光标）。SVG 以笔尖为热点，尺寸压到 22px 内。 */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M3 19 L6.2 12.5 C10.5 11 15.2 6.5 18.5 3 C17.5 8.5 13.5 13 9 15.2 Z' fill='%23c85d81' stroke='%237a3a52' stroke-width='0.9' stroke-linejoin='round'/%3E%3Cpath d='M3 19 L9 15.2' stroke='%23fbf6fc' stroke-width='1' stroke-linecap='round'/%3E%3Ccircle cx='3' cy='19' r='1.1' fill='%237a3a52'/%3E%3C/svg%3E") 3 19, text;
 }
 
 /* Selected text: the vendored CSS doesn't set one, so use the app accent.

@@ -1487,3 +1487,57 @@
   font-family: var(--font-mono);
   font-size: 12px;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   #153：设置中心移动端布局（≤768px）
+   顶部导航改为横向滚动条，内容区纵向排布；弹框铺满可用屏幕，
+   设置行允许换行，避免标签/控件被挤压或截断。
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .ui-modal.settings-dialog-modal {
+    width: calc(100vw - 12px) !important;
+    height: calc(100vh - 12px) !important;
+    max-height: calc(100vh - 12px);
+    border-radius: 14px;
+  }
+  .ui-modal.settings-dialog-modal .ui-modal-header {
+    padding: 14px 14px 10px;
+    gap: 10px;
+  }
+  .ui-modal.settings-dialog-modal .ui-modal-icon { width: 36px; height: 36px; }
+  .ui-modal.settings-dialog-modal .ui-modal-title { font-size: 18px; }
+  .ui-modal.settings-dialog-modal .ui-modal-subtitle { font-size: 12px; }
+  .ui-modal.settings-dialog-modal .ui-modal-close { width: 34px; height: 34px; }
+  .ui-modal.settings-dialog-modal .ui-modal-body { padding: 0; }
+
+  .settings-panel-shell {
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 10px 10px;
+  }
+  .settings-nav-list {
+    width: 100%;
+    flex-direction: row;
+    flex-shrink: 0;
+    min-height: 46px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px;
+    gap: 2px;
+  }
+  .settings-nav-row {
+    width: auto;
+    flex-shrink: 0;
+    height: 38px;
+    padding: 0 10px;
+  }
+  .settings-nav-row:hover { transform: none; }
+  .settings-nav-ico { width: auto; font-size: 16px; }
+  .settings-nav-txt { font-size: 12px; }
+  .settings-panel-content { padding-right: 0; gap: 8px; }
+  .settings-subtabs { flex-wrap: wrap; overflow-x: hidden; }
+  .settings-subtab { height: 34px; padding: 0 10px; font-size: 12px; }
+  .settings-section { padding: 14px; border-radius: 12px; }
+  .setting-row { flex-wrap: wrap; gap: 8px; }
+  .setting-label { min-width: 100%; }
+}

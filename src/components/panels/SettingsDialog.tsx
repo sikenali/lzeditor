@@ -140,6 +140,7 @@ export const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =
       height={PANEL_HEIGHT}
       bodyPadding={false}
       closeOnOverlay={false}
+      className="settings-dialog-modal"
     >
       <div className="settings-panel-shell">
         {leftNav}
