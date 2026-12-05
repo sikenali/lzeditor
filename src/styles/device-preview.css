@@ -2,14 +2,14 @@
    宽度重排（不用 transform 缩放）；header 复用 tokens 体系；机身/屏幕用「真机」固定配色。 */
 
 /* ═══ 头部新结构（优化 #47）：一行三区 = 左公众号·中平台/尺寸·右显示/导出/关闭，标题已移除 ─── */
-/* 优化 #78/#79：背景/边框/圆角与阅读模式 read-mode-toolbar 同款卡片，高度再小一点点；
+/* 优化 #78/#79：背景/边框/圆角与幻灯片工具栏 slide-toolbar 同款卡片，高度再小一点点；
    白字不换行、三区不挤压，左侧导航模式下也能完整右显。 */
 .device-preview-bar  {
   display: flex;
   align-items: center;
   padding: 3px 10px;
   min-height: 32px;
-  /* #98：与 read-mode-toolbar 同款卡片，背景随内容主题。 */
+  /* #98：与 slide-toolbar 同款卡片，背景随内容主题。 */
   background: var(--doc-code-bg, var(--bg-code));
   border: 0.7px solid var(--border-subtle);
   border-radius: 12px;
@@ -345,17 +345,17 @@
 /* ── #79：左导航模式下，排版预览工具条改为右侧竖排，避免横向挤压/换行 ── */
 .app.nav-mode-left .style-main-col {
   position: relative;
-  padding-right: 48px;
+  padding-right: 56px;
 }
 .app.nav-mode-left .style-main-col .device-preview-bar {
   position: absolute;
   right: 8px;
   top: 8px;
   bottom: 8px;
-  /* #79：竖排工具条再收窄到略宽于图标（图标 16px + 内边距），不挤压内容区 */
-  width: 26px;
+  /* #79：竖排工具条宽度再增加，容纳尺寸数值并留出图标间距 */
+  width: 40px;
   margin: 0;
-  padding: 4px 2px;
+  padding: 6px 3px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -383,7 +383,7 @@
   flex-direction: column;
   width: 100%;
   /* #79：3 个平台图标拉开间距，不再挤在一起 */
-  gap: 8px;
+  gap: 10px;
 }
 .app.nav-mode-left .device-platform-tab {
   width: 100%;
@@ -397,6 +397,16 @@
   font-size: 10px;
 }
 .app.nav-mode-left .device-fit-scale input[type='range'] { width: 100%; }
+/* #79：竖排时尺寸百分比要完整显示，不被窄栏裁掉 */
+.app.nav-mode-left .device-preview-bar .device-fit-scale-value {
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 9px;
+}
+.app.nav-mode-left .device-preview-bar .device-fit-scale-label {
+  font-size: 9px;
+}
 /* 竖排按钮：图标在上、文字在下 */
 .app.nav-mode-left .device-preview-bar .style-action-btn,
 .app.nav-mode-left .device-preview-bar .sidebar-wechat-btn {

@@ -83,7 +83,7 @@ test('模式切换（预览/代码/排版/阅读）都产生可见反馈', () =>
   // preview → setShowPreview；code → setAppMode 翻转；style/read → setAppMode 切换
   assert.match(actions, /action === 'preview'[\s\S]*?setShowPreview\(next\)/, '预览 → 切换分屏预览（可见反馈）')
   assert.match(actions, /action === 'code'[\s\S]*?setAppMode\(st\.codeMode \? 'edit' : 'code'\)/, '代码/编辑 → 切换 appMode（可见反馈）')
-  assert.match(actions, /action === 'style' \|\| action === 'read'[\s\S]*?setAppMode\(st\.appMode === action \? 'edit' : action\)/, '排版/阅读 → 切换 appMode（可见反馈）')
+  assert.match(actions, /action === 'style' \|\| action === 'slide'[\s\S]*?setAppMode\(st\.appMode === action \? 'edit' : action\)/, '排版/幻灯片 → 切换 appMode（可见反馈）')
 })
 
 test('新建菜单（新建/打开文件/打开文件夹）都触发真实动作', () => {

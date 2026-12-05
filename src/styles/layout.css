@@ -683,8 +683,8 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   margin-right: 8px;
 }
 .sidebar-preview .sidebar-scroll  { flex: 1; overflow-y: auto; padding: 16px; }
-/* 字号 / 行高 / 字体由 read-mode.css 的 --read-* 变量统一控制（同一组变量
-   同时管预览和阅读模式），这里只留预览面板专属的色值和字距。 */
+/* 字号 / 行高 / 字体由 globals.css 的 --read-* 变量统一控制（同一组变量
+   同时管预览和幻灯片模式），这里只留预览面板专属的色值和字距。 */
 .preview-pane .preview-doc  {
   color: var(--text-secondary);
   letter-spacing: -0.01em;
@@ -1475,19 +1475,6 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   to   { transform: translateY(0); opacity: 1; }
 }
 
-/* ── Inline read mode transition ── */
-.read-mode-active .app-layout > :not(.sidebar-outline):not(.sidebar-library)  {
-  animation: readPanelOut var(--t-base) var(--ease) forwards;
-}
-@keyframes readPanelOut  {
-  from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(-8px); }
-}
-@keyframes readPanelIn  {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
 /* ── 侧边栏/底部面板 展开与回收过渡（presence 模式：离场动画播完再卸载）── */
 .sidebar-outline, .sidebar-library, .sidebar-preview-wrapper,
 .app-outline-panel, .app-right-panel  {
@@ -1516,15 +1503,6 @@ html[data-theme="dark"] .win-ctrl--close:hover  { background: rgba(231,76,60,0.9
   .app-outline-panel, .app-right-panel  {
     transition-duration: 1ms;
   }
-}
-
-@keyframes readModeSlideIn  {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.read-mode-active .app  {
-  overflow: hidden;
 }
 
 /* ── Disabled submenu items ── */

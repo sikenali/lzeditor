@@ -38,7 +38,7 @@ const EXPORT_FORMATS = [
    { id: 'md',    name: 'MD',    icon: 'ri-markdown-fill',    desc: '源码',     color: 'var(--color-success)' },
    { id: 'png',   name: 'PNG',   icon: 'ri-image-2-fill',     desc: '图片',     color: 'var(--color-primary)' },
    { id: 'svg',   name: 'SVG',   icon: 'ri-shape-fill',       desc: '矢量',     color: 'var(--color-text-primary)' },
-   { id: 'xlsx',  name: 'XLSX',  icon: 'ri-file-excel-fill',  desc: '表格',     color: 'var(--color-success-strong)' },
+   { id: 'pptx',  name: 'PPTX',  icon: 'ri-file-ppt-2-fill',  desc: '演示',     color: 'var(--color-warning)' },
  ]
 
 const PAPER_SIZES = [

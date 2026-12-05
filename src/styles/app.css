@@ -46,8 +46,8 @@
 .btn-save,
 .history-main-panel,
 .style-panel,
-.read-mode-toolbar,
-.read-tool-btn  {
+.slide-toolbar,
+.slide-tool-btn  {
   font-family: var(--font-display);
 }
 
@@ -70,11 +70,11 @@
    顶栏模式与历史时间线一致从底部滑入；左导航模式下这两个工具条在右侧竖排，
    改为从右侧向左滑入。 */
 .device-preview-bar,
-.read-mode-toolbar  {
+.slide-toolbar  {
   animation: lz-toolbar-slide-up var(--t-slow) var(--ease) both;
 }
 .app.nav-mode-left .device-preview-bar,
-.app.nav-mode-left .read-mode-toolbar  {
+.app.nav-mode-left .slide-toolbar  {
   animation-name: lz-toolbar-slide-left;
 }
 @keyframes lz-toolbar-slide-up  {

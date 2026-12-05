@@ -78,7 +78,7 @@ export function getModeItems(codeMode: boolean): MenuItem[] {
     { icon: 'ri-eye-2-line', label: '预览模式', action: 'preview' },
     { icon: 'ri-code-s-line', label: codeMode ? '编辑模式' : '代码模式', action: 'code' },
     { icon: 'ri-palette-line', label: '排版模式', action: 'style' },
-    { icon: 'ri-book-open-line', label: '阅读模式', action: 'read' },
+    { icon: 'ri-slideshow-2-line', label: '幻灯片模式', action: 'slide' },
   ]
 }
 
@@ -344,7 +344,7 @@ export function useEditorActions() {
       st.setAppMode(st.codeMode ? 'edit' : 'code')
       return
     }
-    if (action === 'style' || action === 'read') {
+    if (action === 'style' || action === 'slide') {
       st.setAppMode(st.appMode === action ? 'edit' : action)
       st.setShowPreview(false)
     }

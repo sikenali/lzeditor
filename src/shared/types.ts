@@ -78,7 +78,7 @@ export interface EditorStoreState {
    showSearch: boolean
    searchFocus: 'query' | 'replace'
   codeMode: boolean
-  appMode: 'edit' | 'code' | 'style' | 'history' | 'read' | 'slide'
+  appMode: 'edit' | 'code' | 'style' | 'history' | 'slide'
   codeModeCursor: number
   docLibraries: Array<{ id: string; name: string }>
   activeLibraryId: string
@@ -106,7 +106,7 @@ export interface EditorStoreState {
   setSearchFocus: (searchFocus: 'query' | 'replace') => void
   setStatusbarCollapsed: (statusbarCollapsed: boolean) => void
   setCodeMode: (codeMode: boolean) => void
-  setAppMode: (mode: 'edit' | 'code' | 'style' | 'history' | 'read' | 'slide') => void
+  setAppMode: (mode: 'edit' | 'code' | 'style' | 'history' | 'slide') => void
   createLibrary: (name: string) => string
   deleteLibrary: (id: string, deleteDocs?: boolean) => void
   setActiveLibrary: (id: string) => void

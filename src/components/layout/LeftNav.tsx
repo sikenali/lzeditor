@@ -8,12 +8,8 @@ import {
   useEditorActions, useFlyout, useTableActive, ActionMenu,
 } from './editorActions'
 
-import { APP_VERSION } from '../../shared/version'
-
-const VERSION = APP_VERSION
-
-/* 左侧 rail（bid-typesetting SideNav.vue 版式）：76px 全高，顶 logo、中 3 组、底版本号。
-   3 个分组与顶栏一致：文档 / 编辑 / 应用。 */
+/* 左侧 rail（bid-typesetting SideNav.vue 版式）：56px 全高，中 3 组。
+   3 个分组与顶栏一致：文档 / 编辑 / 应用。底部不再放版本号占位（#145）。 */
 export const LeftNav: React.FC = () => {
   const appMode = useEditorStore((s: any) => s.appMode)
   const codeMode = useEditorStore((s: any) => s.codeMode)
@@ -62,14 +58,9 @@ export const LeftNav: React.FC = () => {
     st.setOpenPanel(st.openPanel === dialog ? 'none' : dialog)
   }, [])
 
-  const openAbout = useCallback(() => {
-    useSettingsStore.getState().setActiveGroup('about')
-    useEditorStore.getState().setOpenPanel('settings')
-  }, [])
-
-  const toggleMode = useCallback((mode: 'history' | 'style' | 'read') => {
+  const toggleMode = useCallback((mode: 'history' | 'style') => {
     const st = useEditorStore.getState()
-    // 优化 #59：未打开文档时历史/排版/阅读模式按钮可以点击，但无反应（与历史/导出一致）。
+    // 优化 #59：未打开文档时历史/排版按钮可以点击，但无反应（与历史/导出一致）。
     if (st.showWelcome || st.activeDocId == null) return
     const next = st.appMode === mode ? 'edit' : mode
     st.setAppMode(next)
@@ -157,14 +148,6 @@ export const LeftNav: React.FC = () => {
           {btn('ri-settings-3-fill', '设置', () => toggleDialog('settings'), openPanel === 'settings')}
         </div>
       </nav>
-
-      <div className="rail-bottom">
-        <UiTip text="关于" placement="right">
-          <button className="rail-version" onClick={openAbout} aria-label="关于">
-            v{VERSION}
-          </button>
-        </UiTip>
-      </div>
 
       {flyout.key && (
         <ActionMenu

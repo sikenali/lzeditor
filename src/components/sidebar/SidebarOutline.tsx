@@ -51,7 +51,7 @@ export const SidebarOutline: React.FC<{ className?: string }> = ({ className }) 
   const cursorPosition = useEditorStore((s: any) => s.cursorPosition)
   const appMode = useEditorStore((s: any) => s.appMode)
   const activeTocId = useEditorStore((s: any) => s.activeTocId)
-  const isContentMode = appMode === 'read' || appMode === 'style' || appMode === 'history'
+  const isContentMode = appMode === 'style' || appMode === 'slide' || appMode === 'history'
   const setShowOutline = useEditorStore((s: any) => s.setShowOutline)
 
   const [depth, setDepth] = useState<OutlineDepth>(0)
@@ -94,11 +94,11 @@ export const SidebarOutline: React.FC<{ className?: string }> = ({ className }) 
       const index = items.indexOf(item)
       // 优化 #81：排版模式也走 jumper（useScrollSpy.scrollTo），它在程序滚动期间
       // 抑制 computeActive，避免滚动落点反推的 active 覆盖点击目标，导致再点大纲「无反应」。
-      if (appMode === 'read' || appMode === 'style') {
+      if (appMode === 'slide' || appMode === 'style') {
         const jumper = getOutlineJumper()
         if (jumper) {
           jumper(item.id, index)
-          // 目标章节和当前页对在同一屏时 spread 不变，ReadMode 的翻页 effect
+          // 目标章节和当前张在同一屏时 slides 不变，SlideMode 的翻页 effect
           // 不会重算 activeTocId；点击后立即写一次，保证大纲高亮跟随。
           useEditorStore.getState().setActiveTocId(item.id)
           return

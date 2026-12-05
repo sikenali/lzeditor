@@ -3085,76 +3085,14 @@ span.notranslate[data-translate-ignore]  {
 .spin  { animation: ri-spin-anim 0.8s linear infinite; display: inline-block; }
 .remix.spinning  { animation: ri-spin-anim 1s linear infinite; display: inline-block; }
 
-/* ── Inline Read Mode ── */
-.lz-editor-content--read  {
-  position: relative;
-}
-.read-mode-inline  {
-  display: flex; flex-direction: column;
-  flex: 1; min-height: 0;
-  animation: readModeSlideIn var(--t-slow) var(--ease);
-}
-@keyframes readModeSlideIn  {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.read-mode-toolbar  {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: 3px 10px;
-  min-height: 32px;
-  /* #109/#111：与 device-preview-bar 同款卡片，并在内容下方显示。 */
-  background: var(--doc-code-bg, var(--bg-code));
-  border-radius: 12px;
-  border: 0.7px solid var(--border-subtle);
-  margin: 2px 12px 8px;
-}
-.read-mode-controls  {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: flex-start;
-}
-/* 退出阅读按钮复用 read-tool-btn 的完整样式，这里只负责贴右对齐。 */
-.read-mode-exit-btn  {
-  justify-self: end;
-}
-.read-tool-btn  {
-  display: flex; align-items: center; gap: 4px;
-  padding: 4px 10px; border-radius: 6px;
-  border: 0.7px solid var(--border-subtle);
-  background: var(--background-elevated); color: var(--text-secondary);
-  font-size: 12px; cursor: pointer;
-  font-family: var(--font-sans);
-  white-space: nowrap; flex-shrink: 0;
-}
-.read-tool-btn.active  {
-  background: var(--accent-a10); border-color: var(--accent-primary); color: var(--accent-text, var(--accent-primary));
-}
-.read-font-size-value  {
-  font-size: 11px; color: var(--text-muted);
-  min-width: 22px; text-align: center;
-  font-family: var(--font-mono); user-select: none;
-}
+/* ── 正文宿主容器（排版/幻灯片共用）── */
 .read-mode-body  {
   display: flex; flex-direction: row;
   flex: 1; min-height: 0; overflow: hidden;
-  /* #88：阅读/排版模式内容区背景随内容主题（与 #74/#80 应用级内容主题一致）。 */
+  /* #88：内容区背景随内容主题（与 #74/#80 应用级内容主题一致）。 */
   background: var(--doc-bg, var(--background));
 }
 .read-mode-body[class*="column"]  { flex-direction: column; }
-.read-tag  {
-  padding: 3px 10px; border-radius: 6px;
-  font-size: 11px; font-weight: 500;
-  border: 0.7px solid transparent;
-  font-family: var(--font-sans);
-}
-.read-tag-tech  {
-  background: var(--success-bg); color: var(--accent-text, var(--accent-primary));
-  border-color: var(--success-border);
-}
 .read-article-body  {
   font-family: var(--font-serif, "Noto Serif SC", serif);
   line-height: 1.9;
@@ -3507,3 +3445,147 @@ tr:nth-child(even) td  {
 p[align="center"]  { text-align: center !important; }
 p[align="center"] img,
 p[align="center"] .md-img  { display: inline-block !important; margin: 0 4px !important; vertical-align: middle; }
+
+/* ── 幻灯片/预览共用正文排版 ── */
+.read-article-body  {
+  margin-top: 32px;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.read-article-body,
+.preview-doc  {
+  font-size: var(--read-font-size, inherit);
+  line-height: var(--read-line-height, 1.7);
+  font-family: var(--read-font-family, var(--font-sans));
+}
+/* 模式显示重构：正文行高统一 27.33px，覆盖设置管线（上一规则仍消费 --read-line-height，
+   不写成死变量），使预览/阅读正文与编辑内容测度一致、非默认设置下不分叉。 */
+.read-article-body,
+.preview-doc  {
+  line-height: var(--read-line-height, 27.33px);
+}
+.read-article-body h1  {
+  font-size: 28px; font-weight: 700; color: var(--text-heading);
+  margin: 0 0 20px 0; padding-bottom: 12px;
+  border-bottom: 2px solid var(--border-subtle);
+}
+.read-article-body h2  {
+  font-size: 22px; font-weight: 600; color: var(--text-heading-2);
+  margin: 36px 0 12px 0;
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-sans);
+}
+.read-article-body h2::before  {
+  content: '';
+  width: 31px; height: 3px;
+  background: var(--accent-primary);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.read-article-body h3  {
+  font-size: 18px; font-weight: 600; color: var(--text-heading-2);
+  margin: 28px 0 12px 0;
+  font-family: var(--font-sans);
+}
+.read-article-body p  {
+  margin: 0 0 var(--pt-pg, 18px);
+  color: var(--text-secondary);
+  font-size: var(--read-font-size, inherit);
+  line-height: var(--read-line-height, 27.33px);
+  text-indent: var(--pt-fli, 0);
+  letter-spacing: var(--pt-ls, 0);
+}
+/* 「首行缩进」「两端对齐」由 applyTypographyOverrides 写入 :root，此前没有任何规则消费 */
+.read-article-body p,
+.preview-doc p  {
+  text-indent: var(--read-text-indent, 0);
+  text-align: var(--read-text-align, left);
+}
+.read-article-body ul,
+.read-article-body ol  { margin: 0 0 18px; padding-left: 24px; }
+.read-article-body li  { margin: 6px 0; color: var(--text-secondary); }
+.read-article-body a  { color: var(--accent-text, var(--accent-primary)); text-decoration: none; }
+.read-article-body a:hover  { text-decoration: underline; }
+.read-article-body img  { max-width: 100%; border-radius: 10px; margin: 16px 0; }
+.read-article-body hr  {
+  border: none; height: 1px;
+  background: var(--border-subtle);
+  margin: 28px 0;
+}
+.read-article-body strong  { color: var(--text-primary); }
+.read-article-body em  { color: var(--text-secondary); }
+
+/* Blockquote */
+.read-article-body blockquote  {
+  display: flex; align-items: flex-start; gap: 16px;
+  background: var(--background-quote);
+  border-left: 3px solid var(--accent-primary);
+  padding: 20px 24px;
+  border-radius: 0 12px 12px 0;
+  margin: 24px 0;
+  font-size: 16px;
+  color: var(--text-secondary);
+  font-family: var(--read-font-family, var(--font-sans));
+  line-height: 1.7;
+}
+.read-article-body blockquote::before  {
+  content: '\f143';
+  font-family: 'remixicon';
+  font-size: 20px;
+  color: var(--accent-text, var(--accent-primary));
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Code */
+.read-article-body code  {
+  background: var(--background-code);
+  padding: 2px 8px; border-radius: 5px;
+  font-family: var(--font-mono); font-size: 13px;
+  color: var(--accent-text, var(--accent-primary));
+  border: 0.7px solid var(--border-subtle);
+}
+.read-article-body pre  {
+  background: var(--background-code);
+  border: 0.7px solid var(--border-subtle);
+  border-radius: 10px;
+  margin: 24px 0;
+  overflow: hidden;
+}
+.read-article-body pre code  {
+  background: none; padding: 0; border: none;
+  color: var(--text-primary); font-size: 13px;
+  display: block; padding: 16px 20px;
+  overflow-x: auto;
+}
+.read-article-body pre .read-code-lang-label  {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 0.7px solid var(--border-subtle);
+  font-size: 12px; color: var(--text-muted);
+  font-family: var(--font-sans);
+}
+
+/* Table */
+.read-article-body table  {
+  width: 100%; border-collapse: collapse; margin: 20px 0;
+  border-radius: 8px; overflow: hidden;
+  border: 0.7px solid var(--border-input);
+}
+.read-article-body th  {
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  font-weight: 600; padding: 10px 14px;
+  border: 0.7px solid var(--border-input);
+  text-align: left; font-size: 13px;
+}
+.read-article-body td  {
+  padding: 10px 14px;
+  border: 0.7px solid var(--border-input);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.read-article-body tr:hover td  { background: var(--accent-a5); }
+
+/* Strikethrough */
+.read-article-body s, .read-article-body del  { color: var(--text-muted); }

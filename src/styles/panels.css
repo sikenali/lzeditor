@@ -785,7 +785,7 @@
 }
 
 /* 阅读区：DevicePreviewBar 常驻顶部；卡框宿主占剩余高度（.read-mode-body 为共享类，
-   此处按 .style-main-col 作用域覆写为 column，避免影响 ReadMode 的同名布局） */
+   此处按 .style-main-col 作用域覆写为 column，避免影响 SlideMode 的同名布局） */
 .style-main-col .read-mode-body  {
   flex: 1; min-height: 0;
   display: flex; flex-direction: column;

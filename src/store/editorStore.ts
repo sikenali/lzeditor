@@ -190,7 +190,7 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     saveLayoutState({ statusbarCollapsed })
   },
   setCodeMode: (codeMode: boolean) => set({ codeMode }),
-  setAppMode: (appMode: 'edit' | 'code' | 'style' | 'history' | 'read' | 'slide') => {
+  setAppMode: (appMode: 'edit' | 'code' | 'style' | 'history' | 'slide') => {
     // 切换编辑器模式（Milkdown ↔ CM6）前，把当前活跃 facade 的保真文本同步
     // 回 docsMd：markdownUpdated 是 200ms 防抖，末次编辑可能还没流出，
     // getText() 同步序列化兜底，保证切换不丢内容（fidelity）。

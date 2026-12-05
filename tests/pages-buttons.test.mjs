@@ -1,5 +1,5 @@
 // 其它主要页面功能按钮「已实现且接线」的自动化断言（源码级）。
-// 覆盖：编辑/代码模式工具栏、阅读模式、历史面板、设置中心、导出、页脚、左侧导航。
+// 覆盖：编辑/代码模式工具栏、幻灯片模式、历史面板、设置中心、导出、页脚、左侧导航。
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
@@ -11,16 +11,14 @@ for (const l of tbLabels) assert.match(toolbar, new RegExp(`aria-label="${l}"`),
 assert.ok((toolbar.match(/onClick/g) || []).length > 0, '工具栏按钮有 onClick 接线')
 assert.match(toolbar, /setAppMode/, '模式切换接线')
 
-// ── 阅读模式 ReadMode ──
-const rm = read('src/components/editor/ReadMode.tsx')
-for (const t of ['上一页', '下一页', '放大字体', '缩小字体']) assert.match(rm, new RegExp(t), `阅读模式按钮 ${t}`)
-assert.match(rm, /read-mode-exit-btn/, '退出阅读按钮')
-for (const h of ['go\\(-1\\)', 'go\\(1\\)', "setAppMode\\('edit'\\)", 'setReadFontSize', 'setReadLayout', 'read-book-footer', 'read-footer-sep']) {
-  assert.match(rm, new RegExp(h), `阅读模式接线 ${h}`)
+// ── 幻灯片模式 SlideMode ──
+const rm = read('src/components/editor/SlideMode.tsx')
+for (const t of ['上一张', '下一张', '放大字体', '缩小字体']) assert.match(rm, new RegExp(t), `幻灯片模式按钮 ${t}`)
+assert.match(rm, /slide-exit-btn/, '退出幻灯片按钮')
+for (const h of ['go\\(-1\\)', 'go\\(1\\)', "setAppMode\\('edit'\\)", 'setReadFontSize', 'setReadLayout', 'slide-footer', 'slide-footer-sep']) {
+  assert.match(rm, new RegExp(h), `幻灯片模式接线 ${h}`)
 }
-assert.doesNotMatch(rm, /setShowOutline/, 'ReadMode 不再直接切换大纲（走主界面大纲按钮）')
-assert.doesNotMatch(rm, /read-mode-label/, '阅读模式不显示文档标题')
-assert.doesNotMatch(rm, /read-page-indicator|read-progress/, '底栏页码/进度点移除')
+assert.doesNotMatch(rm, /setShowOutline/, 'SlideMode 不再直接切换大纲（走主界面大纲按钮）')
 
 // ── 历史面板 HistoryPanel ──
 const hp = read('src/components/panels/HistoryPanel.tsx')

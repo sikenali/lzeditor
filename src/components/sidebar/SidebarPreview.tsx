@@ -108,7 +108,7 @@ export const SidebarPreview: React.FC<{ className?: string }> = ({ className }) 
     },
   })
 
-  // 大纲点击（编辑模式）→ 右侧预览跟随到对应标题。ReadMode 的大纲走自己的
+  // 大纲点击（编辑模式）→ 右侧预览跟随到对应标题。SlideMode 的大纲走自己的
   // 分页跳转，这里只处理编辑/代码模式的预览栏。
   useEffect(() => {
     if (!activeTocId) return

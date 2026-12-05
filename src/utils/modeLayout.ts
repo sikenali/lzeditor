@@ -21,7 +21,7 @@ export function shouldShowRightPreview(opts: {
 /**
  * 是否渲染中编辑区列（.app-center）。排版模式不渲染：样式面板独占全宽，
  * 左侧源码编辑器应隐藏（见截图：排版模式只显示样式面板、左侧不显示）。
- * 阅读/历史模式仍走中列（ReadMode / HistoryPanel 替换编辑区），故仅排除 style。
+ * 历史/幻灯片模式仍走中列（HistoryPanel / SlideMode 替换编辑区），故仅排除 style。
  */
 export function shouldShowCenterColumn(appMode: string): boolean {
   return appMode !== 'style'
@@ -30,7 +30,7 @@ export function shouldShowCenterColumn(appMode: string): boolean {
 /**
  * 左导航布局是否渲染右侧面板容器（.app-right-panel）。
  *
- * 不再读取残留的 showRightPanel：样式面板由 `appMode === 'style'` 决定（历史/阅读模式
+ * 不再读取残留的 showRightPanel：样式面板由 `appMode === 'style'` 决定（历史/幻灯片模式
  * 已整体排除），showRightPanel 是冗余且会残留的状态，一旦参与条件就会在退出样式后
  * 渲染空面板。
  */
@@ -39,6 +39,6 @@ export function shouldShowRightPanel(opts: {
   showRightPreview: boolean
 }): boolean {
   const { appMode, showRightPreview } = opts
-  return (appMode !== 'read' && appMode !== 'history')
+  return (appMode !== 'slide' && appMode !== 'history')
     && (showRightPreview || appMode === 'style')
 }

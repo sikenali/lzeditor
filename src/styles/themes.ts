@@ -82,7 +82,7 @@ export const themeTokens: Record<ThemeType, Record<string, string>> = {
     '--color-inset-highlight': 'rgba(255,255,255,0.55)',
 
     // ── Component-level variants. These replace the old `[data-theme]` CSS
-    //    blocks in layout.css / panels.css / read-mode.css / settings-dialog.css
+    //    blocks in layout.css / panels.css / slide-mode.css / settings-dialog.css
     //    / globals.css. A raw rgba() is not theme-aware by itself, so each one
     //    gets a token here instead. Resolved by applyTheme() in useTheme.ts. ──
 

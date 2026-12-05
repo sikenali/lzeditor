@@ -8,7 +8,7 @@ export interface ExportOptions {
   title: string
   author?: string
   content: string
-  format: 'pdf' | 'html' | 'docx' | 'epub' | 'md' | 'png' | 'svg' | 'drawio' | 'xlsx'
+  format: 'pdf' | 'html' | 'docx' | 'epub' | 'md' | 'png' | 'svg' | 'drawio' | 'xlsx' | 'pptx'
   options?: {
     typographyTheme?: string
     codeTheme?: string
@@ -276,7 +276,7 @@ export async function exportDocument(options: ExportOptions): Promise<void> {
     macCodeBlock: expOpts.macCodeBlock,
   }
 
-  const renderedContent = ['md', 'xlsx', 'drawio'].includes(format)
+  const renderedContent = ['md', 'xlsx', 'drawio', 'pptx'].includes(format)
     ? content
     : await renderDiagrams(content)
 
@@ -305,6 +305,9 @@ export async function exportDocument(options: ExportOptions): Promise<void> {
       break
     case 'xlsx':
       await exportXLSX(title, content)
+      break
+    case 'pptx':
+      await exportPPTX(title, renderedContent)
       break
     case 'drawio':
       exportDrawio(title, content)
@@ -629,6 +632,39 @@ async function exportXLSX(title: string, content: string): Promise<void> {
   const wb = utils.book_new()
   utils.book_append_sheet(wb, ws, '文档内容')
   writeFile(wb, `${title}.xlsx`)
+}
+
+/** #146：导出 PPTX——按 H1/H2/H3 标题逐页导出（每张幻灯片一页 PPT）。 */
+async function exportPPTX(title: string, content: string): Promise<void> {
+  const PptxGenJS = (await import('pptxgenjs')).default
+  const pptx = new PptxGenJS()
+  pptx.layout = 'LAYOUT_WIDE'
+  const stripTags = (html: string) => decodeEntities(html.replace(/<[^>]+>/g, '')).trim()
+  const sections = splitHtmlByHeadings(content)
+  const pages = sections.length ? sections : [{ heading: title, body: content }]
+  for (const sec of pages) {
+    const slide = pptx.addSlide()
+    const heading = stripTags(sec.heading) || title
+    slide.addText(heading, { x: 0.6, y: 0.5, w: '88%', h: 1.0, fontSize: 28, bold: true, color: '222222', valign: 'middle' })
+    const body = stripTags(sec.body)
+    if (body) {
+      slide.addText(body, { x: 0.6, y: 1.6, w: '88%', h: '66%', fontSize: 14, color: '333333', valign: 'top', lineSpacingMultiple: 1.2 })
+    }
+  }
+  await pptx.writeFile({ fileName: `${title}.pptx` })
+}
+
+/** 按 H1/H2/H3 标题把 HTML 切成「标题 + 正文」段（导出用）。 */
+function splitHtmlByHeadings(html: string): { heading: string; body: string }[] {
+  const re = /<h[1-3][^>]*>[\s\S]*?<\/h[1-3]>/gi
+  const matches: { start: number; end: number; heading: string }[] = []
+  let m: RegExpExecArray | null
+  while ((m = re.exec(html))) matches.push({ start: m.index, end: m.index + m[0].length, heading: m[0] })
+  if (!matches.length) return []
+  return matches.map((match, i) => ({
+    heading: match.heading,
+    body: html.slice(match.end, i < matches.length - 1 ? matches[i + 1].start : html.length),
+  }))
 }
 
 const decodeEntities = (s: string) =>

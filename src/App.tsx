@@ -17,7 +17,6 @@ import { MilkdownEditor } from './components/editor/MilkdownEditor'
 import { getDocMd } from './utils/docSource'
 import { useEditCodeScrollSync } from './hooks/editCodeScrollSync'
 import { SlideMode } from './components/editor/SlideMode'
-import { ReadMode } from './components/editor/ReadMode'
 import { SearchPanel } from './components/panels/SearchPanel'
 import { LibraryPanel } from './components/panels/LibraryPanel'
 import { SidebarOutline } from './components/sidebar/SidebarOutline'
@@ -248,7 +247,7 @@ function App() {
       } else if (key === 'c' && e.shiftKey) {
         e.preventDefault(); es.setAppMode(es.codeMode ? 'edit' : 'code')
       } else if (key === 'r' && e.shiftKey) {
-        e.preventDefault(); es.setAppMode(es.appMode === 'read' ? 'edit' : 'read'); es.setShowPreview(false)
+        e.preventDefault(); es.setAppMode(es.appMode === 'slide' ? 'edit' : 'slide'); es.setShowPreview(false)
       } else if (key === 'n') {
         e.preventDefault(); dismissWelcome(); es.createDoc()
       } else if (key === 'o') {
@@ -493,10 +492,6 @@ function App() {
     if (appMode === 'history') {
       return <HistoryPanel onClose={() => setAppMode('edit')} />
     }
-    // 阅读模式整块替换编辑区，双联页书本翻页
-    if (appMode === 'read') {
-      return <ReadMode />
-    }
     // 幻灯片模式：按标题分页逐张展示
     if (appMode === 'slide') {
       return <SlideMode />
@@ -526,7 +521,7 @@ function App() {
   const topLayout = (
     <>
       <Toolbar />
-      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'read' && appMode !== 'slide') && <DocumentMetaBar />}
+      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'slide') && <DocumentMetaBar />}
       <div className="app-main" style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
         {/* 欢迎页只保留顶栏/底栏，左右侧栏和编辑区让位给欢迎页。 */}
         {/* 欢迎页允许打开文档库：其余侧栏仍隐藏 */}
@@ -550,7 +545,7 @@ function App() {
   const leftLayout = (
     <div className="app-left-layout">
       {/* 文档标签栏：横跨全宽，所有侧栏（rail/库/纲/编辑区/右栏）统一贴合其下（#82） */}
-      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'read' && appMode !== 'slide') && <DocumentMetaBar />}
+      {!showWelcome && (appMode !== 'style' && appMode !== 'history' && appMode !== 'slide') && <DocumentMetaBar />}
       <div className="app-left-body">
       {/* 左导航 */}
       <div className="app-left-nav">
@@ -581,7 +576,7 @@ function App() {
           会与中心内容的 history 分支重复渲染同一份 HistoryPanel。
           showRightPanel 是只在 LeftNav 进入样式/历史时置 true 的冗余状态，其它入口退出
           样式后残留 true 会渲染空面板，故不再参与条件（见 modeLayout.shouldShowRightPanel）。 */}
-      {!showWelcome && (shouldShowRightPanel({ appMode, showRightPreview }) || (appMode !== 'slide' && appMode !== 'read' && appMode !== 'history' && previewPresence.mounted)) && (
+      {!showWelcome && (shouldShowRightPanel({ appMode, showRightPreview }) || (appMode !== 'slide' && appMode !== 'history' && previewPresence.mounted)) && (
         <div className={`app-right-panel${appMode === 'style' ? ' app-right-panel--style' : ' app-right-panel--preview'}${appMode === 'style' && stylePanelAnimating ? ` ${stylePanelAnimating}` : ''}${appMode !== 'style' && previewPresence.closing ? ' closing' : ''}`}>
           {appMode === 'style' ? <div className="style-mode-stack"><StyleMainPanel /></div>
           : <SidebarPreview />}
