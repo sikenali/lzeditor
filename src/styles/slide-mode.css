@@ -1,0 +1,542 @@
+/* 幻灯片模式（#146）：按标题分页的单屏演示。
+   组件结构见 components/editor/SlideMode.tsx。 */
+
+.slide-mode {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--doc-bg, var(--background));
+}
+
+/* 离屏测量容器：只用于给内容量高，不参与布局 */
+.slide-measure-probe {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: var(--slide-content-w, 1800px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.slide-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* 演示背景：在内容主题底上叠一层轻微压暗，让 16:9 幻灯片卡片在两侧/上下
+     letterbox 处清晰可辨，观感更像 PPT 全屏放映（而非内容直接浮在编辑器底上）。 */
+  background: rgba(0, 0, 0, 0.07);
+}
+
+/* PPT 式 16:9 幻灯片画布：由 JS 按舞台受限边算出宽高（宽高比固定 16:9），
+   居中铺满可视区域；超出舞台的窄/高侧留黑边（letterbox）。卡片化处理：
+   圆角 + 细边 + 柔和投影，让单张幻灯片在应用内清晰可辨，观感贴近 PPT 全屏横屏。 */
+.slide-canvas {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 40px 60px;
+  cursor: pointer;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+  background: var(--doc-bg, var(--background));
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.slide-logo {
+  position: absolute;
+  top: 16px;
+  left: 22px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.slide-logo img { width: 36px; height: 36px; display: block; }
+
+/* 右上角水印：斜置，与左上 logo 对角呼应 */
+.slide-watermark {
+  position: absolute;
+  top: 20px;
+  right: 26px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  opacity: 0.6;
+  transform: rotate(-12deg);
+  transform-origin: right top;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.slide-content-scaler {
+  /* 居中收缩：内容高于画布时整体等比缩小，顶部标题不被裁掉（#146 溢出适配）。
+     width:100% 让内容随画布横排撑满，配合 .slide-content 的 max-width 呈横屏版面。 */
+  width: 100%;
+  transform-origin: center center;
+  transition: transform var(--t-base) var(--ease);
+}
+/* 极端溢出（缩到最小仍装不下）：改为内部滚动，1:1 无裁切 */
+.slide-content-scaler.is-scrollable {
+  align-self: stretch;
+  overflow-y: auto;
+  transition: none;
+}
+
+.slide-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+.slide-empty .remix { font-size: 28px; opacity: 0.6; }
+.slide-empty p { margin: 0; }
+
+.slide-content {
+  /* 横屏版面：内容撑满画布宽度，最多到 --slide-content-w（窄/标准/宽屏档位） */
+  width: 100%;
+  max-width: var(--slide-content-w, 1800px);
+  margin: 0 auto;
+  /* #152：正文排版与编辑模式（WYSIWYG milkdown）一致——镜像
+     src/additional/milkdown/lzeditor/theme/content-base.css。基准字号 = 编辑区正文
+     1em，随 --read-font-size（默认 28）等比缩放——默认下与编辑区相同，字号
+     +/- 控件仍可缩放演示内容。颜色/底色随内容主题 --doc-*（.app 级联）。 */
+  /* #153：幻灯片字号整体放大（演示场景要大字），且每张统一——不再按内容量逐页
+     缩放导致字号忽大忽小。基准 = --read-font-size * 24/28（默认约 24px 正文）。 */
+  --slide-body: calc(var(--read-font-size, 28px) * 24 / 28);
+  --doc-gap: 0.8em;
+  --doc-gap-box: 1.1em;
+  --doc-radius: 8px;
+  --doc-radius-sm: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--slide-body);
+  line-height: 1.7;
+  color: var(--doc-text);
+  overflow-wrap: break-word;
+}
+/* 小窗预览（下一张缩略）：同款排版，固定 11px 基准（JS 等比缩放到窗内） */
+.slide-preview-mini-content {
+  --slide-body: 11px;
+  --doc-gap: 0.8em;
+  --doc-gap-box: 1.1em;
+  --doc-radius: 8px;
+  --doc-radius-sm: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--slide-body);
+  line-height: 1.5;
+  color: var(--doc-text);
+}
+
+/* #152：幻灯片正文 = 编辑模式（WYSIWYG milkdown）排版。镜像
+   src/additional/milkdown/lzeditor/theme/content-base.css 及
+   editor/milkdown-theme.css 的列表 marker 规则——标题 650 重、h1 1.9em 居中、
+   h2 1.5em 底边框、h3 1.25em 左强调边框、h4 0.4em 强调圆点、h6 变淡、正文 1em/1.7、
+   引用块左强调边框+底色、链接安静下划线、行内/块代码 0.9em 等宽、表格圆角细边框、
+   列表 ::before 自定义 marker。无 ##/### 装饰（编辑器没有）；字面色/底色用内容主题
+   --doc-*（自 .app[data-content-theme] 级联），深色下可读。 */
+:is(.slide-content, .slide-preview-mini-content) h1,
+:is(.slide-content, .slide-preview-mini-content) h2,
+:is(.slide-content, .slide-preview-mini-content) h3,
+:is(.slide-content, .slide-preview-mini-content) h4,
+:is(.slide-content, .slide-preview-mini-content) h5,
+:is(.slide-content, .slide-preview-mini-content) h6 {
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--doc-text);
+  margin: 1.5em 0 0.55em;
+}
+:is(.slide-content, .slide-preview-mini-content) h1 {
+  font-size: 1.9em;
+  /* 与编辑模式一致：一级标题居中 */
+  text-align: center;
+}
+:is(.slide-content, .slide-preview-mini-content) h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--doc-border);
+}
+:is(.slide-content, .slide-preview-mini-content) h3 {
+  font-size: 1.25em;
+  padding-left: 0.6em;
+  border-left: 4px solid var(--doc-accent);
+}
+:is(.slide-content, .slide-preview-mini-content) h4 { font-size: 1.1em; }
+:is(.slide-content, .slide-preview-mini-content) h4::before {
+  content: '';
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: var(--doc-accent);
+  vertical-align: middle;
+}
+:is(.slide-content, .slide-preview-mini-content) h5,
+:is(.slide-content, .slide-preview-mini-content) h6 { font-size: 1em; }
+/* 与编辑模式一致：h6 比 h5 淡（milkdown 装饰） */
+:is(.slide-content, .slide-preview-mini-content) h6 {
+  color: color-mix(in srgb, var(--doc-text) 55%, var(--doc-muted));
+}
+:is(.slide-content, .slide-preview-mini-content) p {
+  font-size: 1em;
+  color: var(--doc-text);
+  margin: var(--doc-gap) 0;
+  line-height: 1.7;
+}
+:is(.slide-content, .slide-preview-mini-content) strong {
+  color: var(--doc-text);
+  /* 与编辑模式一致：milkdown 无 strong 规则，UA 粗体 700 */
+  font-weight: 700;
+}
+:is(.slide-content, .slide-preview-mini-content) a {
+  color: var(--doc-accent);
+  /* 与编辑模式一致：安静的 1px 下划线，不喧宾夺主 */
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--doc-accent) 45%, transparent);
+  text-underline-offset: 0.2em;
+}
+:is(.slide-content, .slide-preview-mini-content) a:hover {
+  text-decoration-color: currentColor;
+}
+:is(.slide-content, .slide-preview-mini-content) blockquote {
+  margin: var(--doc-gap-box) 0;
+  padding: 0.55em 1em;
+  border-left: 3px solid var(--doc-quote-border);
+  border-radius: 0 var(--doc-radius) var(--doc-radius) 0;
+  background: var(--doc-code-bg);
+  color: var(--doc-muted);
+}
+/* 与编辑模式一致：列表 marker 用 ::before 画出（非原生 ::marker），
+   ol 用计数器、ul 用 0.34em 圆点；li 静态定位，marker 落在 1.8em 缩进区。 */
+:is(.slide-content, .slide-preview-mini-content) ul,
+:is(.slide-content, .slide-preview-mini-content) ol {
+  margin: var(--doc-gap) 0;
+}
+:is(.slide-content, .slide-preview-mini-content) ol {
+  counter-reset: lzeditor-ol 0;
+}
+:is(.slide-content, .slide-preview-mini-content) ol > li,
+:is(.slide-content, .slide-preview-mini-content) ul > li {
+  list-style: none;
+  position: static;
+}
+:is(.slide-content, .slide-preview-mini-content) ol > li {
+  counter-increment: lzeditor-ol;
+  padding-left: 1.8em;
+}
+:is(.slide-content, .slide-preview-mini-content) ul > li:not([data-item-type="task"]) {
+  padding-left: 1.8em;
+}
+:is(.slide-content, .slide-preview-mini-content) ol > li::before,
+:is(.slide-content, .slide-preview-mini-content) ul > li:not([data-item-type="task"])::before {
+  position: absolute;
+  pointer-events: none;
+}
+:is(.slide-content, .slide-preview-mini-content) ol > li::before {
+  content: counter(lzeditor-ol) '.\00a0';
+  transform: translateX(-100%);
+  white-space: nowrap;
+}
+:is(.slide-content, .slide-preview-mini-content) ul > li:not([data-item-type="task"])::before {
+  content: '';
+  width: 0.34em;
+  height: 0.34em;
+  margin-top: 0.73em;
+  transform: translateX(calc(-100% - 0.4em));
+  border-radius: 50%;
+  background: currentColor;
+  box-sizing: border-box;
+}
+:is(.slide-content, .slide-preview-mini-content) ul ul > li:not([data-item-type="task"])::before {
+  background: transparent;
+  border: 0.075em solid currentColor;
+}
+:is(.slide-content, .slide-preview-mini-content) li {
+  color: var(--doc-text);
+  line-height: 1.7;
+}
+:is(.slide-content, .slide-preview-mini-content) li > p {
+  margin: 0.4em 0;
+}
+:is(.slide-content, .slide-preview-mini-content) code {
+  font-family: var(--font-mono);
+  font-variant-ligatures: no-common-ligatures;
+  font-feature-settings: 'calt' 1;
+  font-size: 0.9em;
+  background: var(--doc-code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: var(--doc-radius-sm);
+  color: var(--doc-text);
+}
+:is(.slide-content, .slide-preview-mini-content) pre {
+  background: var(--doc-code-bg);
+  border: 1px solid var(--doc-border);
+  border-radius: var(--doc-radius);
+  margin: var(--doc-gap-box) 0;
+  overflow-x: auto;
+  padding: 0.75em 1em;
+  font-size: 0.9em;
+  line-height: 1.55;
+}
+:is(.slide-content, .slide-preview-mini-content) pre code {
+  font-family: var(--font-mono);
+  font-size: 1em;
+  background: none;
+  padding: 0;
+  color: var(--doc-text);
+  line-height: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+:is(.slide-content, .slide-preview-mini-content) hr {
+  border: none;
+  border-top: 1px solid var(--doc-border);
+  height: 0;
+  margin: calc(var(--doc-gap-box) * 1.5) 0;
+}
+:is(.slide-content, .slide-preview-mini-content) table {
+  /* 与编辑模式一致：separate 边框 + 圆角，每格只画右/下边，表格画外框 */
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  margin: var(--doc-gap-box) 0;
+  font-size: 0.95em;
+  border: 1px solid var(--doc-border);
+  border-radius: var(--doc-radius);
+}
+:is(.slide-content, .slide-preview-mini-content) th,
+:is(.slide-content, .slide-preview-mini-content) td {
+  padding: 0.35em 0.75em;
+  line-height: 1.6;
+  border: 1px solid var(--doc-border);
+  border-width: 0 1px 1px 0;
+  color: var(--doc-text);
+  min-width: calc(3.5em + 2px);
+}
+:is(.slide-content, .slide-preview-mini-content) th {
+  /* !important 压过全局裸 th 的 --t-bg-7（globals.css:3269），与编辑区一致 */
+  background: var(--doc-code-bg) !important;
+  text-align: left;
+  word-break: keep-all;
+  /* 与编辑模式一致：编辑器无 th 字重规则，UA 粗体 700 */
+  font-weight: 700;
+}
+:is(.slide-content, .slide-preview-mini-content) tr > :is(th, td):last-child { border-right-width: 0; }
+:is(.slide-content, .slide-preview-mini-content) tr:last-child > :is(th, td) { border-bottom-width: 0; }
+:is(.slide-content, .slide-preview-mini-content) tr:first-child > :first-child { border-top-left-radius: calc(var(--doc-radius) - 1px); }
+:is(.slide-content, .slide-preview-mini-content) tr:first-child > :last-child { border-top-right-radius: calc(var(--doc-radius) - 1px); }
+:is(.slide-content, .slide-preview-mini-content) tr:last-child > :first-child { border-bottom-left-radius: calc(var(--doc-radius) - 1px); }
+:is(.slide-content, .slide-preview-mini-content) tr:last-child > :last-child { border-bottom-right-radius: calc(var(--doc-radius) - 1px); }
+:is(.slide-content, .slide-preview-mini-content) img {
+  max-width: 100%;
+  height: auto;
+}
+
+.slide-preview-mini {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 208px;
+  height: 117px;
+  padding: 0;
+  border: 0.7px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--doc-bg, var(--color-bg-card));
+  box-shadow: var(--color-popover-shadow);
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.slide-preview-mini:hover { transform: translateY(-1px); border-color: var(--accent-primary); }
+.slide-preview-mini-inner {
+  /* 等比缩放适配窗内（scale 由 JS 量测宽高计算），完整显示下一页全部内容 */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 480px;
+  transform-origin: top left;
+  pointer-events: none;
+}
+.slide-preview-mini-content { width: 480px; font-size: 11px; line-height: 1.5; }
+
+.slide-page-indicator {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.slide-preview-toggle.active {
+  background: var(--accent-a10);
+  border-color: var(--accent-primary);
+  color: var(--accent-text, var(--accent-primary));
+}
+/* 小窗显隐切换：固定小方块，图标居中，避免占宽（#146 继续优化） */
+.slide-preview-toggle {
+  width: 30px;
+  padding: 5px 0;
+  justify-content: center;
+}
+.slide-preview-toggle .remix { font-size: 14px; }
+
+/* ── 底部工具栏（#146：由原阅读工具栏迁入，类名改为 slide-*）── */
+.slide-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 10px;
+  min-height: 32px;
+  /* #109/#111：与 device-preview-bar 同款卡片，并在内容下方显示。 */
+  background: var(--doc-code-bg, var(--bg-code));
+  border-radius: 12px;
+  border: 0.7px solid var(--border-subtle);
+  margin: 2px 12px 8px;
+}
+.slide-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-start;
+}
+.slide-toolbar-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.slide-exit-btn { justify-self: end; }
+.slide-tool-btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 8px;
+  border: 0.7px solid var(--border-subtle);
+  background: var(--background-elevated); color: var(--text-secondary);
+  font-size: 12px; cursor: pointer;
+  transition: background-color, color, border-color, box-shadow, opacity, transform var(--t-fast);
+  font-family: var(--font-sans);
+  white-space: nowrap; flex-shrink: 0;
+}
+.slide-tool-btn:hover { border-color: var(--accent-primary); color: var(--accent-text, var(--accent-primary)); }
+.slide-tool-btn.active { background: var(--accent-a10); border-color: var(--accent-primary); color: var(--accent-text, var(--accent-primary)); }
+.slide-tool-btn:disabled { opacity: .4; cursor: default; border-color: var(--border-subtle); color: var(--text-muted); }
+.slide-font-size-value {
+  font-size: 11px; color: var(--text-muted);
+  min-width: 22px; text-align: center;
+  font-family: var(--font-mono); user-select: none;
+}
+.slide-footer {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 0;
+}
+.slide-footer-sep {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border-default);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-mode,
+  .slide-content-scaler,
+  .slide-preview-mini { animation: none; transition: none; }
+}
+
+/* ── #79：左导航模式下，工具栏改为右侧竖排，避免横向挤压/换行 ── */
+.app.nav-mode-left .slide-toolbar {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  /* #79：与 device-preview-bar 同宽，容纳字号数值并留出图标间距 */
+  width: 40px;
+  margin: 0;
+  padding: 6px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 0;
+  white-space: normal;
+}
+.app.nav-mode-left .slide-controls,
+.app.nav-mode-left .slide-footer,
+.app.nav-mode-left .slide-toolbar-right {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+/* 左导航竖排：按钮图标在上、文字在下，窄栏也不挤成一行 */
+.app.nav-mode-left .slide-toolbar .slide-tool-btn {
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 2px;
+  font-size: 10px;
+  line-height: 1.2;
+  justify-content: center;
+}
+.app.nav-mode-left .slide-toolbar .slide-tool-btn .remix { font-size: 16px; }
+/* #79：竖排时字号数值要完整居中显示，不被窄栏裁掉 */
+.app.nav-mode-left .slide-toolbar .slide-font-size-value {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 11px;
+  padding: 2px 0;
+}
+.app.nav-mode-left .slide-exit-btn { justify-self: auto; }
+
+/* ── #79 细化：左导航工具条 icon-only + 左侧 hover 文字 ── */
+.app.nav-mode-left .slide-toolbar .slide-tool-btn > span:not(.remix) {
+  display: none;
+}
+.app.nav-mode-left .slide-toolbar [data-tip] {
+  position: relative;
+}
+.app.nav-mode-left .slide-toolbar [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: var(--z-tooltip);
+  background: var(--color-bg-card);
+  color: var(--color-text-body);
+  border: 0.7px solid var(--color-border);
+  box-shadow: var(--color-popover-shadow);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+.app.nav-mode-left .slide-toolbar [data-tip]:hover::after {
+  opacity: 1;
+}

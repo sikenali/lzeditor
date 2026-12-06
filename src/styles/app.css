@@ -1,0 +1,106 @@
+
+.app  {
+  display: flex;
+  height: 100vh;
+  /* 全屏铺满（2026-11-17）：去掉 1280px 限宽与水平居中，chrome（顶栏/侧栏/背景）铺满视口。
+     文档正文仍由 .cm-content 依据 --document-width 居中限宽（1280px），不受本规则影响。 */
+  width: 100%;
+  overflow: hidden;
+  /* 优化 #74/#80：应用底色随内容主题（--doc-bg），编辑/代码/排版/历史模式视图
+     与顶栏/左导航与正文统一；无内容主题时回落 app 主题底色。 */
+  background: var(--doc-bg, var(--bg-primary));
+  font-family: var(--font-sans);
+}
+
+.app-main  {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── UI chrome 字体：与 lzc2vsdx 一致，导航/工具栏/菜单/设置/弹框等界面文字
+   使用 Space Grotesk（拉丁）+ 系统中文字体；正文/编辑区仍用 Inter/中文正文栈。 ── */
+.toolbar-label,
+.toolbar-submenu-item,
+.toolbar-dropdown-item,
+.rail-nav,
+.rail-label,
+.rail-version,
+.app-footer,
+.statusbar-item,
+.app-footer-brand,
+.app-footer-copy,
+.document-meta-bar,
+.ui-modal-title,
+.ui-modal-subtitle,
+.ui-btn,
+.ui-select-trigger,
+.ui-select-item,
+.settings-nav-row,
+.settings-section-title,
+.ud-chip,
+.ud-section-label,
+.page-reset-button,
+.btn-save,
+.history-main-panel,
+.style-panel,
+.slide-toolbar,
+.slide-tool-btn  {
+  font-family: var(--font-display);
+}
+
+
+/* ── #125：编辑模式开启「显示模式」后的编辑/代码左右分屏 ── */
+.edit-code-split  {
+  flex: 1; min-width: 0; min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.edit-code-split > .lzeditor-editor-shell,
+.edit-code-split > .code-editor-shell  {
+  flex: 1; min-width: 0; min-height: 0;
+}
+.edit-code-split > .code-editor-shell  {
+  border-left: 0.7px solid var(--border-subtle);
+}
+
+/* ── #148：编辑模式开启「分屏模式」后，编辑内容与即时预览左右各 50% ── */
+.edit-preview-split  {
+  flex: 1; min-width: 0; min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.edit-preview-split > .lzeditor-editor-shell,
+.edit-preview-split > .code-editor-shell,
+.edit-preview-split > .sidebar-preview-wrapper  {
+  flex: 1 1 50%; min-width: 0; min-height: 0;
+}
+.edit-preview-split > .sidebar-preview-wrapper  {
+  /* 分屏模式为 50/50 固定：去掉拖拽手柄/固定宽度，预览占满右半 */
+  border-left: 0.7px solid var(--border-subtle);
+}
+.edit-preview-split > .sidebar-preview-wrapper--split .sidebar-resize-handle  {
+  display: none;
+}
+
+/* ── #128：预览/阅读工具条入场动画 ──
+   顶栏模式与历史时间线一致从底部滑入；左导航模式下这两个工具条在右侧竖排，
+   改为从右侧向左滑入。 */
+.device-preview-bar,
+.slide-toolbar  {
+  animation: lz-toolbar-slide-up var(--t-slow) var(--ease) both;
+}
+.app.nav-mode-left .device-preview-bar,
+.app.nav-mode-left .slide-toolbar  {
+  animation-name: lz-toolbar-slide-left;
+}
+@keyframes lz-toolbar-slide-up  {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes lz-toolbar-slide-left  {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}

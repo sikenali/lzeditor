@@ -1,0 +1,257 @@
+/* CodeMirror 6 source editor theme, scoped to .code-editor-shell.
+   Colors come from the app token system (tokens.css --color-*), so the editor
+   follows parchment/dark themes via hooks/useTheme.ts. The shell mirrors the
+   old yeli canvas layout vars (--document-width set inline by CodeEditor.tsx). */
+
+.code-editor-shell {
+  height: 100%;
+  /* 作为 .app-main（display:flex）的子项必须撑满剩余宽度，否则按内容（--document-width）
+     收缩，滚动条停在 1024px 边界、右侧留白，看起来像多了一个「滚动区域」。
+     min-width:0 让分屏（编辑器+预览）时编辑器能收缩到 1024px 以内。 */
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  /* #138：代码模式专属顶栏 + 正文（CM6）纵向排布，顶栏固定、正文撑满剩余高度 */
+  display: flex;
+  flex-direction: column;
+  /* 优化 #74/#80：代码模式背景随内容主题 */
+  background: var(--doc-bg, var(--background));
+  --document-gutter: 96px;
+  --document-width: 1024px;
+}
+
+/* #138：代码模式顶栏——内容列对齐（与正文同宽），左模式标识 + 右全部折叠/展开 */
+.code-mode-strip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 var(--document-gutter);
+  /* 与正文列同宽、水平居中（正文 .cm-content 用 max-width+auto margin） */
+  width: min(100%, var(--document-width));
+  margin: 0 auto;
+  border-bottom: 1px solid var(--color-border-soft, var(--color-border));
+  color: var(--color-text-muted);
+}
+.code-mode-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+}
+.code-mode-strip-label .remix { font-size: 14px; }
+.code-mode-strip-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.code-mode-strip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.code-mode-strip-btn:hover {
+  color: var(--accent-text, var(--accent-primary));
+  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 12%, transparent));
+}
+.code-mode-strip-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  color: var(--color-text-muted);
+  background: transparent;
+}
+.code-mode-strip-btn .remix { font-size: 15px; }
+/* #149：分屏代码区右上角的关闭按钮，与折叠/展开按钮留出间距。 */
+.code-mode-strip-btn--close {
+  margin-left: 6px;
+}
+
+/* #138：已折叠处数反馈——折叠后顶栏显示「N 处已折叠」，柔和强调色胶囊 */
+.code-mode-strip-count {
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--accent-text, var(--accent-primary));
+  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 12%, transparent));
+}
+
+/* #138：导航 rail 锚定在 shell（position:relative）顶 10px；顶栏 36px 后，
+   把 rail 下移到顶栏之下，避免与「全部折叠/展开」按钮重叠。
+   选择器用 .scroll-rail.scroll-rail--preview 提高特异性，压过
+   scroll-rail.css 的 .code-editor-shell .scroll-rail--preview { top:10px }。 */
+.code-editor-shell .scroll-rail.scroll-rail--preview  {
+  top: calc(36px + 10px);
+}
+
+.code-editor-shell .cm-editor {
+  /* #138：shell 改纵向 flex 后，正文撑满顶栏之外的剩余高度 */
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+}
+
+.code-editor-shell .cm-scroller {
+  overflow: auto;
+  font-family: var(--cm-font-family, var(--font-mono, ui-monospace, monospace));
+  font-size: var(--cm-font-size, 14px);
+  line-height: var(--cm-line-height, 1.7);
+  /* Firefox 滚动条：globals.css 的 ::-webkit-scrollbar 只作用于 Chromium，
+     这里补 scrollbar-color/width（与共用正文排版一致） */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-default) transparent;
+}
+
+.code-editor-shell .cm-content {
+  padding: 24px var(--document-gutter);
+  max-width: var(--document-width);
+  margin: 0 auto;
+  caret-color: var(--color-text-primary);
+  /* #152：源码模式同样使用「icon.png 一样的羽毛笔」光标（与 WYSIWYG 一致） */
+  cursor: url("../assets/cursor-quill.png") 3 26, text;
+}
+
+.code-editor-shell .cm-line {
+  text-indent: var(--cm-text-indent, 0);
+  text-align: var(--cm-text-justify, start);
+}
+
+.code-editor-shell .cm-gutters {
+  background: transparent;
+  color: var(--color-text-muted);
+  border-right: 1px solid var(--color-border-soft, var(--color-border));
+  /* 视觉上平移到正文左缘（偏移由 CodeEditor 按内容列宽计算）；只做 transform，
+     不改 CM6 的 flex 布局，行号仍随文档垂直滚动。 */
+  transform: translateX(var(--cm-gutter-shift, 0px));
+}
+
+.code-editor-shell .cm-activeLine {
+  background: var(--color-bg-secondary, transparent);
+}
+
+/* 当前行行号随强调色（highlightActiveLineGutter 挂 .cm-activeLineGutter） */
+.code-editor-shell .cm-activeLineGutter {
+  background: transparent;
+  color: var(--accent-text, var(--accent-primary));
+  font-weight: 600;
+}
+
+.code-editor-shell .cm-cursor {
+  border-left-color: var(--color-primary);
+}
+
+/* 选中底色跟随当前强调色（--accent-a30 由 useTheme 写入，切换强调色随之变化） */
+.code-editor-shell .cm-selectionBackground,
+.code-editor-shell .cm-content ::selection {
+  background: var(--accent-a30, var(--color-primary-soft, var(--color-primary)));
+}
+
+/* Focus mode: dim every line except the active one (highlightActiveLine()).
+   Only applies while the editor has focus (focusout clears the class). */
+.code-editor-shell .cm-editor.cm-focus-mode .cm-line:not(.cm-activeLine) {
+  opacity: 0.4;
+}
+
+/* Markdown syntax tokens (custom lezer highlight style mapped to these vars).
+   浅色值按白底可读性取，深色值按暗底可读性取；避免默认高亮样式的
+   #404740 在深色下几乎看不见。 */
+.code-editor-shell {
+  --cm-syn-punctuation: #6B7280;
+  --cm-syn-heading: #0D1B2A;
+  --cm-syn-link: #0A6B5A;
+  --cm-syn-keyword: #7C3AED;
+  --cm-syn-number: #B45309;
+  --cm-syn-string: #0F766E;
+  --cm-syn-escape: #C2410C;
+  --cm-syn-type: #1D4ED8;
+  --cm-syn-variable: #1F2937;
+  --cm-syn-comment: #6B7280;
+  --cm-syn-invalid: #DC2626;
+}
+html[data-theme="dark"] .code-editor-shell {
+  --cm-syn-punctuation: #9AA7B8;
+  --cm-syn-heading: #00F5C8;
+  --cm-syn-link: #6BB3FF;
+  --cm-syn-keyword: #C792EA;
+  --cm-syn-number: #FFB86C;
+  --cm-syn-string: #7FD1A0;
+  --cm-syn-escape: #FF9D66;
+  --cm-syn-type: #82AAFF;
+  --cm-syn-variable: #E8EEF5;
+  --cm-syn-comment: #8A99AD;
+  --cm-syn-invalid: #FF6B85;
+}
+
+.code-editor-shell .cm-line {
+  color: var(--color-text-primary);
+}
+
+/* 优化 #56（复调）：大纲跳转后目标行强调色闪现。装饰类由 CM6 StateField 挂到
+   .cm-line 上，900ms 后由门面清除；动画同步淡出，移除时无缝。 */
+.code-editor-shell .cm-line.cm-outline-flash  {
+  animation: cm-outline-flash 900ms var(--ease-out);
+}
+@keyframes cm-outline-flash  {
+  from  { background: var(--accent-a30, var(--color-primary-soft)); }
+  to    { background: transparent; }
+}
+
+/* ── #138：源码模式插件装饰（微调） ── */
+
+/* 折叠 gutter：箭头插在行号左侧，与行号一起随正文列平移。
+   小号箭头 + 悬停圆角强调，点击区清晰、不抢行号视觉。 */
+.code-editor-shell .cm-foldGutter .cm-gutterElement  {
+  width: 16px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.code-editor-shell .cm-foldGutter .cm-gutterElement:hover  {
+  color: var(--accent-text, var(--accent-primary));
+  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 12%, transparent));
+}
+.code-editor-shell .cm-foldGutter-open,
+.code-editor-shell .cm-foldGutter-folded  { opacity: 0.72; }
+.code-editor-shell .cm-foldGutter-open:hover,
+.code-editor-shell .cm-foldGutter-folded:hover  { opacity: 1; }
+
+/* 括号配对：配对括号同色底 + 同色描边，柔和但可辨；失配括号红色警示 */
+.code-editor-shell .cm-matchingBracket  {
+  background: var(--accent-a18, var(--accent-a20, rgba(0, 150, 255, 0.16)));
+  outline: 1px solid color-mix(in srgb, var(--accent-primary) 55%, transparent);
+  border-radius: 2px;
+}
+.code-editor-shell .cm-nonmatchingBracket  {
+  background: var(--danger-bg, rgba(220, 38, 38, 0.16));
+  border-radius: 2px;
+}
+
+/* 选中项全文高亮：介于选区（--accent-a30）与无之间，不喧宾夺主，
+   加一圈极淡描边让边界清晰，深色下也可见 */
+.code-editor-shell .cm-selectionMatch  {
+  background: var(--accent-a15, color-mix(in srgb, var(--accent-primary) 15%, transparent));
+  border-radius: 2px;
+  outline: 1px solid color-mix(in srgb, var(--accent-primary) 22%, transparent);
+}

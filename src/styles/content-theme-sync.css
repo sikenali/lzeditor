@@ -1,0 +1,316 @@
+/* 内容主题同步：预览（.preview-doc）与阅读模式（.read-article-body）共用
+   编辑区的 --doc-* 调色板，让三处内容显示一致。
+   vendored theme/content-themes.css 被强制 scoped 在 .lzeditor-editor-shell 下
+   （tests/lzeditor-css-scoped.test.mjs），不能直接覆盖这两个容器，故在此复制
+   调色板值。源：src/additional/milkdown/lzeditor/theme/content-themes.css，
+   两处改动须同步。 */
+
+/* ── paper ── */
+.preview-doc[data-content-theme="paper"],
+.read-article-body[data-content-theme="paper"],
+.history-scroll-area[data-content-theme="paper"] {
+  --doc-bg: #faf6ee;
+  --doc-text: #2b2620;
+  --doc-muted: #706758;
+  --doc-border: #e4dcc8;
+  --doc-quote-border: #b5652f;
+  --doc-accent: #9a5628;
+  --doc-code-bg: #f1e9d8;
+}
+@media (prefers-color-scheme: dark) {
+  .preview-doc:not([data-theme="light"])[data-content-theme="paper"],
+  .read-article-body:not([data-theme="light"])[data-content-theme="paper"],
+  .history-scroll-area:not([data-theme="light"])[data-content-theme="paper"] {
+    --doc-bg: #26211a;
+    --doc-text: #e8ddc9;
+    --doc-muted: #9c8f77;
+    --doc-border: #453c2c;
+    --doc-quote-border: #d98b52;
+    --doc-accent: #d98b52;
+    --doc-code-bg: #332b20;
+  }
+}
+.preview-doc[data-theme="dark"][data-content-theme="paper"],
+.read-article-body[data-theme="dark"][data-content-theme="paper"],
+.history-scroll-area[data-theme="dark"][data-content-theme="paper"] {
+  --doc-bg: #26211a;
+  --doc-text: #e8ddc9;
+  --doc-muted: #9c8f77;
+  --doc-border: #453c2c;
+  --doc-quote-border: #d98b52;
+  --doc-accent: #d98b52;
+  --doc-code-bg: #332b20;
+}
+
+/* ── slate ── */
+.preview-doc[data-content-theme="slate"],
+.read-article-body[data-content-theme="slate"],
+.history-scroll-area[data-content-theme="slate"] {
+  --doc-bg: #f7f8fa;
+  --doc-text: #1c2128;
+  --doc-muted: #656d77;
+  --doc-border: #d8dee4;
+  --doc-quote-border: #3568d4;
+  --doc-accent: #3467d2;
+  --doc-code-bg: #eef1f5;
+}
+@media (prefers-color-scheme: dark) {
+  .preview-doc:not([data-theme="light"])[data-content-theme="slate"],
+  .read-article-body:not([data-theme="light"])[data-content-theme="slate"],
+  .history-scroll-area:not([data-theme="light"])[data-content-theme="slate"] {
+    --doc-bg: #12181f;
+    --doc-text: #e6edf3;
+    --doc-muted: #8b949e;
+    --doc-border: #3a424c;
+    --doc-quote-border: #6ea8fe;
+    --doc-accent: #6ea8fe;
+    --doc-code-bg: #1c232c;
+  }
+}
+.preview-doc[data-theme="dark"][data-content-theme="slate"],
+.read-article-body[data-theme="dark"][data-content-theme="slate"],
+.history-scroll-area[data-theme="dark"][data-content-theme="slate"] {
+  --doc-bg: #12181f;
+  --doc-text: #e6edf3;
+  --doc-muted: #8b949e;
+  --doc-border: #3a424c;
+  --doc-quote-border: #6ea8fe;
+  --doc-accent: #6ea8fe;
+  --doc-code-bg: #1c232c;
+}
+
+/* ── forest ── */
+.preview-doc[data-content-theme="forest"],
+.read-article-body[data-content-theme="forest"],
+.history-scroll-area[data-content-theme="forest"] {
+  --doc-bg: #f5f7f2;
+  --doc-text: #22301f;
+  --doc-muted: #616d5a;
+  --doc-border: #dbe3d3;
+  --doc-quote-border: #4c7a4c;
+  --doc-accent: #487448;
+  --doc-code-bg: #e9efe3;
+}
+@media (prefers-color-scheme: dark) {
+  .preview-doc:not([data-theme="light"])[data-content-theme="forest"],
+  .read-article-body:not([data-theme="light"])[data-content-theme="forest"],
+  .history-scroll-area:not([data-theme="light"])[data-content-theme="forest"] {
+    --doc-bg: #1a2118;
+    --doc-text: #dce8d6;
+    --doc-muted: #8ea184;
+    --doc-border: #34402e;
+    --doc-quote-border: #79b579;
+    --doc-accent: #79b579;
+    --doc-code-bg: #232c20;
+  }
+}
+.preview-doc[data-theme="dark"][data-content-theme="forest"],
+.read-article-body[data-theme="dark"][data-content-theme="forest"],
+.history-scroll-area[data-theme="dark"][data-content-theme="forest"] {
+  --doc-bg: #1a2118;
+  --doc-text: #dce8d6;
+  --doc-muted: #8ea184;
+  --doc-border: #34402e;
+  --doc-quote-border: #79b579;
+  --doc-accent: #79b579;
+  --doc-code-bg: #232c20;
+}
+
+/* ── 表面色重定向 ──
+   .preview-doc / .read-article-body 的内容原本用 app 排版变量。这里只把
+   「表面色」映射到内容主题的 --doc-* token，让预览/阅读与编辑区共用同一
+   调色板；字体/间距（typographyTheme）语义不受影响。仅当容器带
+   data-content-theme（内容主题已激活）时生效。 */
+.preview-doc[data-content-theme],
+.read-article-body[data-content-theme],
+.history-scroll-area[data-content-theme] {
+  background: var(--doc-bg);
+  color: var(--doc-text);
+  --background: var(--doc-bg);
+  --bg-primary: var(--doc-bg);
+  --background-elevated: var(--doc-bg);
+  --text-heading: var(--doc-text);
+  --text-primary: var(--doc-text);
+  --text-secondary: var(--doc-text);
+  --text-muted: var(--doc-muted);
+  --accent: var(--doc-accent);
+  --accent-primary: var(--doc-accent);
+  /* 内容区强调文字用内容主题自己的 accent，而不是 app 的 --accent-text */
+  --accent-text: var(--doc-accent);
+  --background-code: var(--doc-code-bg);
+  --bg-code: var(--doc-code-bg);
+  --background-quote: var(--doc-code-bg);
+  --border: var(--doc-border);
+  --border-default: var(--doc-border);
+  --border-input: var(--doc-border);
+  --border-subtle: var(--doc-border);
+}
+
+/* ── 元素级覆盖 ──
+   预览/阅读内容还被注入的 ACKS 排版主题 CSS 以「字面色值」样式化（h1/h2/h3、
+   pre、blockquote、code 等），变量重映射压不过后代自身的字面 color/background，
+   必须用元素级规则覆盖。选择器带 [data-content-theme] 提升优先级，且非
+   !important（ACKS 亦非 !important），字体/间距语义不受影响。 */
+.preview-doc[data-content-theme] h1,
+.preview-doc[data-content-theme] h2,
+.preview-doc[data-content-theme] h3,
+.preview-doc[data-content-theme] h4,
+.preview-doc[data-content-theme] h5,
+.preview-doc[data-content-theme] h6,
+.preview-doc[data-content-theme] strong,
+.read-article-body[data-content-theme] h1,
+.read-article-body[data-content-theme] h2,
+.read-article-body[data-content-theme] h3,
+.read-article-body[data-content-theme] h4,
+.read-article-body[data-content-theme] h5,
+.read-article-body[data-content-theme] h6,
+.read-article-body[data-content-theme] strong {
+  color: var(--doc-text);
+}
+.preview-doc[data-content-theme] a,
+.read-article-body[data-content-theme] a {
+  color: var(--doc-accent);
+}
+.preview-doc[data-content-theme] pre,
+.preview-doc[data-content-theme] pre code,
+.read-article-body[data-content-theme] pre,
+.read-article-body[data-content-theme] pre code {
+  /* 预览/阅读的代码块走 hljs 语法色，底色/前景必须跟随代码主题，
+     否则浅色内容主题 + 暗代码主题会出现低对比。编辑区不在此规则内。 */
+  background: var(--code-theme-bg, var(--doc-code-bg));
+  color: var(--code-theme-fg, var(--doc-text));
+}
+.preview-doc[data-content-theme] code,
+.read-article-body[data-content-theme] code {
+  color: var(--doc-text);
+}
+.preview-doc[data-content-theme] blockquote,
+.read-article-body[data-content-theme] blockquote {
+  border-color: var(--doc-quote-border);
+  background: var(--doc-code-bg);
+  color: var(--doc-text);
+}
+
+/* ── #135：历史预览 md-doc 跟随内容主题 ──
+   历史预览经 renderAcksArticleInlineHtml 内联了主题字面色值（inline style 优先），
+   必须用 !important 覆盖为内容主题调色板，与编辑区/即时预览同源（#92 意图），
+   深色内容主题下不再白底黑字刺眼。 */
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc {
+  background: var(--doc-bg) !important;
+  background-image: none !important;
+  color: var(--doc-text) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h1,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h2,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h3,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h4,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h5,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc h6,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc strong,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h1,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h2,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h3,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h4,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h5,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc h6,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc strong {
+  color: var(--doc-text) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc a,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc a {
+  color: var(--doc-accent) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc pre,
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc pre code,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc pre,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc pre code {
+  background: var(--doc-code-bg) !important;
+  color: var(--doc-text) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc code,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc code {
+  color: var(--doc-text) !important;
+}
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc blockquote,
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc blockquote {
+  border-color: var(--doc-quote-border) !important;
+  background: var(--doc-code-bg) !important;
+  color: var(--doc-text) !important;
+}
+/* #154：历史预览正文在深色主题下文字不清。
+   renderAcksArticleInlineHtml 会把基础主题（浅色）的计算色内联到每个元素，
+   而上面的 !important 只覆盖了 h1~h6/strong/a/pre/code/blockquote，正文段落 /
+   列表 / 表格单元格等仍带内联深色，落到深色 --doc-bg 上就糊成一片。
+   这里补上正文级元素：强制跟随内容主题的 --doc-text（深色下即浅字）。
+   :where() 零特异性不抬升选择器，仅补足被内联样式掩盖的正文文字色。 */
+.history-scroll-area[data-content-theme] .history-preview-doc .md-doc :where(p, li, td, th, del, em, u, s, .md-p, .md-num, .md-task, .md-lead, .md-ref),
+.history-scroll-area[data-content-theme] .history-preview-doc .ms-doc :where(p, li, td, th, del, em, u, s, .md-p, .md-num, .md-task, .md-lead, .md-ref) {
+  color: var(--doc-text) !important;
+}
+
+/* ── 优化 #74/#80：应用级内容主题 ──
+   .app 根带 data-content-theme 后，把 --doc-bg（及 --bg-rgb）提升到全局，
+   供顶栏/左导航/模式视图（编辑/代码/排版/历史）随内容主题一起变。
+   暗色由 html[data-theme="dark"]（applyTheme 写入 <html>）判定，与
+   内容容器各自镜像 data-theme 的语义一致。值须与上方 .preview-doc 等块同步。 */
+.app[data-content-theme="paper"] {
+  --doc-bg: #faf6ee;
+  --doc-text: #2b2620;
+  --doc-muted: #706758;
+  --doc-border: #e4dcc8;
+  --doc-quote-border: #b5652f;
+  --doc-accent: #9a5628;
+  --doc-code-bg: #f1e9d8;
+  --bg-rgb: 250, 246, 238;
+}
+html[data-theme="dark"] .app[data-content-theme="paper"] {
+  --doc-bg: #26211a;
+  --doc-text: #e8ddc9;
+  --doc-muted: #9c8f77;
+  --doc-border: #453c2c;
+  --doc-quote-border: #d98b52;
+  --doc-accent: #d98b52;
+  --doc-code-bg: #332b20;
+  --bg-rgb: 38, 33, 26;
+}
+.app[data-content-theme="slate"] {
+  --doc-bg: #f7f8fa;
+  --doc-text: #1c2128;
+  --doc-muted: #656d77;
+  --doc-border: #d8dee4;
+  --doc-quote-border: #3568d4;
+  --doc-accent: #3467d2;
+  --doc-code-bg: #eef1f5;
+  --bg-rgb: 247, 248, 250;
+}
+html[data-theme="dark"] .app[data-content-theme="slate"] {
+  --doc-bg: #12181f;
+  --doc-text: #e6edf3;
+  --doc-muted: #8b949e;
+  --doc-border: #3a424c;
+  --doc-quote-border: #6ea8fe;
+  --doc-accent: #6ea8fe;
+  --doc-code-bg: #1c232c;
+  --bg-rgb: 18, 24, 31;
+}
+.app[data-content-theme="forest"] {
+  --doc-bg: #f5f7f2;
+  --doc-text: #22301f;
+  --doc-muted: #616d5a;
+  --doc-border: #dbe3d3;
+  --doc-quote-border: #4c7a4c;
+  --doc-accent: #487448;
+  --doc-code-bg: #e9efe3;
+  --bg-rgb: 245, 247, 242;
+}
+html[data-theme="dark"] .app[data-content-theme="forest"] {
+  --doc-bg: #1a2118;
+  --doc-text: #dce8d6;
+  --doc-muted: #8ea184;
+  --doc-border: #34402e;
+  --doc-quote-border: #79b579;
+  --doc-accent: #79b579;
+  --doc-code-bg: #232c20;
+  --bg-rgb: 26, 33, 24;
+}
