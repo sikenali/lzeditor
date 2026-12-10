@@ -36,30 +36,25 @@
   color: var(--text-muted); font-size: 13px;
 }
 
-/* 顶部工具条：三个字段自上而下堆叠（布局 / 模板 / 关闭） */
+/* 顶部一排：邮件布局 / 常用模板 / 关闭（图标，同即时预览），三项横排 */
 .email-mode-toolbar  {
   flex-shrink: 0;
-  display: flex; flex-direction: column; gap: 10px;
-  padding: 12px 14px;
+  display: flex; flex-direction: row; align-items: center; gap: 8px;
+  padding: 10px 12px;
   border-bottom: 0.7px solid var(--glass-border, var(--border-subtle));
   background: var(--chrome-surface, var(--doc-bg, var(--background)));
 }
-.email-mode-field  { display: flex; flex-direction: column; gap: 4px; }
+.email-mode-field  { display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; }
 .email-mode-field-label  {
-  font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
   color: var(--text-muted); font-family: var(--font-display);
-  display: flex; align-items: center; gap: 6px;
+  white-space: nowrap; flex-shrink: 0;
 }
-.email-mode-field-label::before  {
-  content: ''; width: 4px; height: 12px; border-radius: 2px;
-  background: var(--color-primary, var(--accent-primary, #00D4AA));
-  box-shadow: 0 0 5px rgba(var(--tech-cyan-rgb), 0.3);
-}
-/* 下拉触发器占满字段宽度 */
-.email-mode-field .ui-select  { width: 100%; }
-.email-mode-field .ui-select-trigger  { width: 100%; justify-content: space-between; }
-/* 关闭按钮字段：靠右对齐，与上方两个下拉视觉分区 */
-.email-mode-field--close  { align-items: flex-end; margin-top: 2px; }
+/* 下拉占满字段剩余宽度 */
+.email-mode-field .ui-select  { flex: 1 1 0; min-width: 0; }
+/* 关闭按钮：直接复用即时预览的 .sidebar-close-btn 图标按钮（26×26，ri-close-line） */
+.email-mode-close  { flex-shrink: 0; }
+.email-mode-close .remix  { font-size: 14px; }
 
 /* ── 邮件预览区：iframe 承载 emailmd 完整 HTML 文档 ── */
 .email-mode-preview  {

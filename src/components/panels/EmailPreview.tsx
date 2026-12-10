@@ -1,21 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { render as emailRender, lightTheme, darkTheme, type RenderOptions, type Theme } from 'emailmd'
 import { useSettingsStore } from '../../store/settingsStore'
-import { useEditorStore } from '../../store/editorStore'
-import { getEditorFacade } from '../editor/facade/registry'
-import { getEmailTemplate, EMAIL_LAYOUTS, EMAIL_TEMPLATES, type EmailLayoutId } from '../../services/emailTemplates'
-import { mdToHtml } from '../../utils/mdToHtml'
-import { saveDocBody } from '../../utils/docSource'
+import { getEmailTemplate, EMAIL_LAYOUTS, EMAIL_TEMPLATES, type EmailLayoutId, type EmailTemplate } from '../../services/emailTemplates'
 import { silentError } from '../../utils/silentError'
-import { UiSelect, UiButton } from '../ui'
+import { UiSelect } from '../ui'
 
-/** 布局 id → emailmd render 选项。只有这里（懒加载 chunk）才 import emailmd。 */
-function layoutToOptions(id: string): RenderOptions {
-  switch (id as EmailLayoutId) {
+/**
+ * 布局 × 模板 → emailmd render 选项：
+ * - 选中模板时：模板风格（dark ? darkTheme : lightTheme + 主题覆盖）为主，
+ *   布局只追加列宽（narrow/wide）；模板排版优先。
+ * - 未选模板时：完全由布局决定（浅色默认/窄版/宽版/深色/自动深色）。
+ * 只有这里（懒加载 chunk）才 import emailmd。
+ */
+function buildRenderOptions(layout: string, tpl?: EmailTemplate): RenderOptions {
+  const width = layout === 'narrow' ? '480px' : layout === 'wide' ? '720px' : ''
+  if (tpl) {
+    const base: Theme = tpl.dark ? darkTheme : lightTheme
+    return { theme: { ...base, ...(tpl.theme as Partial<Theme>), ...(width ? { contentWidth: width } : {}) } }
+  }
+  switch (layout as EmailLayoutId) {
+    case 'dark': return { theme: { ...darkTheme, ...(width ? { contentWidth: width } : {}) } }
+    case 'auto': return width ? { darkTheme: true, theme: { ...lightTheme, contentWidth: width } } : { darkTheme: true }
     case 'narrow': return { theme: { ...lightTheme, contentWidth: '480px' } }
     case 'wide': return { theme: { ...lightTheme, contentWidth: '720px' } }
-    case 'dark': return { theme: darkTheme as Theme }
-    case 'auto': return { darkTheme: true }
     case 'default':
     default: return {}
   }
@@ -31,9 +38,9 @@ export interface EmailPreviewProps {
 /**
  * 邮件模式右侧「邮件样式」面板（#email-mode）。
  *
- * 顶部自上而下依次为：邮件布局（下拉）、常用模板（下拉）、关闭按钮。
+ * 顶部一排依次为：邮件布局（下拉）、常用模板（下拉）、关闭按钮（图标，同即时预览）。
  * 下方是 emailmd 渲染出的邮件安全 HTML（iframe srcDoc，隔离邮件内部样式）。
- * 选中模板会整篇替换当前文档正文，右侧随即重渲染。
+ * 常用模板 = 排版风格：选中只切换渲染主题（套在当前正文上），不改动编辑器内容。
  */
 export const EmailPreview: React.FC<EmailPreviewProps> = ({ md, onClose }) => {
   const emailLayout = useSettingsStore(s => s.emailLayout || 'default')
@@ -45,7 +52,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ md, onClose }) => {
   const [err, setErr] = useState('')
   const seqRef = useRef(0)
 
-  // MJML 编译偏重：md / 布局变化做 300ms 防抖再渲染，换布局立即重渲。
+  // MJML 编译偏重：md / 布局 / 模板变化做 300ms 防抖再渲染。
   useEffect(() => {
     if (!md.trim()) { setHtml(''); setBusy(false); return }
     const seq = ++seqRef.current
@@ -53,7 +60,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ md, onClose }) => {
     setErr('')
     const t = setTimeout(async () => {
       try {
-        const out = await emailRender(md, layoutToOptions(emailLayout))
+        const out = await emailRender(md, buildRenderOptions(emailLayout, emailTemplate ? getEmailTemplate(emailTemplate) : undefined))
         if (seq === seqRef.current) setHtml(out.html)
       } catch (e) {
         if (seq === seqRef.current) { setErr(String((e as { message?: string })?.message || e)); setHtml(''); silentError('邮件渲染失败', e) }
@@ -62,28 +69,16 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ md, onClose }) => {
       }
     }, 300)
     return () => clearTimeout(t)
-  }, [md, emailLayout])
+  }, [md, emailLayout, emailTemplate])
 
-  /** 选中常用模板：整篇替换当前文档正文（编辑器 + 文档存储同步），右侧随即重渲染。 */
+  /** 选中常用模板 = 切换排版（渲染选项），正文内容不动。 */
   const applyTemplate = (id: string) => {
     updateSetting('emailTemplate', id)
-    const tpl = getEmailTemplate(id)
-    if (!tpl) return
-    const st = useEditorStore.getState()
-    const docId = st.activeDocId
-    // 邮件模式必然有活动文档（emailActive 已校验 activeDocId）；兜底新建一篇承载。
-    const targetId = docId ?? st.createDoc()
-    let htmlOut = ''
-    try { htmlOut = mdToHtml(tpl.markdown) } catch { /* 正文已写入，html 兜底留空 */ }
-    // 与 resetDocContent 同构：facade.setText 整篇载入编辑器，store 落 docsMd/mdContent/html。
-    getEditorFacade()?.setText(tpl.markdown)
-    st.updateDoc({ md: tpl.markdown, html: htmlOut, docsMd: { [targetId]: tpl.markdown } })
-    try { saveDocBody(targetId, tpl.markdown, htmlOut) } catch (e) { silentError('模板落盘失败', e) }
   }
 
   return (
     <div className="email-mode-pane">
-      {/* 顶部：邮件布局 / 常用模板 / 关闭按钮，自上而下 */}
+      {/* 顶部一排：邮件布局 / 常用模板 / 关闭（图标，同即时预览关闭按钮） */}
       <div className="email-mode-toolbar">
         <div className="email-mode-field">
           <span className="email-mode-field-label">邮件布局</span>
@@ -100,15 +95,21 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ md, onClose }) => {
             size="sm"
             value={emailTemplate}
             onChange={applyTemplate}
-            placeholder="选择模板并载入当前文档"
-            options={EMAIL_TEMPLATES.map(t => ({ value: t.id, label: t.label, desc: t.desc }))}
+            options={[
+              { value: '', label: '未套用（跟随布局）' },
+              ...EMAIL_TEMPLATES.map(t => ({ value: t.id, label: t.label, desc: t.desc })),
+            ]}
           />
         </div>
-        <div className="email-mode-field email-mode-field--close">
-          <UiButton variant="ghost" size="sm" icon="ri-close-line" onClick={onClose}>
-            关闭邮件模式
-          </UiButton>
-        </div>
+        <button
+          type="button"
+          className="sidebar-close-btn email-mode-close"
+          title="关闭邮件模式"
+          aria-label="关闭邮件模式"
+          onClick={onClose}
+        >
+          <span className="remix ri-close-line"></span>
+        </button>
       </div>
 
       {/* 邮件预览区：emailmd 输出的完整 HTML 文档走 iframe，隔离其内部 <style> */}
@@ -123,7 +124,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ md, onClose }) => {
         ) : (
           <div className="email-mode-empty">
             <span className="remix ri-mail-line"></span>
-            <span>{busy ? '正在渲染邮件…' : '暂无内容，请先编辑文档或选择模板'}</span>
+            <span>{busy ? '正在渲染邮件…' : '暂无内容，请先编辑文档'}</span>
           </div>
         )}
       </div>
