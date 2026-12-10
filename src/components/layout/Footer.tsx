@@ -12,6 +12,7 @@ export const Footer: React.FC = () => {
   const setShowOutline = useEditorStore(s => s.setShowOutline)
   const setShowPreview = useEditorStore(s => s.setShowPreview)
   const setAppMode = useEditorStore(s => s.setAppMode)
+  const emailMode = useSettingsStore(s => s.emailMode === true)
   const updateSetting = useSettingsStore(s => s.updateSetting)
 
   // ── 状态信息（原 StatusBar 迁入页脚右侧，挨着显示）──
@@ -56,6 +57,10 @@ export const Footer: React.FC = () => {
         <button className="app-footer-btn" data-title="排版预览"
           onClick={() => { if (noDoc) return; setAppMode(appMode === 'style' ? 'edit' : 'style') }}>
           <span className="remix ri-palette-fill"></span>
+        </button>
+        <button className={`app-footer-btn${emailMode ? ' active' : ''}`} data-title="邮件模式"
+          onClick={() => { if (noDoc) return; updateSetting('emailMode', !emailMode) }}>
+          <span className="remix ri-mail-line"></span>
         </button>
       </div>
 

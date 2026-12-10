@@ -64,6 +64,10 @@ export const DEFAULT_SETTINGS: SettingsState = {
   previewModeEnabled: true,
   editCodeSplit: false,
   editPreviewSplit: false,
+  // ── Email mode (emailmd) ──
+  emailMode: false,
+  emailLayout: 'default',
+  emailTemplate: '',
   navMode: 'top' as 'top' | 'left',
   codeSplitRatio: 0.5,
   // ── Toolbar defaults ──

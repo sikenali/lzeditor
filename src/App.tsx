@@ -31,6 +31,8 @@ import { AIPanel } from './components/editor/AIPanel'
 // 静态 import 会让首屏主 chunk 白涨 1MB+，而它们只在弹窗打开时才需要
 const EmojiDialog = lazy(() => import('./components/panels/EmojiDialog').then(m => ({ default: m.EmojiDialog })))
 const ChartDialog = lazy(() => import('./components/panels/ChartDialog').then(m => ({ default: m.ChartDialog })))
+// 邮件预览携带 emailmd（MJML 编译链，较大）：懒加载，主 chunk 不背体积。
+const EmailPreview = lazy(() => import('./components/panels/EmailPreview').then(m => ({ default: m.EmailPreview })))
 import { useEditorStore, switchDocSilently } from './store/editorStore'
 import { useSettingsStore } from './store/settingsStore'
 import { getEditorFacade } from './components/editor/facade/registry'
@@ -92,6 +94,8 @@ function App() {
   const editCodeSplit = useSettingsStore(s => s.editCodeSplit === true)
   // #148：分屏模式——设置开启后编辑内容与即时预览常驻左右分屏；预览关闭按钮会同时关掉它。
   const editPreviewSplit = useSettingsStore(s => s.editPreviewSplit === true)
+  // 邮件模式——页脚「邮件模式」按钮开启后，编辑器与 emailmd 邮件预览左右 50/50 分屏。
+  const emailMode = useSettingsStore(s => s.emailMode === true)
   const updateSetting = useSettingsStore(s => s.updateSetting)
   // #125：编辑/代码左右分屏开启时，两侧按滚动比例同步（滚动任一侧另一侧随动）。
   // 传入 appMode：切到历史/阅读等页面再切回编辑时编辑区会重建，需重新绑定滚动容器。
@@ -480,8 +484,14 @@ function App() {
   //       showPreview 只驱动手动切换的窄右栏，与 editPreviewSplit 互斥，避免同屏两份预览。
   // 分屏默认显示：开关（editPreviewSplit）只「武装」分屏，需用户点「即时预览」（showPreview）
   // 才真正进左右分屏；开关开而即时预览未点 → 保持编辑单栏（splitPreviewActive 需二者皆真）。
+  // 邮件模式（#email-mode）：页脚按钮开启后，编辑/代码模式的主区改为「编辑器 + 邮件预览」
+  // 左右 50/50 分屏，右侧不再是即时预览窄栏。它优先于分屏/窄预览，避免同屏两份预览。
+  const emailActive = emailMode && !showWelcome && (appMode === 'edit' || appMode === 'code') && !!activeDocId
   const splitPreviewActive = editPreviewSplit && showPreview && (appMode === 'edit' || appMode === 'code') && !!activeDocId
-  const showRightPreview = shouldShowRightPreview({ showPreview: showPreview && !editPreviewSplit, appMode }) && !!activeDocId
+  // 邮件模式优先：主区已渲染「编辑器 + 邮件预览」50/50，右侧窄预览（SidebarPreview）
+  // 必须让位，否则同屏两份预览。emailActive 在此收口（splitPreviewActive 无需再拦——
+  // 中心区 email 分支先于分屏分支返回）。
+  const showRightPreview = !emailActive && shouldShowRightPreview({ showPreview: showPreview && !editPreviewSplit, appMode }) && !!activeDocId
 
   // ── 侧边栏/底部面板的展开与回收过渡（presence 模式：离场动画播完再卸载）──
   const libraryPresence = usePresence(showLibrary)
@@ -503,6 +513,29 @@ function App() {
     // 排版模式不挂源码编辑器：样式面板独占全宽，左侧源码应隐藏（见 modeLayout）。
     if (appMode === 'style') {
       return null
+    }
+    // 邮件模式（#email-mode）：编辑器 + emailmd 邮件预览左右 50/50 分屏。
+    // 左栏编辑器随当前 appMode（code→CodeEditor / 其余→Milkdown WYSIWYG），右栏是懒加载的邮件样式面板。
+    if (emailActive) {
+      const emailPane = (
+        <Suspense fallback={<div className="email-mode-pane email-mode-pane--loading"><span>正在加载邮件预览…</span></div>}>
+          <EmailPreview md={editorMd} onClose={() => updateSetting('emailMode', false)} />
+        </Suspense>
+      )
+      if (appMode === 'code') {
+        return (
+          <div className="email-mode-split">
+            <CodeEditor md={editorMd} onChange={handleEditorChange} hideRail={hideEditorRail} splitPreview={false} />
+            {emailPane}
+          </div>
+        )
+      }
+      return (
+        <div className="email-mode-split">
+          <MilkdownEditor md={editorMd} onChange={handleEditorChange} hideRail={hideEditorRail} splitPreview={false} />
+          {emailPane}
+        </div>
+      )
     }
     // 编辑 / 代码 两种模式挂编辑器：edit（默认）→ Milkdown WYSIWYG，
     // code → CM6 源码视图。切换经 store.setAppMode 保真（不丢 markdown）。

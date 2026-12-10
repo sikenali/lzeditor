@@ -177,6 +177,12 @@ export interface SettingsState {
   editCodeSplit?: boolean
   /** 分屏模式：编辑内容与即时预览左右分屏，每次打开都显示（默认关闭）。 */
   editPreviewSplit?: boolean
+  /** 邮件模式：编辑器与 emailmd 邮件预览左右 50/50 分屏（默认关闭）。 */
+  emailMode?: boolean
+  /** 邮件布局：emailmd 版式预设 id（default/narrow/wide/dark/auto，默认 'default'）。 */
+  emailLayout?: string
+  /** 当前选中的常用模板 id（邮件模式模板下拉回显用，默认空 = 未选）。 */
+  emailTemplate?: string
   // ── Navigation layout ──
   navMode?: 'top' | 'left'
   /** 代码模式分栏：左栏（源码）占整宽的比重，0..1 */
