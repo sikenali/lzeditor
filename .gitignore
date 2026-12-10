@@ -29,4 +29,7 @@ electron/*.d.ts
 # TypeScript 增量编译缓存不入库
 *.tsbuildinfo
 
-# 文档/脚本/测试随仓库分发（便于协作与 CI）
+# 文档/测试/脚本不推送远端：本地保留文件，远端 main 只含应用源码与构建配置
+/docs/
+/tests/
+/scripts/
