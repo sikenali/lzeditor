@@ -3,7 +3,6 @@ name: Release
 on:
   push:
     tags:
-      - 'lzeditor-v*'
       - 'v*'
   workflow_dispatch:
     inputs:
@@ -41,7 +40,7 @@ jobs:
             exit 1
           fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "tag=lzeditor-v$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
           echo "title=v$V" >> "$GITHUB_OUTPUT"
 
       - name: Ensure published release
