@@ -42,7 +42,7 @@ jobs:
           fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "tag=lzeditor-v$V" >> "$GITHUB_OUTPUT"
-          echo "title=lzeditor v$V" >> "$GITHUB_OUTPUT"
+          echo "title=v$V" >> "$GITHUB_OUTPUT"
 
       - name: Ensure published release
         shell: bash
