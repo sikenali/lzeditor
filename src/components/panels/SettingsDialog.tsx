@@ -160,12 +160,12 @@ const THEME_OPTIONS = [
   {
     id: 'parchment', name: '浅色主题 · 冷科技',
     desc: '当前默认，长时间阅读不易疲劳',
-    skin: '#F4F7FA', topbar: '#FFFFFF', content: '#D4DEEB', previewBg: '#F4F7FA',
+    skin: '#F4F7FA', topbar: '#FFFFFF', previewBg: '#F4F7FA',
   },
   {
     id: 'dark', name: '深色主题 · 深空',
     desc: '夜间或暗光环境编辑作业更护眼',
-    skin: '#121A28', topbar: '#212C3F', content: '#1E2A3A', previewBg: '#121A28',
+    skin: '#121A28', topbar: '#212C3F', previewBg: '#121A28',
   },
 ] as const
 
@@ -177,9 +177,9 @@ const LAYOUT_OPTIONS = [
 /** 内容主题：编辑区/预览/阅读模式共用的文档调色板，颜色取自
  *  additional/milkdown/lzeditor/theme/content-themes.css 的 --doc-bg。 */
 const CONTENT_THEME_OPTIONS = [
-  { id: 'paper', name: '纸张 · 暖米色', bg: '#faf6ee', darkBg: '#1f1b16' },
-  { id: 'slate', name: '石板 · 冷灰蓝', bg: '#f7f8fa', darkBg: '#0d1117' },
-  { id: 'forest', name: '森林 · 低饱和绿', bg: '#f5f7f2', darkBg: '#141a12' },
+  { id: 'paper', name: '纸张 · 暖米色', bg: '#faf6ee', darkBg: '#26211a' },
+  { id: 'slate', name: '石板 · 冷灰蓝', bg: '#f7f8fa', darkBg: '#12181f' },
+  { id: 'forest', name: '森林 · 低饱和绿', bg: '#f5f7f2', darkBg: '#1a2118' },
 ] as const
 
 function ThemeSettingsView({ s, u, subTab }: { s: any; u: any; subTab: string }) {
@@ -191,6 +191,11 @@ function ThemeSettingsView({ s, u, subTab }: { s: any; u: any; subTab: string })
   // 浅色 #faf6ee 会像一块刺眼的白板，也误导实际效果。
   const resolvedDark = theme === 'dark' ||
     (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  // 外观卡的内容区色块：编辑区底色由「内容主题」决定，不随外观 chrome 变。
+  // 深色外观下纸面内容区是暖棕 #26211a，若在卡片里画成藏青会误导（审计发现）。
+  // 亮卡画内容主题浅底，暗卡画深底 —— 各卡预览自己那档外观下的真实内容色。
+  const activeContentTheme = CONTENT_THEME_OPTIONS.find(c => c.id === contentTheme) || CONTENT_THEME_OPTIONS[0]
+  const contentSwatch = (isDark: boolean) => (isDark ? activeContentTheme.darkBg : activeContentTheme.bg)
   // accentColor 存的是预设 id 或原始 16 进制色值，后者视为「自定义」
   const isCustomAccent = /^#[0-9a-fA-F]{6}$/.test(String(accent))
 
@@ -308,7 +313,12 @@ function ThemeSettingsView({ s, u, subTab }: { s: any; u: any; subTab: string })
                 {theme === t.id && <span className="remix theme-card-check ri-check-line"></span>}
                 <div className="theme-preview-thumb" style={{ backgroundColor: t.previewBg }}>
                   <div className="theme-thumb-topbar" style={{ backgroundColor: t.topbar }}></div>
-                  <div className="theme-thumb-content" style={{ backgroundColor: t.content }}></div>
+                  {/* 内容区色块跟随当前「内容主题」在该外观下的真实 --doc-bg，
+                      而不是写死的藏青/浅蓝，避免卡片与实际观感不符。 */}
+                  <div
+                    className="theme-thumb-content"
+                    style={{ backgroundColor: contentSwatch(t.id === 'dark') }}
+                  ></div>
                 </div>
                 <div className="theme-preview-info">
                   <div className="theme-preview-name">{t.name}</div>
