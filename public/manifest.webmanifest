@@ -1,0 +1,27 @@
+{
+  "name": "懒猫编辑器",
+  "short_name": "懒猫编辑器",
+  "description": "一款专门为懒猫微服打造的 AI Markdown 编辑器",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#00D4AA",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -15,6 +15,10 @@
     <meta http-equiv="Content-Security-Policy"
           content="script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- PWA 清单：懒猫客户端「安装到手机桌面」读取这里的 name/short_name，
+         缺省会回退到子域名（如 lzeditor），中文显示必须靠本文件提供。 -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="application-name" content="懒猫编辑器" />
     <title>懒猫编辑器</title>
     <!-- 字体全部自托管在 src/assets/fonts/（见 styles/fonts.css）。
          盒子环境零系统字体，Google Fonts CDN 在大陆也不可达，不再外链。 -->
