@@ -78,6 +78,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Sync app version to ${{ needs.prepare-release.outputs.version }}
+        shell: bash
+        env:
+          V: ${{ needs.prepare-release.outputs.version }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs')
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+          pkg.version = process.env.V
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
+          const vp = 'src/shared/version.ts'
+          const vc = fs.readFileSync(vp, 'utf8').replace(
+            /APP_VERSION\s*=\s*['"][^'"]*['"]/,
+            `APP_VERSION = '${process.env.V}'`,
+          )
+          fs.writeFileSync(vp, vc)
+          NODE
+
       - name: Build Vite app
         run: npm run build
 
@@ -115,6 +133,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Sync app version to ${{ needs.prepare-release.outputs.version }}
+        shell: bash
+        env:
+          V: ${{ needs.prepare-release.outputs.version }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs')
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+          pkg.version = process.env.V
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
+          const vp = 'src/shared/version.ts'
+          const vc = fs.readFileSync(vp, 'utf8').replace(
+            /APP_VERSION\s*=\s*['"][^'"]*['"]/,
+            `APP_VERSION = '${process.env.V}'`,
+          )
+          fs.writeFileSync(vp, vc)
+          NODE
+
       - name: Build Vite app
         run: npm run build
 
@@ -151,6 +187,24 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Sync app version to ${{ needs.prepare-release.outputs.version }}
+        shell: bash
+        env:
+          V: ${{ needs.prepare-release.outputs.version }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs')
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+          pkg.version = process.env.V
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n')
+          const vp = 'src/shared/version.ts'
+          const vc = fs.readFileSync(vp, 'utf8').replace(
+            /APP_VERSION\s*=\s*['"][^'"]*['"]/,
+            `APP_VERSION = '${process.env.V}'`,
+          )
+          fs.writeFileSync(vp, vc)
+          NODE
 
       - name: Build Vite app
         run: npm run build
