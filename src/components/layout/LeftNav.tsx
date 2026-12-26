@@ -114,7 +114,7 @@ export const LeftNav: React.FC = () => {
   return (
     <aside className="rail-nav">
       <div className="rail-top">
-        <UiTip text="LZEditor" placement="right">
+        <UiTip text="懒猫编辑器" placement="right">
           <button className="rail-logo" aria-label="LZEditor">
             <img className="rail-logo-img" src="/logo.svg" alt="" />
           </button>

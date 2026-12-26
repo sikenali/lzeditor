@@ -119,6 +119,26 @@ export function mergeDocs(
 }
 
 /**
+ * 「空 Untitled」判定：标题是 createDoc 生成的 Untitled-N.md、没存成真实文件
+ * （diskPath 为空）、且正文缺失或纯空白 —— 即用户 Ctrl+N 建了但从没写过东西
+ * （createDoc 不落盘正文，只有编辑过才会写 lzeditor-doc-{id}）。这类文档每个
+ * 会话都会多留一个幽灵标签，恢复时清掉；写过哪怕一个字的（正文非空）一律保留。
+ */
+function isStaleUntitled(d: CatalogEntry, savedActiveId: string | null | undefined): boolean {
+  if (d.builtin || d.diskPath) return false
+  if (!/^Untitled-\d+\.md$/i.test(d.title || '')) return false
+  if (d.id === savedActiveId) return false
+  try {
+    const raw = localStorage.getItem(`lzeditor-doc-${d.id}`)
+    if (!raw) return true
+    const parsed = JSON.parse(raw) as { md?: string }
+    return (parsed?.md || '').trim() === ''
+  } catch {
+    return false
+  }
+}
+
+/**
  * 恢复整场会话。没有任何存档、或存档指向的文档已被删掉时，回落到出厂列表。
  *
  * 没有任何存档时原样返回 builtinDocs——readme 必须保持不带 system 标记，
@@ -137,12 +157,13 @@ export function restoreSession(
       activeDocId: null,
     }
   }
-  const exists = stored.docs.some(d => d.id === stored.activeDocId)
+  const pruned = stored.docs.filter(d => !isStaleUntitled(d, stored.activeDocId))
+  const exists = pruned.some(d => d.id === stored.activeDocId)
   return {
-    docs: mergeDocs(stored.docs, builtinDocs),
+    docs: mergeDocs(pruned, builtinDocs),
     docLibraries: stored.docLibraries.length > 0 ? stored.docLibraries : DEFAULT_LIBRARIES,
     nextUntitledIdx: Math.max(1, stored.nextUntitledIdx),
-    // 上次打开的文档已不存在：也不回落到 readme，避免「始终显示 readme」（优化 #53）。
+    // 上次打开的文档已不存在（含被上面的空 Untitled 清理）：不回落 readme（优化 #53）。
     activeDocId: exists ? stored.activeDocId : null,
   }
 }

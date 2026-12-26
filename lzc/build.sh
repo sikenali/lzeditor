@@ -147,9 +147,14 @@ chmod 644 "$SCRIPT_DIR/_lpk_content/backend/lib/"*
 rm -rf "$STAGE_DIR"
 echo "Bundled runtime: node.gz $(du -h "$SCRIPT_DIR/_lpk_content/backend/node.gz" | cut -f1) (解压后 127M), libs $(du -sh "$SCRIPT_DIR/_lpk_content/backend/lib" | cut -f1)"
 
-# 数据目录（keys.json：API key 元信息，明文只在浏览器）
+# 数据目录（keys.json：API key 元信息，明文只在浏览器）。
+# 只拷 git 跟踪的文件：state.json 是开发机 persistBackup 写出的运行期数据镜像
+# （gitignore 忽略），cp -a 整目录会把那台机器的文档/设置混进发布包（0.9.4 首包
+# 就带过），严禁。无跟踪文件时保持空 data 目录（后端首启自建持久卷 /lzcapp/var/data）。
 mkdir -p "$SCRIPT_DIR/_lpk_content/backend/data"
-cp -a "$PROJECT_ROOT/server/data/." "$SCRIPT_DIR/_lpk_content/backend/data/" 2>/dev/null || true
+( cd "$PROJECT_ROOT/server/data" 2>/dev/null && git ls-files . | while IFS= read -r f; do
+    [ -n "$f" ] && [ -f "$f" ] && cp "$f" "$SCRIPT_DIR/_lpk_content/backend/data/"
+  done ) || true
 
 # 版本号给后端健康检查读：/api/health 返回 version，首启就能确认部署的是哪一版。
 # LPK 里没有 git 仓库，git describe 永远拿不到值。
@@ -157,10 +162,14 @@ echo "{\"version\":\"${VERSION}\"}" > "$SCRIPT_DIR/_lpk_content/backend/version.
 
 # ========== 构建前端 ==========
 echo "Building frontend..."
-# 默认 readme 快照：发布包内置仓库 README.md 的一份拷贝（src/content/readme.md），
-# 应用运行时不再引用 git 仓库的活 README —— 发布后仓库文档怎么改都不影响应用内
-# 文档，内容更新靠重新打包（本行每次构建自动刷新快照）。
-cp "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/src/content/readme.md"
+# 默认 readme：发布包内置 src/content/readme.md（随包快照，由 Vite 打进 bundle）。
+# 它是 curated 离线安全副本：logo 用应用自带的 /logo.svg，无外部图片/徽章链接
+# （懒猫盒子无公网，仓库 README 里的 GitHub raw / shields.io 外链在盒内必裂）。
+# 因此不再从仓库 README.md 盲拷——仅在快照缺失时用仓库 README 兜底创建。
+if [ ! -f "$PROJECT_ROOT/src/content/readme.md" ]; then
+  echo "src/content/readme.md missing, seeding from repo README.md (外链需人工本地化)"
+  cp "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/src/content/readme.md"
+fi
 # 前端版本号单一来源：每次构建用解析后的 VERSION 重写 shared/version.ts，
 # 使 About/Welcome/LeftNav 显示的版本与 LPK 版本（LPK_VERSION 或 git tag）同步。
 cat > "$PROJECT_ROOT/src/shared/version.ts" <<VERTS

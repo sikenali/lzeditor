@@ -55,7 +55,7 @@ export const Footer: React.FC = () => {
         </button>
         <button className="app-footer-btn" data-title="排版预览"
           onClick={() => { if (noDoc) return; setAppMode(appMode === 'style' ? 'edit' : 'style') }}>
-          <span className="remix ri-palette-fill"></span>
+          <span className="remix ri-palette-line"></span>
         </button>
       </div>
 

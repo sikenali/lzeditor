@@ -1,7 +1,7 @@
 # LZEditor — 懒猫编辑器
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sikenali/lzeditor/main/public/logo.svg" width="112" height="112" alt="LZEditor logo">
+  <img src="/logo.svg" width="112" height="112" alt="懒猫编辑器">
 </p>
 
 <p align="center">
@@ -9,11 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
-  <img alt="Milkdown" src="https://img.shields.io/badge/Milkdown-7-6B4FBB">
-  <img alt="Electron" src="https://img.shields.io/badge/Electron-31-4790?logo=electron&logoColor=white">
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-yellow">
+  React 19 · TypeScript 5 · Milkdown 7 · Electron 31 · MIT License
 </p>
 
 ## 软件说明

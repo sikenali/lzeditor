@@ -23,7 +23,7 @@ export const WelcomeScreen: React.FC = () => {
   return (
     <div className="welcome-screen">
       <div className="welcome-column">
-        <img className="welcome-icon-logo" src="/logo.svg" alt="LZEditor" />
+        <img className="welcome-icon-logo" src="/logo.svg" alt="懒猫编辑器" />
 
         <h1 className="welcome-title">欢迎使用懒猫编辑器</h1>
 
