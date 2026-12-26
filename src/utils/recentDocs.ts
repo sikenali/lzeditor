@@ -12,7 +12,7 @@ export interface RecentDoc {
 const DOC_KEY_PREFIX = 'lzeditor-doc-'
 // 「清除最近文档」只记录清除时间，不删除正文存档：清除后新保存的文档会重新出现。
 const RECENT_CLEARED_KEY = 'lzeditor-recent-cleared-at'
-// readme 是出厂欢迎文档，不算「用户的最近文档」
+// readme 是默认继承文档，不算「用户的最近文档」
 const BUILTIN_IDS = new Set(['readme'])
 
 function clearedAt(): number {

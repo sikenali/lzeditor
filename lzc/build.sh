@@ -162,14 +162,35 @@ echo "{\"version\":\"${VERSION}\"}" > "$SCRIPT_DIR/_lpk_content/backend/version.
 
 # ========== 构建前端 ==========
 echo "Building frontend..."
-# 默认 readme：发布包内置 src/content/readme.md（随包快照，由 Vite 打进 bundle）。
-# 它是 curated 离线安全副本：logo 用应用自带的 /logo.svg，无外部图片/徽章链接
-# （懒猫盒子无公网，仓库 README 里的 GitHub raw / shields.io 外链在盒内必裂）。
-# 因此不再从仓库 README.md 盲拷——仅在快照缺失时用仓库 README 兜底创建。
-if [ ! -f "$PROJECT_ROOT/src/content/readme.md" ]; then
-  echo "src/content/readme.md missing, seeding from repo README.md (外链需人工本地化)"
-  cp "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/src/content/readme.md"
-fi
+# 默认 readme：每次构建从项目 README.md 派生随包快照 src/content/readme.md。
+# 应用运行时只读打包进 bundle 的副本（LPK 内没有 git 仓库，不是本地 git 活引用）；
+# 用户首启后它就是一篇普通初始文档，可删除/修改，不再受仓库 README 更新影响。
+# 仅做离线安全适配：GitHub raw logo 改为应用自带 /logo.svg，shields.io 徽章图
+# 改为一行纯文本（懒猫盒子无公网，外链图片必裂）；其余内容与仓库 README.md 保持同步。
+mkdir -p "$PROJECT_ROOT/src/content"
+README_SRC="$PROJECT_ROOT/README.md" README_OUT="$PROJECT_ROOT/src/content/readme.md" node <<'NODE'
+const fs = require('fs')
+const md = fs.readFileSync(process.env.README_SRC, 'utf8')
+const logoRe = /<img\s+src="https:\/\/raw\.githubusercontent\.com\/[^"]*\/public\/logo\.svg"[^>]*>/g
+const badgeRe = /^\s*<img\s+alt="[^"]*"\s+src="https:\/\/img\.shields\.io\/[^"]*"[^>]*>\s*$/
+const lines = md
+  .replace(logoRe, '<img src="/logo.svg" width="112" height="112" alt="懒猫编辑器">')
+  .split('\n')
+const out = []
+let badges = 0
+for (const line of lines) {
+  if (badgeRe.test(line)) {
+    badges++
+    continue
+  }
+  if (badges > 0) {
+    out.push('  React 19 · TypeScript 5 · Milkdown 7 · Electron 31 · MIT License')
+    badges = 0
+  }
+  out.push(line)
+}
+fs.writeFileSync(process.env.README_OUT, out.join('\n').replace(/\n+$/, '') + '\n')
+NODE
 # 前端版本号单一来源：每次构建用解析后的 VERSION 重写 shared/version.ts，
 # 使 About/Welcome/LeftNav 显示的版本与 LPK 版本（LPK_VERSION 或 git tag）同步。
 cat > "$PROJECT_ROOT/src/shared/version.ts" <<VERTS

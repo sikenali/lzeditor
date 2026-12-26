@@ -32,7 +32,7 @@ export interface Catalog {
 }
 
 const CATALOG_KEY = 'lzeditor-catalog'
-/** 用户删除过的出厂文档：避免下次启动 mergeDocs 又把它加回来。 */
+/** 用户删除过的初始/出厂文档（含 readme 继承文件）：避免下次启动 mergeDocs 又把它加回来。 */
 const DELETED_BUILTINS_KEY = 'lzeditor-deleted-builtins'
 
 export function readDeletedBuiltins(): Set<string> {

@@ -54,17 +54,20 @@ function markWelcomeSeen(set: (partial: any) => void): void {
 }
 
 /**
- * 出厂文档列表。全部打 builtin 标记，让 persistCatalog 能整批丢掉。
+ * 默认初始文档列表。
  *
- * readme 故意不带 system——LibraryTree 靠 `node.system || node.id === 'readme'`
- * 给 readme 显示「还原出厂内容」，DocumentMetaBar / LibraryPanel 也把
- * `!system` 当用户文档计数。别在这里替它补上 system。
+ * readme 是从项目 README.md 派生的一次性「继承文件」：首次启动由它播种，
+ * 之后就是普通文档（persistCatalog 正常落盘），用户可编辑/改名/删除；
+ * 删除后靠 docCatalog 的墓碑机制保证下次启动不会被重新加回。
+ *
+ * readme 不标 system：DocumentMetaBar / LibraryPanel 把 `!system` 当用户文档计数，
+ * 且它和普通文档一样可删除。
  */
-const DEFAULT_DOCS: Array<CatalogEntry> = ([
-  { id: 'readme',                   title: 'README.md',            path: 'Default',         libraryId: 'default' },
-] as Array<CatalogEntry>).map(d => ({ ...d, builtin: true }))
+const DEFAULT_DOCS: Array<CatalogEntry> = [
+  { id: 'readme', title: 'README.md', path: 'Default', libraryId: 'default' },
+]
 
-/** 启动时从 localStorage 恢复文档库；没有存档就回落到出厂列表。 */
+/** 启动时从 localStorage 恢复文档库；没有存档就回落到初始文档列表（含继承的 readme）。 */
 const restored = restoreSession(DEFAULT_DOCS)
 
 // 已保存基线（#70）：启动时对恢复的当前文档记一条基线，首次打开视作已保存。
@@ -451,8 +454,9 @@ export const useEditorStore = create<EditorStoreState>((set: any, get: any) => (
     const { docs, activeDocId } = s
     const target = docs.find((d: any) => d.id === id)
     if (!target) return
-    // 出厂文档也允许删除；记一条墓碑，避免下次启动 mergeDocs 又把它加回来。
-    if (target.builtin) markBuiltinDeleted(id)
+    // readme 是首次启动的继承文件，删了也要留墓碑，避免下次启动 mergeDocs 又把它加回来；
+    // 其它带 builtin 标记的出厂文档同理。
+    if (target.builtin || id === 'readme') markBuiltinDeleted(id)
     const remaining = docs.filter((d: any) => d.id !== id)
     const wasActive = activeDocId === id
     const idx = docs.findIndex((d: any) => d.id === id)

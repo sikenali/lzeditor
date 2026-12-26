@@ -42,8 +42,11 @@ export function saveDocBody(id: string, md: string, html?: string): boolean {
  */
 export function getDocMd(id: string): string {
   if (id === 'readme') {
+    // 一旦落过盘（用户改过或清空过），就以本地正文为准：空内容不能又被
+    // 默认 README 复活，否则用户无法真正清空这篇继承文档。
     const local = readLocalDoc(id)
-    return local?.md || (local?.html ? htmlToMarkdown(local.html) : '') || README_CONTENT
+    if (local) return local.md || (local.html ? htmlToMarkdown(local.html) : '') || ''
+    return README_CONTENT
   }
   if (id === 'welcome') return DEFAULT_CONTENT
   const local = readLocalDoc(id)

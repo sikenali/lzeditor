@@ -12,7 +12,7 @@ interface DocNode {
   isFromGit?: boolean
   isDoc?: boolean
   system?: boolean
-  /** 出厂内置文档（readme）：不落盘、恢复时重建，不可删除。 */
+  /** 出厂标记（兼容旧数据）：readme 现已作为普通继承文档持久化，可删除/修改。 */
   builtin?: boolean
 }
 
