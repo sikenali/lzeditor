@@ -157,6 +157,10 @@ echo "{\"version\":\"${VERSION}\"}" > "$SCRIPT_DIR/_lpk_content/backend/version.
 
 # ========== 构建前端 ==========
 echo "Building frontend..."
+# 默认 readme 快照：发布包内置仓库 README.md 的一份拷贝（src/content/readme.md），
+# 应用运行时不再引用 git 仓库的活 README —— 发布后仓库文档怎么改都不影响应用内
+# 文档，内容更新靠重新打包（本行每次构建自动刷新快照）。
+cp "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/src/content/readme.md"
 # 前端版本号单一来源：每次构建用解析后的 VERSION 重写 shared/version.ts，
 # 使 About/Welcome/LeftNav 显示的版本与 LPK 版本（LPK_VERSION 或 git tag）同步。
 cat > "$PROJECT_ROOT/src/shared/version.ts" <<VERTS

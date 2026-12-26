@@ -23,7 +23,6 @@ import './styles/slide-mode.css'
 import './styles/floating.css'
 import './styles/ai-chat.css'
 import './styles/app.css'
-import './styles/email-mode.css'
 import './styles/welcome-screen.css'
 import './styles/scroll-rail.css'
 
